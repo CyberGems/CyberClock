@@ -119,13 +119,21 @@
     function renderUpdateState() {
         const button = document.getElementById("ab-update-btn");
         const desc = document.getElementById("ab-update-desc");
+        const headline = document.getElementById("ab-update-headline");
+        const detail = document.getElementById("ab-update-detail");
         const state = updateMsStore ? "msStore" : updateStatus;
         button.hidden = updateMsStore;
         button.disabled = state === "checking";
         desc.dataset.status = state;
-        desc.textContent = state === "idle"
-            ? T("about.updateDesc")
-            : T("about.statuses." + state).replace("{version}", "v" + appVersion);
+        if (state === "latest") {
+            headline.textContent = T("about.statuses.latestHeadline");
+            detail.textContent = T("about.statuses.latestDetail").replace("{version}", "v" + appVersion);
+        } else {
+            headline.textContent = state === "idle"
+                ? T("about.updateDesc")
+                : T("about.statuses." + state).replace("{version}", "v" + appVersion);
+            detail.textContent = "";
+        }
     }
 
     async function checkForUpdatesOnly() {

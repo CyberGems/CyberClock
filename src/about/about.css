@@ -314,6 +314,17 @@ body {
 .ab-setting-desc[data-status="error"] {
     color: var(--hand-sec);
 }
+.ab-update-headline,
+.ab-update-detail {
+    display: block;
+}
+.ab-setting-desc[data-status="latest"] .ab-update-headline {
+    color: var(--accent-a);
+    font-weight: 600;
+}
+.ab-setting-desc[data-status="latest"] .ab-update-detail {
+    color: var(--text-md, #96a2b4);
+}
 
 /* ── Update check ──────────────────────────────────────────── */
 .ab-btn {
