@@ -126,8 +126,8 @@
         button.disabled = state === "checking";
         desc.dataset.status = state;
         if (state === "latest") {
-            headline.textContent = T("about.statuses.latestHeadline");
-            detail.textContent = T("about.statuses.latestDetail").replace("{version}", "v" + appVersion);
+            headline.textContent = T("about.statuses.upToDateHeadline");
+            detail.textContent = T("about.statuses.upToDateDetail").replace("{version}", "v" + appVersion);
         } else {
             headline.textContent = state === "idle"
                 ? T("about.updateDesc")
