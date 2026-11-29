@@ -747,6 +747,8 @@
 
             "updates.kicker": "CyberClock update",
             "updates.availableTitle": "Update available",
+            "updates.installedVersion": "Installed version {version}",
+            "updates.availableVersion": "Available version {version}",
             "updates.readyTitle": "Update ready",
             "updates.downloadingTitle": "Downloading update",
             "updates.whatsNew": "What's new",
@@ -1805,6 +1807,8 @@
 
             "updates.kicker": "Actualización de CyberClock",
             "updates.availableTitle": "Actualización disponible",
+            "updates.installedVersion": "Versión instalada {version}",
+            "updates.availableVersion": "Versión disponible {version}",
             "updates.readyTitle": "Actualización lista",
             "updates.downloadingTitle": "Descargando actualización",
             "updates.whatsNew": "Novedades",

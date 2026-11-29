@@ -121,7 +121,21 @@
             downloaded: "readyTitle",
             installing: "installing",
         }[state]);
-        updateElement("version").textContent = "v" + version;
+        // The title group shows installed → latest. The installed badge is
+        // hidden only when the current version truly cannot be obtained.
+        const installed = appVersion || "";
+        const installedEl = updateElement("installed");
+        installedEl.hidden = !installed;
+        installedEl.textContent = installed ? "v" + installed : "";
+        if (installed) {
+            installedEl.setAttribute("aria-label", updateText("installedVersion", { version: installed }));
+        } else {
+            installedEl.removeAttribute("aria-label");
+        }
+        updateElement("version-arrow").hidden = !installed;
+        const latestEl = updateElement("version");
+        latestEl.textContent = "v" + version;
+        latestEl.setAttribute("aria-label", updateText("availableVersion", { version }));
 
         const list = updateElement("changelog-list");
         if (renderedNotes !== notes || renderedNotesLanguage !== lang) {
@@ -8274,6 +8288,7 @@
         appVersion = v;
 
         renderBrandVersion();
+        renderUpdateNotice();
     });
 
     const brandAboutBtn = document.getElementById("s-brand-about");

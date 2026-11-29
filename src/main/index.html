@@ -2418,7 +2418,7 @@
             id="update-notice"
             role="dialog"
             aria-modal="false"
-            aria-labelledby="update-notice-title update-notice-version"
+            aria-labelledby="update-notice-title"
             tabindex="-1"
             hidden
         >
@@ -2438,8 +2438,12 @@
             </div>
             <div class="update-notice-title" id="update-notice-title">
                 <span data-i18n="updates.availableTitle">A new version is ready</span>
+                <div class="update-notice-versions">
+                    <span class="update-notice-version-tag neutral" id="update-notice-installed" role="img"></span>
+                    <span class="update-notice-version-arrow" aria-hidden="true">&rarr;</span>
+                    <span class="update-notice-version-tag accent" id="update-notice-version" role="img"></span>
+                </div>
             </div>
-            <div class="update-notice-version" id="update-notice-version"></div>
             <p class="update-notice-summary" id="update-notice-summary" data-i18n="updates.portableHint" hidden></p>
             <div class="update-notice-changelog">
                 <div class="update-notice-changelog-title" data-i18n="updates.whatsNew">What's new</div>
