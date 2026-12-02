@@ -1006,8 +1006,6 @@
     "alarms.overview.andMinutes_other": "und {n} Minuten",
     "mini.tip.nUpcoming_one": "1 bevorstehendes Ereignis",
     "mini.tip.nUpcoming_other": "{n} bevorstehende Ereignisse",
-    "alarms.notice.snoozeFor_one": "Schlummern für {n} Min.",
-    "alarms.notice.snoozeFor_other": "Schlummern für {n} Min.",
     "float.timerNumbered_one": "Timer {n}",
     "float.timerNumbered_other": "Timer {n}",
     "float.stopwatchNumbered_one": "Stoppuhr {n}",

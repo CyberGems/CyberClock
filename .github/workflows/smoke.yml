@@ -16,3 +16,7 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/smoke.mjs
+
+      # Every push and PR runs the localization guard here, not only the CI
+      # workflow (which is restricted to master pushes).
+      - run: node scripts/check-i18n.mjs
