@@ -106,6 +106,22 @@
         "alwaysOnTop": true,
         "skipTaskbar": true,
         "url": "mini/tip.html"
+      },
+      {
+        "label": "tray_pin_tip",
+        "create": false,
+        "title": "CyberClock",
+        "width": 380,
+        "height": 360,
+        "resizable": false,
+        "fullscreen": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "visible": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "url": "tray/pin-tip.html"
       }
     ],
     "security": {

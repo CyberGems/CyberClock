@@ -1,0 +1,153 @@
+(function () {
+  "use strict";
+
+  const invoke = window.__TAURI__?.core?.invoke;
+  const listen = window.__TAURI__?.event?.listen;
+
+  const titleEl = document.getElementById("tip-title");
+  const bodyEl = document.getElementById("tip-body");
+  const closeBtn = document.getElementById("tip-close");
+  const checkRowEl = document.getElementById("tip-check-row");
+  const dontShowInput = document.getElementById("tip-dont-show");
+  const dontShowLabelEl = document.getElementById("tip-dont-show-label");
+  const gotItBtn = document.getElementById("tip-got-it");
+  const settingsBtn = document.getElementById("tip-settings");
+  const cardEl = document.querySelector(".card");
+
+  let isAutomatic = true;
+
+  function tr(key, fallback) {
+    return window.ccI18n ? window.ccI18n.t(key) : fallback;
+  }
+
+  function renderBody(text) {
+    if (!bodyEl) return;
+    bodyEl.replaceChildren();
+    const marker = "(^)";
+    const idx = text.indexOf(marker);
+    if (idx === -1) {
+      bodyEl.textContent = text;
+      return;
+    }
+    const before = text.slice(0, idx).replace(/\s+$/, "");
+    const after = text.slice(idx + marker.length);
+    const spaceIdx = before.lastIndexOf(" ");
+    const leadText = spaceIdx === -1 ? "" : before.slice(0, spaceIdx + 1);
+    const wordWithCaret = spaceIdx === -1 ? before : before.slice(spaceIdx + 1);
+
+    if (leadText) bodyEl.appendChild(document.createTextNode(leadText));
+
+    const group = document.createElement("span");
+    group.className = "caret-group";
+    if (wordWithCaret) group.appendChild(document.createTextNode(wordWithCaret));
+
+    const badge = document.createElement("span");
+    badge.className = "caret-badge";
+    badge.setAttribute("aria-hidden", "true");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 12 12");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M3 7.5 6 4.5l3 3");
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "currentColor");
+    path.setAttribute("stroke-width", "1.6");
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(path);
+    badge.appendChild(svg);
+    group.appendChild(badge);
+    bodyEl.appendChild(group);
+
+    if (after) bodyEl.appendChild(document.createTextNode(after));
+  }
+
+  function measureAndResize() {
+    if (!invoke || !cardEl) return;
+    requestAnimationFrame(() => {
+      const height = Math.ceil(cardEl.getBoundingClientRect().height) + 12;
+      if (height > 0) {
+        invoke("resize_tray_pin_tip", { height }).catch(() => {});
+      }
+    });
+  }
+
+  function applyState(state) {
+    const s = state || {};
+    if (window.CCTint) {
+      window.CCTint.apply(s.theme || "azure");
+    }
+    if (window.ccI18n) {
+      window.ccI18n.setLang(s.language || "auto");
+    }
+    isAutomatic = s.automatic !== false;
+
+    if (titleEl) {
+      titleEl.textContent = tr("tray.pinTip.title", "Keep CyberClock visible in the tray");
+    }
+    renderBody(
+      tr(
+        "tray.pinTip.body",
+        "Windows may hide new tray icons behind the overflow (^). Drag CyberClock onto the taskbar, or pin it in Windows Settings."
+      )
+    );
+    if (dontShowLabelEl) {
+      dontShowLabelEl.textContent = tr("tray.pinTip.dontShow", "Don't show again");
+    }
+    if (gotItBtn) {
+      gotItBtn.textContent = tr("tray.pinTip.gotIt", "Got it");
+    }
+    if (settingsBtn) {
+      settingsBtn.textContent = tr("tray.pinTip.openSettings", "Open Windows Settings");
+    }
+    if (closeBtn) {
+      closeBtn.setAttribute("aria-label", tr("tray.pinTip.close", "Close"));
+    }
+    if (checkRowEl) {
+      checkRowEl.hidden = !isAutomatic;
+    }
+    if (dontShowInput) {
+      dontShowInput.checked = isAutomatic;
+    }
+
+    measureAndResize();
+  }
+
+  function readDontShow() {
+    return Boolean(isAutomatic && dontShowInput && dontShowInput.checked);
+  }
+
+  function dismiss() {
+    if (invoke) {
+      invoke("dismiss_tray_pin_tip", { dontShow: readDontShow() }).catch(() => {});
+    }
+  }
+
+  function openSettings() {
+    if (invoke) {
+      invoke("open_tray_pin_settings", { dontShow: readDontShow() }).catch(() => {});
+    }
+  }
+
+  if (gotItBtn) gotItBtn.addEventListener("click", dismiss);
+  if (closeBtn) closeBtn.addEventListener("click", dismiss);
+  if (settingsBtn) settingsBtn.addEventListener("click", openSettings);
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      dismiss();
+    }
+  });
+
+  if (listen) {
+    listen("tray-pin-tip-state", (event) => applyState(event.payload)).catch(() => {});
+  }
+
+  if (invoke) {
+    invoke("get_tray_pin_tip_state")
+      .then((state) => applyState(state))
+      .catch(() => applyState({}));
+  } else {
+    applyState({});
+  }
+})();

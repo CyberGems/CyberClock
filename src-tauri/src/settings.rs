@@ -535,6 +535,8 @@ pub struct AppSettings {
     pub clock_drift_ms: Option<i64>,
     pub clock_checked_at: Option<i64>,
     pub show_suite_recommendations: bool,
+    #[serde(default)]
+    pub has_seen_tray_pin_tip: bool,
 }
 
 impl Default for AppSettings {
@@ -669,6 +671,7 @@ impl Default for AppSettings {
             clock_drift_ms: None,
             clock_checked_at: None,
             show_suite_recommendations: true,
+            has_seen_tray_pin_tip: false,
         }
     }
 }

@@ -1740,6 +1740,98 @@ fn open_taskbar_settings(app: AppHandle) {
     let _ = open_external_url("ms-settings:taskbar".to_string());
 }
 
+static TRAY_PIN_TIP_AUTOMATIC: AtomicBool = AtomicBool::new(true);
+
+fn tray_pin_tip_state_payload(app: &AppHandle) -> serde_json::Value {
+    let settings = load_settings(app);
+    serde_json::json!({
+        "theme": settings.theme,
+        "language": settings.language,
+        "automatic": TRAY_PIN_TIP_AUTOMATIC.load(Ordering::Acquire),
+    })
+}
+
+fn position_tray_pin_tip(tip: &WebviewWindow, logical_h: f64) {
+    let monitor = tip
+        .app_handle()
+        .primary_monitor()
+        .ok()
+        .flatten()
+        .or_else(|| tip.current_monitor().ok().flatten());
+    let Some(mon) = monitor else {
+        return;
+    };
+    let scale = mon.scale_factor();
+    let area = mon.work_area();
+    let logical_w = 380.0;
+    let clamped_h = logical_h.clamp(220.0, 460.0);
+    let phys_w = (logical_w * scale).round() as i32;
+    let phys_h = (clamped_h * scale).round() as i32;
+    let margin = (12.0 * scale).round() as i32;
+    let max_x = area.position.x + area.size.width as i32 - phys_w - margin;
+    let max_y = area.position.y + area.size.height as i32 - phys_h - margin;
+    let pos_x = max_x.max(area.position.x);
+    let pos_y = max_y.max(area.position.y);
+
+    let _ = tip.set_size(tauri::Size::Physical(tauri::PhysicalSize {
+        width: phys_w as u32,
+        height: phys_h as u32,
+    }));
+    let _ = tip.set_position(tauri::Position::Physical(tauri::PhysicalPosition::new(
+        pos_x, pos_y,
+    )));
+}
+
+async fn show_tray_pin_tip_window(app: &AppHandle, automatic: bool) {
+    if automatic && load_settings(app).has_seen_tray_pin_tip {
+        return;
+    }
+    TRAY_PIN_TIP_AUTOMATIC.store(automatic, Ordering::Release);
+    let Some(tip) = load_auxiliary_window(app, "tray_pin_tip").await else {
+        return;
+    };
+    if automatic && load_settings(app).has_seen_tray_pin_tip {
+        hide_auxiliary_window(app, "tray_pin_tip");
+        return;
+    }
+    position_tray_pin_tip(&tip, 360.0);
+    let _ = app.emit("tray-pin-tip-state", tray_pin_tip_state_payload(app));
+    let _ = tip.show();
+}
+
+#[tauri::command]
+fn get_tray_pin_tip_state(app: AppHandle) -> serde_json::Value {
+    tray_pin_tip_state_payload(&app)
+}
+
+#[tauri::command]
+fn resize_tray_pin_tip(app: AppHandle, height: f64) {
+    if let Some(tip) = app.get_webview_window("tray_pin_tip") {
+        position_tray_pin_tip(&tip, height);
+    }
+}
+
+fn close_tray_pin_tip(app: &AppHandle, dont_show: bool) {
+    if TRAY_PIN_TIP_AUTOMATIC.load(Ordering::Acquire) && dont_show {
+        let _ = settings::update(app, |s| {
+            s.has_seen_tray_pin_tip = true;
+            Ok(())
+        });
+    }
+    hide_auxiliary_window(app, "tray_pin_tip");
+}
+
+#[tauri::command]
+fn dismiss_tray_pin_tip(app: AppHandle, dont_show: bool) {
+    close_tray_pin_tip(&app, dont_show);
+}
+
+#[tauri::command]
+fn open_tray_pin_settings(app: AppHandle, dont_show: bool) {
+    close_tray_pin_tip(&app, dont_show);
+    open_taskbar_settings(app);
+}
+
 /// Open the classic Windows "Date and Time" control panel applet
 /// (timedate.cpl), the same dialog Windows shows from the taskbar
 /// clock's context menu ("Adjust date/time" on Win10 / "Date/time
@@ -6748,6 +6840,14 @@ pub fn run() {
             init_updater(app.handle(), settings.auto_update);
             show_initial_window(app.handle());
 
+            if !settings.has_seen_tray_pin_tip {
+                let pin_handle = app.handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+                    show_tray_pin_tip_window(&pin_handle, true).await;
+                });
+            }
+
             // Keep taskbar tabs honest: re-assert DeleteTab/AddTab on the
             // visible windows so a boot start that beat the taskbar (or an
             // Explorer restart, which drops every registration) cannot
@@ -6873,6 +6973,10 @@ pub fn run() {
             cancel_update_download,
             install_update,
             open_taskbar_settings,
+            get_tray_pin_tip_state,
+            resize_tray_pin_tip,
+            dismiss_tray_pin_tip,
+            open_tray_pin_settings,
             open_datetime_properties,
             check_clock_accuracy,
             get_time_sync_task_status,

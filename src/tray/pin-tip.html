@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CyberClock</title>
+    <link rel="stylesheet" href="../shared/themes.css" />
+    <script src="../shared/tint.js"></script>
+    <script src="../shared/i18n.js"></script>
+    <link rel="stylesheet" href="pin-tip.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <div class="card" role="dialog" aria-labelledby="tip-title" aria-describedby="tip-body">
+        <header class="head">
+          <div class="title-wrap">
+            <img class="title-icon" src="../assets/images/icon.png" alt="" draggable="false" />
+            <h1 id="tip-title" class="title">Keep CyberClock visible in the tray</h1>
+          </div>
+          <button id="tip-close" class="close" type="button" aria-label="Close">
+            <svg viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M2.5 2.5 9.5 9.5M9.5 2.5 2.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="body-wrap">
+          <p id="tip-body" class="body-text"></p>
+
+          <div class="tray-pin-anim-stage" aria-hidden="true">
+            <div class="tray-pin-anim-desktop-glow"></div>
+            <div class="tray-pin-anim-flyout">
+              <div class="tray-pin-anim-tile"><span class="tray-pin-anim-placeholder"></span></div>
+              <div class="tray-pin-anim-tile"><span class="tray-pin-anim-placeholder"></span></div>
+              <div class="tray-pin-anim-tile"><span class="tray-pin-anim-placeholder"></span></div>
+              <div class="tray-pin-anim-tile"><span class="tray-pin-anim-placeholder"></span></div>
+              <div class="tray-pin-anim-tile is-source">
+                <img src="../assets/images/icon.png" alt="" draggable="false" />
+              </div>
+              <div class="tray-pin-anim-tile"><span class="tray-pin-anim-placeholder"></span></div>
+            </div>
+            <div class="tray-pin-anim-taskbar">
+              <span class="tray-pin-anim-chevron">
+                <svg viewBox="0 0 12 12">
+                  <path d="M3 7.5 6 4.5l3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span class="tray-pin-anim-slot-target">
+                <img src="../assets/images/icon.png" alt="" draggable="false" />
+              </span>
+              <span class="tray-pin-anim-sys">
+                <svg viewBox="0 0 12 12">
+                  <path d="M1.5 4.8a6.8 6.8 0 0 1 9 0M3.3 7a4.3 4.3 0 0 1 5.4 0M5.2 9.2a1.3 1.3 0 0 1 1.6 0" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="tray-pin-anim-sys">
+                <svg viewBox="0 0 12 12">
+                  <path d="M2 4.6h2l2.6-2.1v7L4 7.4H2z" fill="currentColor" />
+                  <path d="M8.4 4.2a2.6 2.6 0 0 1 0 3.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="tray-pin-anim-clock">14:30</span>
+            </div>
+            <div class="tray-pin-anim-drag">
+              <img src="../assets/images/icon.png" alt="" draggable="false" />
+            </div>
+            <div class="tray-pin-anim-cursor">
+              <svg viewBox="0 0 18 22">
+                <path d="M2.2 1.8 14.8 11.4 9.1 12.2 11.7 18.1 9.5 19.1 6.9 13.2 2.2 16.5 Z" fill="#f8fafc" stroke="#0b0f17" stroke-width="1.3" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+
+          <label id="tip-check-row" class="check-row">
+            <input id="tip-dont-show" class="check-input" type="checkbox" checked />
+            <span class="check-box" aria-hidden="true">
+              <svg viewBox="0 0 12 12">
+                <path d="M2.5 6.2 5 8.7 9.6 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span id="tip-dont-show-label" class="check-label">Don't show again</span>
+          </label>
+        </div>
+
+        <footer class="actions">
+          <button id="tip-got-it" class="btn btn-secondary" type="button">Got it</button>
+          <button id="tip-settings" class="btn btn-primary" type="button">Open Windows Settings</button>
+        </footer>
+      </div>
+    </div>
+    <script src="pin-tip.js"></script>
+  </body>
+</html>

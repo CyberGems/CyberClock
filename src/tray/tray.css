@@ -694,6 +694,230 @@
         background: rgba(var(--rgb-accent), 0.3);
     }
 
+    .tray-pin-anim-stage {
+        position: relative;
+        height: 98px;
+        margin: 12px 0 0;
+        border-radius: 9px;
+        border: 1px solid rgba(var(--rgb-accent), 0.18);
+        background:
+            radial-gradient(circle at 64% 34%, rgba(var(--rgb-accent), 0.12), transparent 60%),
+            linear-gradient(180deg, var(--bg-02) 0%, var(--bg-01) 100%);
+        overflow: hidden;
+        user-select: none;
+        pointer-events: none;
+    }
+    .tray-pin-anim-desktop-glow {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+        background-size: 14px 14px;
+        opacity: 0.45;
+    }
+    .tray-pin-anim-flyout {
+        position: absolute;
+        right: 54px;
+        bottom: 36px;
+        width: 74px;
+        padding: 5px;
+        border-radius: 7px;
+        background: var(--bg-03);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        transform-origin: bottom center;
+        animation: trayPinFlyout 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .tray-pin-anim-tile {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.05);
+    }
+    .tray-pin-anim-tile.is-source {
+        background: rgba(var(--rgb-accent), 0.16);
+        border: 1px solid rgba(var(--rgb-accent), 0.36);
+        animation: trayPinSource 5.2s ease-in-out infinite;
+    }
+    .tray-pin-anim-tile.is-source img {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        object-fit: contain;
+        display: block;
+    }
+    .tray-pin-anim-placeholder {
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.16);
+        display: block;
+    }
+    .tray-pin-anim-taskbar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 29px;
+        padding: 0 10px;
+        background: var(--bg-02);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+    }
+    .tray-pin-anim-chevron {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        display: grid;
+        place-items: center;
+        color: var(--text-md);
+        background: transparent;
+        animation: trayPinChevron 5.2s ease-in-out infinite;
+    }
+    .tray-pin-anim-chevron svg {
+        width: 10px;
+        height: 10px;
+    }
+    .tray-pin-anim-slot-target {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        display: grid;
+        place-items: center;
+        border: 1px dashed rgba(var(--rgb-accent), 0.36);
+        background: rgba(var(--rgb-accent), 0.04);
+        animation: trayPinSlotGlow 5.2s ease-in-out infinite;
+    }
+    .tray-pin-anim-slot-target img {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        object-fit: contain;
+        display: block;
+        animation: trayPinTarget 5.2s ease-in-out infinite;
+    }
+    .tray-pin-anim-sys {
+        width: 11px;
+        height: 11px;
+        color: var(--text-md);
+        opacity: 0.72;
+        display: grid;
+        place-items: center;
+    }
+    .tray-pin-anim-sys svg {
+        width: 11px;
+        height: 11px;
+    }
+    .tray-pin-anim-clock {
+        font-size: 9px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-md);
+        margin-left: 1px;
+    }
+    .tray-pin-anim-drag {
+        position: absolute;
+        right: 82px;
+        bottom: 42px;
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        display: grid;
+        place-items: center;
+        background: var(--bg-03);
+        border: 1px solid rgba(var(--rgb-accent), 0.75);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), 0 0 8px rgba(var(--rgb-accent), 0.3);
+        opacity: 0;
+        pointer-events: none;
+        animation: trayPinDrag 5.2s cubic-bezier(0.32, 0.08, 0.24, 1) infinite;
+    }
+    .tray-pin-anim-drag img {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        object-fit: contain;
+        display: block;
+    }
+    .tray-pin-anim-cursor {
+        position: absolute;
+        right: 87px;
+        bottom: 4px;
+        width: 14px;
+        height: 18px;
+        filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+        pointer-events: none;
+        animation: trayPinCursor 5.2s cubic-bezier(0.32, 0.08, 0.24, 1) infinite;
+    }
+    @keyframes trayPinFlyout {
+        0%, 10%   { opacity: 0; transform: translateY(6px) scale(0.92); }
+        17%, 57%  { opacity: 1; transform: translateY(0) scale(1); }
+        65%, 100% { opacity: 0; transform: translateY(5px) scale(0.95); }
+    }
+    @keyframes trayPinSource {
+        0%, 30%   { opacity: 1; transform: scale(1); }
+        33%, 100% { opacity: 0.24; transform: scale(0.88); }
+    }
+    @keyframes trayPinDrag {
+        0%, 31%   { opacity: 0; transform: translate(0, 0) scale(0.9); }
+        33%       { opacity: 1; transform: translate(0, -2px) scale(1.08); }
+        56%       { opacity: 1; transform: translate(16px, 38px) scale(1.06); }
+        61%, 100% { opacity: 0; transform: translate(16px, 38px) scale(0.92); }
+    }
+    @keyframes trayPinTarget {
+        0%, 58%   { opacity: 0; transform: scale(0.6); }
+        64%, 92%  { opacity: 1; transform: scale(1); }
+        97%, 100% { opacity: 0; transform: scale(0.75); }
+    }
+    @keyframes trayPinSlotGlow {
+        0%, 35%   { border-color: rgba(var(--rgb-accent), 0.34); background: rgba(var(--rgb-accent), 0.04); box-shadow: none; }
+        48%, 62%  { border-color: rgba(var(--rgb-accent), 0.9); background: rgba(var(--rgb-accent), 0.2); box-shadow: 0 0 10px rgba(var(--rgb-accent), 0.34); }
+        68%, 90%  { border-color: rgba(var(--rgb-accent), 0.5); background: rgba(var(--rgb-accent), 0.12); box-shadow: 0 0 5px rgba(var(--rgb-accent), 0.16); }
+        97%, 100% { border-color: rgba(var(--rgb-accent), 0.34); background: rgba(var(--rgb-accent), 0.04); box-shadow: none; }
+    }
+    @keyframes trayPinChevron {
+        0%, 8%    { background: transparent; color: var(--text-md); }
+        12%, 22%  { background: rgba(var(--rgb-accent), 0.22); color: var(--accent-a); }
+        28%, 100% { background: transparent; color: var(--text-md); }
+    }
+    @keyframes trayPinCursor {
+        0%        { opacity: 0; transform: translate(22px, -16px); }
+        8%        { opacity: 1; transform: translate(0, 0); }
+        14%       { transform: translate(0, 1px) scale(0.92); }
+        20%       { transform: translate(0, 0) scale(1); }
+        29%       { transform: translate(1px, -37px); }
+        33%       { transform: translate(1px, -37px) scale(0.9); }
+        56%       { transform: translate(18px, 1px) scale(0.9); }
+        62%, 82%  { opacity: 1; transform: translate(18px, 1px) scale(1); }
+        92%, 100% { opacity: 0; transform: translate(18px, 1px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .tray-pin-anim-flyout,
+        .tray-pin-anim-tile.is-source,
+        .tray-pin-anim-drag,
+        .tray-pin-anim-slot-target img,
+        .tray-pin-anim-slot-target,
+        .tray-pin-anim-chevron,
+        .tray-pin-anim-cursor {
+            animation: none !important;
+        }
+        .tray-pin-anim-flyout { opacity: 1; transform: none; }
+        .tray-pin-anim-tile.is-source { opacity: 0.3; }
+        .tray-pin-anim-drag,
+        .tray-pin-anim-cursor { opacity: 0; }
+        .tray-pin-anim-slot-target {
+            border-color: rgba(var(--rgb-accent), 0.55);
+            background: rgba(var(--rgb-accent), 0.14);
+        }
+        .tray-pin-anim-slot-target img { opacity: 1; transform: scale(1); }
+    }
+
     .tray-sub-item {
         min-height: 26px;
         font-size: 11.5px;
