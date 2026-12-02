@@ -264,7 +264,7 @@
         if (updatePrefsChanged) syncMiniUpdate();
         if (s.showWidgetHints === false && typeof hideActionTicker === "function") hideActionTicker();
         calNotes = s.calendarNotes || {};
-        window.CCTint.apply(s.theme || "azure");
+        window.CCTint.apply(s.theme || "cyan");
 
         window.ccI18n.setLang(s.language || "auto");
         window.ccI18n.apply(document);
@@ -387,7 +387,7 @@
             alarm: alarmData,
             updateVersion: updateVer,
             design: cfg ? (cfg.miniDesign || cfg.dialDesign || "1") : "1",
-            theme: cfg ? cfg.theme : "azure",
+            theme: cfg ? cfg.theme : "cyan",
             language: cfg ? cfg.language : "auto",
             placement: initialPlacement
         };

@@ -47,7 +47,7 @@
     }
 
     function applyTheme(theme) {
-        window.CCTint.apply(theme || "azure");
+        window.CCTint.apply(theme || "cyan");
     }
 
     function renderState(state) {

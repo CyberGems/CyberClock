@@ -453,7 +453,7 @@
             note: "",
             upcoming: 0,
             design: "1",
-            theme: "azure",
+            theme: "cyan",
             language: lang,
             placement: document.body.dataset.placement || "below"
         };

@@ -78,7 +78,7 @@
     // ── Theme / language / suite showcase ──
     function applySettings(s) {
         currentSettings = s || {};
-        window.CCTint.apply(s.theme || "azure");
+        window.CCTint.apply(s.theme || "cyan");
         if (window.ccI18n) {
             window.ccI18n.setLang(s.language || "auto");
             window.ccI18n.apply(document);
@@ -294,7 +294,7 @@
     async function copyDiagnosticInfo() {
         const diagBtn = document.getElementById("ab-link-diag");
         const effectiveLang = window.ccI18n ? window.ccI18n.getEffectiveLang() : "en";
-        const theme = currentSettings.theme || "azure";
+        const theme = currentSettings.theme || "cyan";
         const autoUp = currentSettings.autoUpdate !== false;
         const now = new Date();
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";

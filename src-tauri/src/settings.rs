@@ -544,7 +544,7 @@ impl Default for AppSettings {
         AppSettings {
             // Accent tint preset id (see src/shared/tint.js); old
             // skin ids are migrated client-side on load.
-            theme: "azure".to_string(),
+            theme: "cyan".to_string(),
             clock_format: "12h".to_string(),
             clock_brand: "CYBERGEMS".to_string(),
             show_seconds: true,

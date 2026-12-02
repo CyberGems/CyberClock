@@ -40,11 +40,11 @@
   --ui-scale: 1;
 
   /* ── Accent seeds ──────────────────────────────────────
-     Defaults = the Ice tint. tint.js replaces these triplets
+     Defaults = the Cyan tint. tint.js replaces these triplets
      inline on <body>; everything below derives from them. */
-  --rgb-accent: 200, 220, 232;
-  --rgb-b:      149, 185, 206;
-  --rgb-c:      230, 238, 243;
+  --rgb-accent: 97, 195, 213;
+  --rgb-b:      56, 159, 178;
+  --rgb-c:      138, 201, 212;
 
   /* ── Secondary hand — fixed brand identity, stays
      independent of the tint ───────────────────────────── */

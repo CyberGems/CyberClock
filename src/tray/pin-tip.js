@@ -74,7 +74,7 @@
   function applyState(state) {
     const s = state || {};
     if (window.CCTint) {
-      window.CCTint.apply(s.theme || "azure");
+      window.CCTint.apply(s.theme || "cyan");
     }
     if (window.ccI18n) {
       window.ccI18n.setLang(s.language || "auto");

@@ -3,6 +3,8 @@ import { execFileSync } from 'node:child_process';
 // Verifies that the repo still has its entry points and the core domain vocabulary.
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
 
 const APP = path.basename(process.cwd());
 const CHECKS = {
@@ -154,6 +156,29 @@ if (!cfg) {
 }
 
 const problems = [];
+if (APP === 'CyberClock') {
+  const properties = {};
+  const context = {
+    window: {},
+    document: { body: { dataset: {}, style: {
+      setProperty: (name, value) => { properties[name] = value; },
+    } } },
+  };
+  vm.runInNewContext(fs.readFileSync('src/shared/tint.js', 'utf8'), context);
+  const tint = context.window.CCTint;
+  assert.equal(tint.DEFAULT_ID, 'cyan');
+  assert.equal(tint.PRESETS[0].id, 'cyan');
+  assert.equal(tint.PRESETS[2].id, 'azure');
+  assert.equal(tint.resolve('azure').seed, '#6f9fe8');
+  assert.equal(tint.resolve('cyan').seed, '#5ac8dc');
+  assert.equal(tint.apply(), 'cyan');
+  const css = fs.readFileSync('src/shared/themes.css', 'utf8');
+  for (const name of ['--rgb-accent', '--rgb-b', '--rgb-c']) {
+    assert.equal(css.match(new RegExp(`${name}:\\s*([^;]+);`))[1], properties[name]);
+  }
+  assert.match(fs.readFileSync('src-tauri/src/settings.rs', 'utf8'), /theme: "cyan"\.to_string\(\)/);
+  for (const preset of tint.PRESETS) assert.equal(tint.apply(preset.id), preset.id);
+}
 for (const rel of cfg.files) {
   if (!fs.existsSync(path.resolve(rel))) problems.push(`missing: ${rel}`);
 }

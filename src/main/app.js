@@ -2158,7 +2158,7 @@
                 window.cc?.saveSettings?.({ customAlarms: kept }).catch(console.error);
             }
         }
-        applyTint(s.theme || "azure");
+        applyTint(s.theme || "cyan");
         // Text size tier: labels, body copy and values. Display digits
         // and layout metrics stay fixed, so nothing reflows badly.
         const scale = Number(s.uiScale) >= 0 ? Number(s.uiScale) : 1;
