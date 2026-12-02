@@ -702,15 +702,12 @@
     function getSampleDate() {
         try {
             const now = new Date();
-            const isEs = window.ccI18n && window.ccI18n.getLang() === "es";
-            const locale = isEs ? "es-ES" : "en-US";
-            const dayName = now.toLocaleDateString(locale, { weekday: "short" }).toUpperCase().replace(".", "");
+            const dayName = window.ccDates.weekdayShortUpper(now.getDay());
             const dayNum = String(now.getDate()).padStart(2, "0");
-            const monthName = now.toLocaleDateString(locale, { month: "short" }).toUpperCase().replace(".", "");
+            const monthName = window.ccDates.monthShortUpper(now.getMonth());
             return `${dayName} · ${dayNum} ${monthName}`;
         } catch (_) {
-            const isEs = window.ccI18n && window.ccI18n.getLang() === "es";
-            return isEs ? "DOM · 18 OCT" : "SUN · 18 OCT";
+            return "SUN · 18 OCT";
         }
     }
 

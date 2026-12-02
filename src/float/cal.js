@@ -42,21 +42,6 @@
     let currentSkinId = 1;
     let isAutoRotate = false;
 
-    const MONTHS_ES = [
-        "enero", "febrero", "marzo", "abril", "mayo", "junio",
-        "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
-    ];
-    const MONTHS_EN = [
-        "january", "february", "march", "april", "may", "june",
-        "july", "august", "september", "october", "november", "december"
-    ];
-
-    const MONTHS_SHORT_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-    const MONTHS_SHORT_EN = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-
-    const DAYS_ES = ["lun.", "mar.", "mié.", "jue.", "vie.", "sáb.", "dom."];
-    const DAYS_EN = ["mon.", "tue.", "wed.", "thu.", "fri.", "sat.", "sun."];
-
     function isoKey(y, m, d) {
         return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     }
@@ -212,9 +197,8 @@
     }
 
     function renderCalendar() {
-        const lang = window.ccI18n ? window.ccI18n.getEffectiveLang() : "es";
-        const months = lang === "es" ? MONTHS_ES : MONTHS_EN;
-        const days = lang === "es" ? DAYS_ES : DAYS_EN;
+        const months = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((m) => window.ccDates.monthLongLower(m));
+        const days = [0, 1, 2, 3, 4, 5, 6].map((d) => window.ccDates.weekdayShortLowerDot(d));
 
         // Title
         if (titleEl) {
@@ -374,8 +358,7 @@
     function renderPickerMonths() {
         if (!pickerGrid) return;
         pickerGrid.innerHTML = "";
-        const lang = window.ccI18n ? window.ccI18n.getEffectiveLang() : "es";
-        const shortMonths = lang === "es" ? MONTHS_SHORT_ES : MONTHS_SHORT_EN;
+        const shortMonths = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((m) => window.ccDates.monthShortLower(m));
 
         shortMonths.forEach((name, idx) => {
             const btn = document.createElement("button");

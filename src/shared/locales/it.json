@@ -980,5 +980,18 @@
     "tooltip.floatingStopwatch": "Cronometro flottante",
     "tray.updateBadgeTooltip": "Apri avviso di aggiornamento",
     "about.updateAvailableKicker": "Nuova versione pronta",
-    "about.updateSkipped": "Aggiornamento {version} ignorato"
+    "about.updateSkipped": "Aggiornamento {version} ignorato",
+    "dates.monthShort.0": "gen",
+    "dates.monthShort.1": "feb",
+    "dates.monthShort.2": "mar",
+    "dates.monthShort.3": "apr",
+    "dates.monthShort.4": "mag",
+    "dates.monthShort.5": "giu",
+    "dates.monthShort.6": "lug",
+    "dates.monthShort.7": "ago",
+    "dates.monthShort.8": "set",
+    "dates.monthShort.9": "ott",
+    "dates.monthShort.10": "nov",
+    "dates.monthShort.11": "dic",
+    "dates.calWeekday.2": "M"
 }

@@ -980,5 +980,18 @@
     "tooltip.floatingStopwatch": "Floating stopwatch",
     "tray.updateBadgeTooltip": "Open update notice",
     "about.updateAvailableKicker": "New version ready",
-    "about.updateSkipped": "Update {version} skipped"
+    "about.updateSkipped": "Update {version} skipped",
+    "dates.monthShort.0": "jan",
+    "dates.monthShort.1": "feb",
+    "dates.monthShort.2": "mar",
+    "dates.monthShort.3": "apr",
+    "dates.monthShort.4": "may",
+    "dates.monthShort.5": "jun",
+    "dates.monthShort.6": "jul",
+    "dates.monthShort.7": "aug",
+    "dates.monthShort.8": "sep",
+    "dates.monthShort.9": "oct",
+    "dates.monthShort.10": "nov",
+    "dates.monthShort.11": "dec",
+    "dates.calWeekday.2": "M"
 }

@@ -36,32 +36,22 @@
         "DEC",
     ];
     // TIPS is now structured inside i18n.js
+    // Weekday and month labels come from shared/dates.js, which derives them
+    // from Intl for the active language.
     function getDays() {
-        const lang = window.ccI18n.getEffectiveLang();
-        return lang === "es"
-            ? ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"]
-            : ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+        return [0, 1, 2, 3, 4, 5, 6].map((day) => window.ccDates.weekdayShortUpper(day));
     }
 
     function getMonths() {
-        const lang = window.ccI18n.getEffectiveLang();
-        return lang === "es"
-            ? ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"]
-            : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+        return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((month) => window.ccDates.monthShortUpper(month));
     }
 
     function getCalDays() {
-        const lang = window.ccI18n.getEffectiveLang();
-        return lang === "es"
-            ? ["L", "M", "M", "J", "V", "S", "D"]
-            : ["M", "T", "W", "T", "F", "S", "S"];
+        return [0, 1, 2, 3, 4, 5, 6].map((day) => window.ccDates.weekdayNarrowCal(day));
     }
 
     function getCalMonthsLong() {
-        const lang = window.ccI18n.getEffectiveLang();
-        return lang === "es"
-            ? ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
-            : ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((month) => window.ccDates.monthLong(month));
     }
 
     function pad(n, w = 2) {
@@ -460,7 +450,7 @@
         if (!notice || notice.hidden || !notice.classList.contains("is-takeover") || !clock) return;
         const now = new Date();
         const text = now.toLocaleTimeString(
-            window.ccI18n && window.ccI18n.getEffectiveLang() === "es" ? "es" : "en",
+            window.ccI18n.intlLocale(),
             { hour: "numeric", minute: "2-digit", second: "2-digit", hour12: cfg.clockFormat === "12h" },
         );
         if (clock.textContent !== text) clock.textContent = text;
@@ -469,7 +459,7 @@
     function alarmTimeString(hour, minute) {
         const date = new Date(2000, 0, 1, Number(hour) || 0, Number(minute) || 0);
         return date.toLocaleTimeString(
-            window.ccI18n && window.ccI18n.getEffectiveLang() === "es" ? "es" : "en",
+            window.ccI18n.intlLocale(),
             { hour: "numeric", minute: "2-digit", hour12: cfg.clockFormat === "12h" },
         );
     }
@@ -523,13 +513,7 @@
     }
 
     function alarmFriendlyDate(date) {
-        const es = window.ccI18n && window.ccI18n.getEffectiveLang() === "es";
-        const text = date.toLocaleDateString(es ? "es-ES" : "en-US", {
-            day: "numeric",
-            month: "long",
-        });
-        if (!es) return text;
-        return text.replace(/\p{L}+$/u, (month) => month.charAt(0).toLocaleUpperCase("es") + month.slice(1));
+        return window.ccDates.monthDayCapitalized(date);
     }
 
     function alarmRepeatLabel(alarm) {
@@ -543,9 +527,7 @@
         if (mode === "weekdays") return alarmText("alarms.repeat.weekdays", "Weekdays");
         if (mode === "weekends") return alarmText("alarms.repeat.weekends", "Weekends");
 
-        const shortDays = window.ccI18n && window.ccI18n.getEffectiveLang() === "es"
-            ? ["L", "M", "X", "J", "V", "S", "D"]
-            : ["M", "T", "W", "T", "F", "S", "S"];
+        const shortDays = [0, 1, 2, 3, 4, 5, 6].map((day) => window.ccDates.weekdayNarrow(day));
         const mask = Number(alarm.daysMask) || 0;
         const selected = shortDays.filter((_, index) => mask & ALARM_DAY_BITS[index]);
         return selected.length
@@ -962,26 +944,19 @@
         if (!iso) return "—";
         const [y, m, d] = iso.split("-").map(Number);
         const dt = new Date(y, m - 1, d);
-        const lang = window.ccI18n?.getEffectiveLang() === "es" ? "es-ES" : "en-US";
         // Long form: there is room for it in the date trigger and it reads
         // friendlier than the compact short-weekday version.
-        const str = dt.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+        const str = dt.toLocaleDateString(window.ccI18n.intlLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
         return str.charAt(0).toUpperCase() + str.slice(1);
     }
 
     function adpGetMonths() {
-        const lang = window.ccI18n?.getEffectiveLang();
-        return lang === "es"
-            ? ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"]
-            : ["January","February","March","April","May","June","July","August","September","October","November","December"];
+        return getCalMonthsLong();
     }
 
     function adpGetWeekdays() {
-        const lang = window.ccI18n?.getEffectiveLang();
         // Mon-first order; weekends are index 5 (Sat) and 6 (Sun)
-        return lang === "es"
-            ? ["L","M","M","J","V","S","D"]
-            : ["M","T","W","T","F","S","S"];
+        return [0, 1, 2, 3, 4, 5, 6].map((day) => window.ccDates.weekdayNarrowCal(day));
     }
 
     function adpRender() {
@@ -5690,9 +5665,7 @@
 
     function longDateLabel(y, m, d) {
         const dt = new Date(y, m, d);
-        const lang = window.ccI18n.getEffectiveLang();
-        const locale = lang === "es" ? "es-ES" : "en-US";
-        let dateStr = dt.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+        let dateStr = dt.toLocaleDateString(window.ccI18n.intlLocale(), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
         return dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
     }
 

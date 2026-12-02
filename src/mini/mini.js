@@ -4,18 +4,13 @@
     let miniUpdateStatus = null;
     let activeAlarmNotice = null;
 
+    // Weekday and month labels are derived from Intl for the active language.
     function getDays() {
-        const lang = window.ccI18n.getEffectiveLang();
-        return lang === "es"
-            ? ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"]
-            : ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+        return [0, 1, 2, 3, 4, 5, 6].map((day) => window.ccDates.weekdayShortUpper(day));
     }
 
     function getMonths() {
-        const lang = window.ccI18n.getEffectiveLang();
-        return lang === "es"
-            ? ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"]
-            : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+        return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((month) => window.ccDates.monthShortUpper(month));
     }
 
     function isoNow() {
@@ -356,8 +351,7 @@
 
     function buildTipPayload() {
         const now = new Date();
-        const lang = window.ccI18n ? window.ccI18n.getEffectiveLang() : "en";
-        const locale = lang === "es" ? "es-ES" : "en-US";
+        const locale = window.ccI18n ? window.ccI18n.intlLocale() : undefined;
         let dateStr = now.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
         dateStr = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
 

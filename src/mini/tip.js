@@ -443,8 +443,7 @@
 
     function defaultPayload() {
         const now = new Date();
-        const lang = window.ccI18n ? window.ccI18n.getEffectiveLang() : "es";
-        const locale = lang === "es" ? "es-ES" : "en-US";
+        const locale = window.ccI18n ? window.ccI18n.intlLocale() : undefined;
         let dateStr = now.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
         dateStr = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
         return {

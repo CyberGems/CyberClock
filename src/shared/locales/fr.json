@@ -980,5 +980,18 @@
     "tooltip.floatingStopwatch": "Chronomètre flottant",
     "tray.updateBadgeTooltip": "Ouvrir l'avis de mise à jour",
     "about.updateAvailableKicker": "Nouvelle version prête",
-    "about.updateSkipped": "Mise à jour {version} ignorée"
+    "about.updateSkipped": "Mise à jour {version} ignorée",
+    "dates.monthShort.0": "janv",
+    "dates.monthShort.1": "févr",
+    "dates.monthShort.2": "mars",
+    "dates.monthShort.3": "avr",
+    "dates.monthShort.4": "mai",
+    "dates.monthShort.5": "juin",
+    "dates.monthShort.6": "juil",
+    "dates.monthShort.7": "août",
+    "dates.monthShort.8": "sept",
+    "dates.monthShort.9": "oct",
+    "dates.monthShort.10": "nov",
+    "dates.monthShort.11": "déc",
+    "dates.calWeekday.2": "M"
 }
