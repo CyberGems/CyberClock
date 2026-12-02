@@ -54,11 +54,23 @@
             .trim();
     }
 
-    function extractLanguageSection(markdown) {
-        if (!markdown) return "";
+    /**
+     * Release notes ship in English and Spanish only, so the block lookup keys
+     * off the language family (es / everything else), not off a shipped-code
+     * branch. A German or French reader gets the English notes on purpose:
+     * there is no translated release body to show, and the rest of the UI is
+     * still fully localized.
+     */
+    function notesLang() {
         const lang = (window.ccI18n && typeof window.ccI18n.getEffectiveLang === "function")
             ? window.ccI18n.getEffectiveLang()
             : "en";
+        return lang === "es" ? "es" : "en";
+    }
+
+    function extractLanguageSection(markdown) {
+        if (!markdown) return "";
+        const lang = notesLang();
 
         // 1. Check for explicit comment tags: <!-- lang:es --> ... <!-- /lang:es -->
         const commentRegex = new RegExp(`<!--\\s*lang:${lang}\\s*-->([\\s\\S]*?)<!--\\s*/lang:${lang}\\s*-->`, "i");
@@ -77,7 +89,8 @@
             }
         }
 
-        // 3. Fallback: if user is on English, or no Spanish block exists, exclude any Spanish details blocks so English remains clean
+        // 3. Fallback: the Spanish block would duplicate the notes, so strip it
+        // and keep the English body that precedes it.
         return markdown.replace(/<details>[\s\S]*?<summary>[\s\S]*?(?:español|spanish)[\s\S]*?<\/summary>[\s\S]*?<\/details>/gi, "");
     }
 

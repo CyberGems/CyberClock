@@ -220,8 +220,11 @@
     }
 
     function renderSuiteButtons(grid, apps) {
+        // Suite taglines ship only in English and Spanish (they come from the
+        // shared suite.json, not from this app's catalogs). Every other
+        // language reads the English tagline; a missing one falls back to the
+        // app name so the tooltip is never empty.
         const lang = window.ccI18n ? window.ccI18n.getEffectiveLang() : "en";
-        const isEs = lang === "es";
 
         grid.innerHTML = "";
 
@@ -229,7 +232,7 @@
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "ab-suite-btn";
-            const pitch = (isEs ? app.tagline?.es : app.tagline?.en) || app.name;
+            const pitch = app.tagline?.[lang] || app.tagline?.en || app.name;
             const fullTip = `${app.name}: ${pitch}`;
             btn.removeAttribute("title");
             btn.setAttribute("data-tooltip", fullTip);

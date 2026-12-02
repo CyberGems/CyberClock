@@ -679,10 +679,11 @@
 
     let suiteAppsCache = null;
 
+    // Suite taglines ship only in English and Spanish (shared suite.json),
+    // so every other language reads the English one.
     function suiteLocale() {
         if (!window.ccI18n) return "en";
-        const raw = window.ccI18n.getLang();
-        const lang = raw === "auto" ? window.ccI18n.detectDefault() : raw;
+        const lang = window.ccI18n.getEffectiveLang();
         return lang === "es" ? "es" : "en";
     }
 

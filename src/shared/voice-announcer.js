@@ -49,10 +49,16 @@
             if (found) return found;
         }
 
-        const isEs = (lang || '').toLowerCase().startsWith('es');
-        const langPrefix = isEs ? 'es' : 'en';
+        // Resolve the stored setting through the registry so six languages each
+        // get their own installed voice. A language without one falls back to
+        // the full voice list instead of an English-only filter.
+        const registry = window.ccLanguages;
+        const code = registry
+            ? registry.resolveLanguage(lang || 'auto', navigator.language)
+            : 'en';
+        const prefix = code.toLowerCase();
 
-        const langVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith(langPrefix));
+        const langVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
         const pool = langVoices.length > 0 ? langVoices : voices;
 
         if (genderPreference === 'female') {
@@ -68,60 +74,63 @@
         return pool[0] || null;
     }
 
+    /**
+     * Announcement sentences come from the catalog, so every shipped language
+     * speaks its own wording. Three day buckets keep the Spanish day-part and
+     * the English AM/PM reading exact; the other languages use one sentence
+     * for the whole day.
+     *
+     * `lang` is the stored setting ("auto" or a code); the engine resolves it.
+     */
+    function speak(key, vars) {
+        return window.ccI18n ? window.ccI18n.t(key, vars) : key;
+    }
+
     function formatAnnouncementText(hour, minute, lang, style) {
-        const isEs = (lang || 'auto') === 'es' || (lang === 'auto' && navigator.language.startsWith('es'));
-        const h24 = hour;
-        const m = minute;
+        // Preview a specific language: the engine normally reads the setting,
+        // but the voice test can pass one explicitly.
+        const restore = window.ccI18n ? window.ccI18n.getLang() : null;
+        if (window.ccI18n && lang && lang !== "auto" && lang !== restore) {
+            window.ccI18n.setLang(lang);
+        }
+        try {
+            const h24 = hour;
+            const m = minute;
+            const hStr = String(h24).padStart(2, "0");
+            const mStr = String(m).padStart(2, "0");
 
-        if (isEs) {
-            if (style === 'cyber') {
-                const hStr = String(h24).padStart(2, '0');
-                const mStr = String(m).padStart(2, '0');
-                return `CyberClock. Hora actual: ${hStr} ${mStr} horas.`;
-            }
-            if (style === 'concise') {
-                const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-                return m === 0 ? `${h12} en punto.` : `${h12} ${m}.`;
+            if (style === "cyber") {
+                return speak("voice.speak.cyber", { hour: hStr, minute: mStr });
             }
 
-            // Natural Spanish
             let h12 = h24 % 12;
             if (h12 === 0) h12 = 12;
 
-            const part = h24 < 12 ? 'de la mañana' : (h24 < 19 ? 'de la tarde' : 'de la noche');
-            const prefix = h12 === 1 ? 'Es la una' : `Son las ${h12}`;
-
-            let mText = '';
-            if (m === 0) mText = 'en punto';
-            else if (m === 15) mText = 'y cuarto';
-            else if (m === 30) mText = 'y media';
-            else if (m === 45) mText = 'y cuarenta y cinco';
-            else mText = `y ${m}`;
-
-            return `${prefix} ${mText} ${part}.`;
-        } else {
-            if (style === 'cyber') {
-                const hStr = String(h24).padStart(2, '0');
-                const mStr = String(m).padStart(2, '0');
-                return `CyberClock. Current time: ${hStr} ${mStr} hours.`;
-            }
-            if (style === 'concise') {
-                const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-                const mStr = m === 0 ? "o'clock" : (m < 10 ? `oh ${m}` : String(m));
-                return `${h12} ${mStr}.`;
+            if (style === "concise") {
+                if (m === 0) return speak("voice.speak.conciseOclock", { hour: h12 });
+                if (m < 10) return speak("voice.speak.conciseOh", { hour: h12, minute: m });
+                return speak("voice.speak.concise", { hour: h12, minute: m });
             }
 
-            // Natural English
-            let h12 = h24 % 12;
-            if (h12 === 0) h12 = 12;
-            const ampm = h24 < 12 ? 'AM' : 'PM';
-
-            let mText = '';
-            if (m === 0) mText = "o'clock";
-            else if (m < 10) mText = `oh ${m}`;
-            else mText = String(m);
-
-            return `It is ${h12} ${mText} ${ampm}.`;
+            // Natural sentence: the day bucket picks the wording, and "one"
+            // gets its own form because Spanish and the Romance languages
+            // say "es la una" rather than "son las 1".
+            const bucket = h24 < 12 ? "Morning" : h24 < 19 ? "Afternoon" : "Evening";
+            const minuteKey = m === 0 ? "minuteOclock"
+                : m === 15 ? "minuteQuarter"
+                : m === 30 ? "minuteHalf"
+                : m === 45 ? "minuteThreeQuarters"
+                : m < 10 ? "minuteLow"
+                : "minute";
+            const minuteText = speak(`voice.speak.${minuteKey}`, { minute: m });
+            const template = h12 === 1
+                ? `voice.speak.naturalOne${bucket}`
+                : `voice.speak.natural${bucket}`;
+            return speak(template, { hour: h12, minute: minuteText });
+        } finally {
+            if (window.ccI18n && restore !== null && lang && lang !== "auto" && lang !== restore) {
+                window.ccI18n.setLang(restore);
+            }
         }
     }
 
@@ -169,21 +178,23 @@
         else doSpeak();
     }
 
-    // Alarm ring sentence: "Alarma {name}. {message}" in the announcement
+    // Alarm ring sentence: "{Alarm} {name}. {message}" in the announcement
     // language. Legacy auto names ("Alarm 12" as stored) already come out
     // of displayAlarmLabel localized, so they are spoken as-is; a custom
-    // name gets the "Alarm" lead-in so it still sounds like an alarm.
+    // name gets the alarm lead-in so it still sounds like an alarm.
     function announceAlarm(cfg, alarm, opts) {
         if (!('speechSynthesis' in window) || !alarm) return;
         const lang = (cfg && cfg.language) || 'auto';
-        const isEs = (lang || 'auto') === 'es' || (lang === 'auto' && navigator.language.startsWith('es'));
-        const word = isEs ? 'Alarma' : 'Alarm';
+        const word = speak("alarms.notice.title", {});
 
         let spoken = String(alarm.label || "").trim();
         if (window.ccI18n && window.ccI18n.displayAlarmLabel) {
             spoken = String(window.ccI18n.displayAlarmLabel(spoken)).trim();
         }
-        if (spoken && !/^(?:alarm|alarma)\b/i.test(spoken)) spoken = `${word} ${spoken}`;
+        // A legacy name already starts with the localized word; a custom name
+        // must not be prefixed with "Alarm" again in a language whose word the
+        // user chose as the label.
+        if (spoken && !spoken.toLowerCase().startsWith(word.toLowerCase())) spoken = `${word} ${spoken}`;
         if (!spoken) spoken = word;
 
         const message = String(alarm.message || "").trim();
