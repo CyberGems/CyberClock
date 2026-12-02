@@ -2347,6 +2347,7 @@
         if (typeof updateClockDriftBanner === "function") updateClockDriftBanner(s);
         if (typeof renderTimeSyncSettings === "function") renderTimeSyncSettings();
 
+        window.ccI18n.populateLanguageSelects(document);
         const langEl = document.getElementById("s-lang");
         if (langEl) langEl.value = s.language || "auto";
         const displayNameEl = document.getElementById("s-display-name");

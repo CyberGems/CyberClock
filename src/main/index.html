@@ -8,6 +8,8 @@
         <link rel="stylesheet" href="../shared/base.css" />
         <script src="../shared/tauri-bridge.js"></script>
         <script src="../shared/tint.js"></script>
+        <script src="../shared/languages.js"></script>
+        <script src="../shared/locales.generated.js"></script>
         <script src="../shared/i18n.js"></script>
         <script src="../shared/icons.js"></script>
         <link rel="stylesheet" href="app.css" />
@@ -1551,10 +1553,8 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="globe"></span>
                                 <div class="s-lbl" data-i18n="settings.langTitle">Language</div>
-                                <select id="s-lang">
+                                <select id="s-lang" data-i18n-language-select>
                                     <option value="auto" data-i18n="settings.langAuto">System default</option>
-                                    <option value="en" data-i18n="settings.langEn">English</option>
-                                    <option value="es" data-i18n="settings.langEs">Español</option>
                                 </select>
                             </div>
                         </div>
