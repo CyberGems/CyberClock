@@ -115,9 +115,8 @@ body {
     margin-right: -1px;
 }
 .ab-close:hover {
-    background: rgba(239, 68, 68, 0.85);
-    color: #fff;
-    text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+    background: var(--accent-dim);
+    color: var(--accent-a);
 }
 
 /* ── Scrollable content ────────────────────────────────────── */
