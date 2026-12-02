@@ -176,7 +176,11 @@
         "uninstallerIcon": "icons/icon.ico",
         "languages": [
           "English",
-          "Spanish"
+          "Spanish",
+          "German",
+          "French",
+          "Italian",
+          "PortugueseBR"
         ]
       }
     },

@@ -49,9 +49,15 @@ Var CcPreviousInstall
 Var CcRunEntryExisted
 Var CcExePath
 
-; Localized texts. NSIS language IDs: 1033 = English, 1034 = Spanish.
+; Localized texts. NSIS language IDs: 1033 = English, 1034 = Spanish,
+; 1031 = German, 1036 = French, 1040 = Italian, 1046 = Portuguese (Brazil).
+; These match the names listed in tauri.conf.json's nsis.languages.
 LangString CC_STARTUP_CHECKBOX 1033 "Start $(^NameDA) automatically when Windows starts"
 LangString CC_STARTUP_CHECKBOX 1034 "Iniciar $(^NameDA) automáticamente al iniciar Windows"
+LangString CC_STARTUP_CHECKBOX 1031 "Starte $(^NameDA) automatisch, wenn Windows startet"
+LangString CC_STARTUP_CHECKBOX 1036 "Lancer $(^NameDA) automatiquement au démarrage de Windows"
+LangString CC_STARTUP_CHECKBOX 1040 "Avvia $(^NameDA) automaticamente all'avvio di Windows"
+LangString CC_STARTUP_CHECKBOX 1046 "Iniciar o $(^NameDA) automaticamente quando o Windows iniciar"
 
 ; --- Finish page checkbox ---
 ; MUI places the "Run" checkbox at 90u and the "Create desktop shortcut"
