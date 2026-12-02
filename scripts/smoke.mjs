@@ -253,4 +253,6 @@ if (problems.length) {
 }
 console.log(`SMOKE PASS ${APP} (${cfg.files.length} paths, ${cfg.keywords.length} keywords)`);
 
+execFileSync(process.execPath, ['--test', 'tests/settings-feedback.test.mjs'], { stdio: 'inherit' });
+
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });

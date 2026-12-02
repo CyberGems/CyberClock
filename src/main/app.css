@@ -6424,80 +6424,92 @@
         filter: drop-shadow(0 0 5px rgba(var(--rgb-accent), 0.42));
     }
 
-    /* Sidebar footer: autosave pill + close (CyberViewer config-nav-footer) */
+    /* A reserved status row keeps the close button and separator steady. */
     .s-nav-footer {
         display: flex;
         flex-direction: column;
         gap: 10px;
-        padding-top: 18px;
+        padding-top: 12px;
         margin-top: 8px;
-        border-top: 1px solid var(--border);
     }
     .s-autosave-pill {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
-        padding: 0;
-        border: none;
-        background: transparent;
-        color: var(--text-lo);
-        font-family: "Space Grotesk", system-ui, sans-serif;
+        min-height: 18px;
+        gap: 7px;
+        color: var(--text-md);
+        font-family: var(--font-ui);
         font-size: calc(10px * var(--ui-scale));
         font-weight: 600;
-        letter-spacing: 0.12em;
-        text-align: center;
+        letter-spacing: 0.10em;
         text-transform: uppercase;
         pointer-events: none;
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
     }
     .s-autosave-pill.is-hidden {
-        display: none;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(3px);
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
     }
     .s-autosave-dot {
         width: 7px;
         height: 7px;
         border-radius: 50%;
         background: var(--accent-a);
-        box-shadow: 0 0 8px rgba(var(--rgb-accent), 0.7);
+        box-shadow: 0 0 6px rgba(var(--rgb-accent), 0.45);
         flex-shrink: 0;
+    }
+    .s-autosave-pill.is-saved .s-autosave-dot {
+        animation: settings-saved-pulse 0.65s ease-out;
+    }
+    @keyframes settings-saved-pulse {
+        0% { transform: scale(0.7); box-shadow: 0 0 0 0 rgba(var(--rgb-accent), 0.4); }
+        45% { transform: scale(1.15); }
+        100% { transform: scale(1); box-shadow: 0 0 0 6px rgba(var(--rgb-accent), 0); }
+    }
+    .s-nav-close-row {
+        border-top: 1px solid var(--border);
+        padding-top: 12px;
     }
     .s-nav-close {
         width: 100%;
+        min-height: 40px;
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        font-weight: 700;
-        font-size: calc(11px * var(--ui-scale));
-        font-family: "Space Grotesk", system-ui, sans-serif;
-        padding: 9px 12px;
-        border-radius: 4px;
+        font-family: var(--font-ui);
+        font-weight: 500;
+        font-size: calc(14px * var(--ui-scale));
+        line-height: 1.25;
+        padding: 9px 16px;
+        border-radius: 10px;
         border: 1px solid var(--border);
-        background: rgba(255, 255, 255, 0.03);
+        background: var(--accent-dim);
         color: var(--text-md);
         cursor: pointer;
-        transition:
-            background 0.15s,
-            color 0.15s,
-            border-color 0.15s,
-            box-shadow 0.15s;
+        transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
     }
     .s-nav-close:hover {
         color: var(--text-hi);
-        background: rgba(var(--rgb-accent), 0.08);
-        border-color: var(--accent-a);
+        background: rgba(var(--rgb-accent), 0.12);
+        border-color: var(--border-bright);
     }
-    .s-nav-close-enter {
-        width: 13px;
-        height: 13px;
-        flex: 0 0 13px;
-        opacity: 0.72;
+    .s-nav-close:active { transform: scale(0.97); }
+    .s-nav-close .btn-kbd {
+        margin-left: 0;
+        border-color: var(--border);
+        background: var(--bg-04);
     }
-    .s-nav-close:hover .s-nav-close-enter {
-        opacity: 1;
-        color: var(--accent-a);
+    @media (prefers-reduced-motion: reduce) {
+        .s-autosave-pill, .s-autosave-pill.is-hidden,
+        .s-nav-close, .s-nav-close:active { transition: none; transform: none; }
+        .s-autosave-pill.is-saved .s-autosave-dot { animation: none; }
     }
 
     .s-content {

@@ -1031,7 +1031,7 @@
                         <span data-ico="gear"></span>
                         <span data-i18n="menu.settings">Settings</span>
                     </div>
-                    <button class="s-close" id="s-close" type="button" data-tooltip="Close (Esc)" data-tooltip-dir="left" data-i18n-attr="data-tooltip:common.closeEsc, aria-label:common.closeEsc">
+                    <button class="wmbtn close" id="s-close" type="button" data-tooltip="Close" data-tooltip-kbd="Esc" data-tooltip-dir="left" data-i18n-attr="data-tooltip:common.close, aria-label:common.closeEsc">
                         <span data-ico="x"></span>
                     </button>
                 </div>
@@ -1069,27 +1069,16 @@
                                 </button>
                             </div>
                             <div class="s-nav-footer">
-                                <div class="s-autosave-pill is-hidden" id="s-autosave-pill">
-                                    <span class="s-autosave-dot"></span>
+                                <div class="s-autosave-pill is-hidden" id="s-autosave-pill" role="status" aria-live="polite" aria-atomic="true">
+                                    <span class="s-autosave-dot" aria-hidden="true"></span>
                                     <span data-i18n="settings.saved">Saved</span>
                                 </div>
-                                <button type="button" class="s-nav-close" id="s-nav-close">
-                                    <span data-i18n="settings.close">Close</span>
-                                    <svg
-                                        class="s-nav-close-enter"
-                                        viewBox="0 0 20 20"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="1.8"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        aria-hidden="true"
-                                    ><path
-                                            d="M2 10.5 L7 5.2 L4.8 9 L14.6 9 L14.6 2.5 L17.4 2.5 L17.4 9 A2.8 2.8 0 0 1 14.6 11.8 L4.8 11.8 L7 15.8 Z"
-                                            fill="currentColor"
-                                            stroke="none"
-                                        /></svg>
-                                </button>
+                                <div class="s-nav-close-row">
+                                    <button type="button" class="s-nav-close" id="s-nav-close" data-i18n-attr="aria-label:common.closeEsc">
+                                        <span data-i18n="settings.close">Close</span>
+                                        <kbd class="btn-kbd" aria-hidden="true">Esc</kbd>
+                                    </button>
+                                </div>
                             </div>
                         </aside>
                         <div class="s-content">
@@ -2658,6 +2647,7 @@
         <script src="../shared/clock-led.js"></script>
         <script src="../shared/text-context-menu.js"></script>
         <script src="../shared/relax-mixes.js"></script>
+        <script src="../shared/settings-feedback.js"></script>
         <script src="app.js"></script>
     </body>
 </html>

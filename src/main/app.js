@@ -7399,6 +7399,7 @@
     }
 
     function openSettings(targetTab, focusSelector) {
+        settingsFeedback.reset();
         document.getElementById("s-overlay").classList.add("open");
         if (typeof renderTimeSyncSettings === "function") renderTimeSyncSettings();
         // Only explicit string tabs switch; raw event objects from direct
@@ -7454,7 +7455,7 @@
                 if (!s.current) {
                     // The whole card selects this display.
                     card.addEventListener("click", async () => {
-                        const res = await window.cc.selectDisplay(s.id);
+                        const res = await settingsFeedback.run(() => window.cc.selectDisplay(s.id));
                         if (res) {
                             // Refresh list to show new ACTIVE state
                             setTimeout(loadScreensList, 150);
@@ -7476,26 +7477,27 @@
         const active = document.activeElement;
         if (active && overlay.contains(active)) active.blur();
         overlay.classList.remove("open");
-        // The Saved badge is per-open: it comes back the next time a
-        // setting is moved inside the modal.
-        const savedPill = document.getElementById("s-autosave-pill");
-        if (savedPill) savedPill.classList.add("is-hidden");
+        settingsFeedback.reset();
         // End the mini peek if it was running.
         syncMiniPreview();
     }
 
-    // ── Saved badge (sidebar footer pill) ───────────────────
-    // Shown whenever a settings change is persisted while the modal is
-    // open — every modal control persists through saveSettings — and it
-    // stays visible until the modal closes. Wrapping the bridge call
-    // keeps the badge honest: interactions that change nothing (tab
-    // switches, test-sound buttons) never light it up.
-    const origSaveSettings = window.cc.saveSettings.bind(window.cc);
-    window.cc.saveSettings = (patch) => {
-        const savedPill = document.getElementById("s-autosave-pill");
-        if (savedPill) savedPill.classList.remove("is-hidden");
-        return origSaveSettings(patch);
-    };
+    // Confirm completed saves only in the current modal session.
+    const settingsFeedback = window.CCSettingsFeedback.create({
+        save: window.cc.saveSettings.bind(window.cc),
+        isOpen: () => document.getElementById("s-overlay").classList.contains("open"),
+        onVisibility: (visible) => {
+            const pill = document.getElementById("s-autosave-pill");
+            pill.classList.toggle("is-hidden", !visible);
+            pill.classList.remove("is-saved");
+            if (visible) {
+                // Restart the confirmation animation even after a fast save.
+                void pill.offsetWidth;
+                pill.classList.add("is-saved");
+            }
+        },
+    });
+    window.cc.saveSettings = settingsFeedback.saveSettings;
 
     const btnSettings = document.getElementById("btn-settings");
     if (btnSettings)
@@ -7518,15 +7520,13 @@
         closeSettings();
         navigate("alarms");
     });
-    // Esc or Enter anywhere dismisses the settings modal (document-level so
-    // it also works when focus sits on the trigger outside the overlay).
+    // Escape closes Settings; Enter keeps its normal control behavior.
     document.addEventListener("keydown", (e) => {
         const overlay = document.getElementById("s-overlay");
-        if (!overlay.classList.contains("open")) return;
-        if (e.key === "Escape" || e.key === "Enter") {
-            e.preventDefault();
-            closeSettings();
-        }
+        if (!overlay.classList.contains("open") || e.defaultPrevented || e.isComposing) return;
+        if (e.key !== "Escape" || e.target.closest?.("select:open")) return;
+        e.preventDefault();
+        closeSettings();
     });
 
     // Space toggles play/pause while the Relax view is active. Skips
@@ -8336,7 +8336,7 @@
     }
     async function commitHotkey(raw) {
         try {
-            const normalized = await window.cc.setHotkey(raw);
+            const normalized = await settingsFeedback.run(() => window.cc.setHotkey(raw));
             cfg.hotkeyToggle = normalized || "";
         } catch (err) {
             console.warn("setHotkey rejected:", err);
