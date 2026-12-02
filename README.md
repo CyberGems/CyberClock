@@ -170,7 +170,7 @@ Most clock apps show you the time and nothing more. CyberClock transforms your d
 - **Multi-Monitor Support** — Choose which display CyberClock appears on; display changes are detected and the window repositions itself
 - **Auto-Start with Windows** — Registry-based startup, offered as an option right in the installer and kept in sync with the Settings toggle (the app reconciles the two at every boot)
 - **Update notifications** — Optional checks at startup. A floating notice previews bilingual release notes and lets you start, cancel, or finish an update when you're ready.
-- **Bilingual UI** — Full English and Spanish interface
+- **Six UI languages** — English, Spanish, German, French, Italian and Brazilian Portuguese, with the language list read from one registry and a localization guard in CI
 - **Backup & Data** — Export or import settings, alarms, notes and timers as JSON; automatic rotating snapshots on every launch and before each restore, with a custom folder and a keep count; restore any copy (a safety snapshot is saved first), open the local data folder, or factory-reset to defaults from a dedicated settings tab
 - **Accessible About Window** — Suite-standard About with links, donate options, suite app showcase, check-for-update, and an "About..." entry in all floating widget and mini mode context menus. Each of those menus opens with the widget name and CyberClock
 - **Personal Welcome** — Optional display name adds a time-aware greeting beside the CyberClock brand when Full Mode opens
@@ -251,7 +251,10 @@ CyberClock/
 │   │   ├── themes.css     Design tokens (single sober base + derived accent layer)
 │   │   ├── tint.js        Accent tint engine (10 presets, normalized seeds)
 │   │   ├── base.css       Base styles
-│   │   ├── i18n.js        Internationalization
+│   │   ├── i18n.js        i18n engine (six shipped languages)
+│   │   ├── languages.js   Language registry (mirror of languages.json)
+│   │   ├── locales/       One JSON catalog per language
+│   │   ├── locales.generated.js  Catalogs as a classic-script global
 │   │   ├── icons.js       SVG icon system
 │   │   ├── audio-engine.js Web Audio playback, layering & true pause
 │   │   └── tauri-bridge.js Tauri API bridge
@@ -352,6 +355,10 @@ old 5-skin themes migrate automatically to their heir tint.
 | `Escape` | Close the settings panel, dialogs and editors |
 
 Change or disable the global hotkey in **Settings > General > Show / Hide Clock**. The mini clock has no fixed shortcuts; everything is available from its right-click menu and the tray menu. Full reference: [Keyboard Shortcuts](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts).
+
+### Translation status
+
+English and Spanish are reviewed by the maintainer. German, French, Italian and Brazilian Portuguese were translated for the six-language migration but have no native reviewer on record yet, so their wording is unverified: treat it as a best effort until a speaker revises it. Release notes shown in the update notice stay English and Spanish only, because they come from the GitHub release body rather than the app catalog.
 
 ---
 

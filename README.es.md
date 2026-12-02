@@ -170,7 +170,7 @@ La mayoría de las apps de reloj te muestran la hora y nada más. CyberClock tra
 - **Soporte multi-monitor:** elige en qué pantalla aparece CyberClock; los cambios de pantalla se detectan y la ventana se reposiciona sola
 - **Inicio automático con Windows:** inicio basado en el registro, ofrecido como opción en el propio instalador y sincronizado con el interruptor de Configuración (la app reconcilia ambos en cada arranque)
 - **Avisos de actualización:** búsqueda opcional al iniciar. Un aviso flotante muestra una vista previa de las notas bilingües y permite iniciar, cancelar o completar la actualización cuando quieras.
-- **Interfaz bilingüe:** interfaz completa en inglés y español
+- **Seis idiomas de interfaz:** inglés, español, alemán, francés, italiano y portugués de Brasil, con la lista de idiomas en un único registro y un guard de localización en CI
 - **Respaldo y Datos:** exporta o importa alarmas, notas, temporizadores y preferencias como JSON; copias automáticas rotatorias en cada inicio y antes de cada restauración, con carpeta propia y número de copias a conservar; restaura cualquier copia (antes se guarda una instantánea de seguridad), abre la carpeta de datos local o restablece los valores de fábrica desde una pestaña dedicada
 - **Ventana Acerca de accesible:** Acerca de estándar de la suite con enlaces, opciones de donación, apps destacadas de la suite, búsqueda de actualizaciones y entrada "Acerca de..." en todos los menús contextuales de widgets flotantes y Modo Mini. Cada uno de esos menús abre con el nombre del widget y CyberClock
 - **Bienvenida personalizada:** un nombre para mostrar opcional añade un saludo según la hora junto a la marca CyberClock cuando se abre el modo completo
@@ -251,7 +251,10 @@ CyberClock/
 │   │   ├── themes.css     Tokens de diseño (base sobria única + capa de acento derivada)
 │   │   ├── tint.js        Motor de tinte de acento (10 presets, semillas normalizadas)
 │   │   ├── base.css       Estilos base
-│   │   ├── i18n.js        Internacionalización
+│   │   ├── i18n.js        Motor de i18n (seis idiomas)
+│   │   ├── languages.js   Registro de idiomas (espejo de languages.json)
+│   │   ├── locales/       Un catálogo JSON por idioma
+│   │   ├── locales.generated.js  Catálogos como global de script clásico
 │   │   ├── icons.js       Sistema de iconos SVG
 │   │   ├── audio-engine.js Reproducción Web Audio, mezcla en capas y pausa real
 │   │   └── tauri-bridge.js Puente a la API de Tauri
@@ -350,6 +353,10 @@ los antiguos temas de 5 skins migran automáticamente a su tinte heredero.
 | `Escape` | Cierra el panel de Configuración, los diálogos y los editores |
 
 Cambia o desactiva el atajo global en **Configuración > General > Mostrar u ocultar el reloj**. El reloj mini no tiene atajos fijos: todo está disponible desde su menú contextual y desde el menú de la bandeja. Referencia completa: [Atajos de teclado](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts-es).
+
+### Estado de las traducciones
+
+El inglés y el español están revisados por el responsable del proyecto. El alemán, el francés, el italiano y el portugués de Brasil se tradujeron para la migración a seis idiomas, pero aún no tienen un revisor nativo registrado, así que su redacción está sin verificar: trátala como un primer esfuerzo hasta que alguien la revise. Las notas de versión del aviso de actualización siguen solo en inglés y español, porque vienen del cuerpo del release de GitHub, no del catálogo de la app.
 
 ---
 
