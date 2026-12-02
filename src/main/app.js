@@ -10051,6 +10051,14 @@
     window.ccI18n.onChange(() => {
         updateDialDesignUI(cfg.clockDesign || 1);
         renderUpdateNotice();
+        // Views built by script do not re-render on their own: the alarm
+        // overview writes its own labels, and the greeting and calendar
+        // headers follow the active language.
+        renderAlarmsView();
+        if (typeof updateGreeting === "function") updateGreeting();
+        if (typeof renderDashboard === "function") renderDashboard();
+        if (typeof renderCalendar === "function" && typeof calYear === "number") renderCalendar();
+        if (typeof updateDigital === "function") updateDigital();
     });
 
     // ══════════════════════════════════════════════════════════════

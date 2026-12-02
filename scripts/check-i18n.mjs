@@ -267,18 +267,22 @@ function checkGeneratedArtifact() {
 
 /* ── 6. Markup coverage ────────────────────────────────────── */
 
-function markupKeys() {
-    const keys = new Set();
-    const htmlFiles = [];
+/** Every HTML file that ships in the app. */
+function htmlFiles() {
+    const files = [];
     (function walk(dir) {
         for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
             const full = path.join(dir, entry.name);
             if (entry.isDirectory()) walk(full);
-            else if (entry.name.endsWith(".html")) htmlFiles.push(full);
+            else if (entry.name.endsWith(".html")) files.push(full);
         }
     })(path.join(root, "src"));
+    return files;
+}
 
-    for (const file of htmlFiles) {
+function markupKeys() {
+    const keys = new Set();
+    for (const file of htmlFiles()) {
         const source = fs.readFileSync(file, "utf8");
         for (const match of source.matchAll(/data-i18n="([^"]+)"/g)) keys.add(match[1]);
         // data-i18n-attr="attr:key, attr:key"
@@ -290,6 +294,108 @@ function markupKeys() {
         }
     }
     return keys;
+}
+
+/**
+ * Visible text written straight into the markup.
+ *
+ * A node such as `<span>Settings</span>` never reaches the catalog, so it
+ * ships in English to all six languages. Two kinds of line are accepted:
+ *
+ *  - `<title>`: window titles come from `tauri.conf.json` and name the window
+ *    ("CyberClock · About"), they are not translated.
+ *  - a node with an `id` whose text a script assigns at runtime. Those ids are
+ *    listed in `RUNTIME_REPLACED` below, and each entry says which function
+ *    writes it, so a stale entry can be checked instead of guessed.
+ *
+ * Everything else is a candidate for review: the check refuses to add a new
+ * literal that would ship in English without a `data-i18n` hook.
+ */
+const RUNTIME_REPLACED = new Set([
+    // app.js: renderClockAccuracy / renderTimeSyncSettings / syncAlarmSoundTrigger
+    "s-clock-status", "s-timesync-task-status", "alarm-sound-trigger-label",
+    // app.js: renderUpdateNotice
+    "update-notice-later", "update-notice-action",
+    // app.js: nextAlarmLeadLine writes the chimes hint
+    "alarms-chimes-hint",
+    // app.js: clock drift banner message
+    "clock-drift-banner-desc",
+    // app.js: renderAlarmsView
+    "alarm-notice-snooze-label",
+    // app.js: date line and tray status
+    "dig-date", "lbl-clock-status",
+    // mini/menu.js and tray/tray.js write their whole lists at render time
+    "ctx-brand-widget", "ctx-timer-skin-badge", "lbl-relax-toggle",
+    // The version chip is filled from the app version.
+    "brand-version", "ab-version", "tray-version"
+]);
+
+const INLINE_TEXT_SKIP = new Set([
+    // Product and brand names are not translated on purpose.
+    "CyberClock", "CyberGems", "Cyber", "Clock", "STOPWATCH", "TIMER",
+    // Short units, formats and keys carry no words.
+    "AM", "PM", "OFF", "ON", "HH", "MM", "SS", "MS", "24H", "12H",
+    // Keyboard and physical keys shown in shortcut chips.
+    "Esc", "Enter", "Ctrl+Z", "Ctrl+Y", "Ctrl+X", "Ctrl+C", "Ctrl+V",
+    "Ctrl+A", "Del", "Alt+Shift+C",
+    // Progress and template placeholders a script always replaces.
+    "Version v…", "v…", "Skin 1", "Next run: —",
+    // Sample date in the markup; updateClock()/renderCalendar() replace it.
+    "SAT · 01 JAN 2026", "SUN · 01 JAN 2026",
+    // Brand copyright line; the product name is not translated.
+    "© 2026 CyberGems",
+    // Font family samples are proper names.
+    "Orbitron (Cyber)", "Share Tech Mono (Tactical)", "JetBrains Mono (Matrix)",
+    "Space Grotesk (Modern)", "Outfit (Clean)"
+]);
+
+/**
+ * Weekday headers of the floating calendar, replaced by `renderCalendar` from
+ * `ccDates`. They are listed apart because they appear as seven sibling spans
+ * without ids, so the id-based exemption above cannot match them.
+ */
+const RUNTIME_REPLACED_TEXT = new Set([
+    "lun.", "mar.", "mié.", "jue.", "vie.", "sáb.", "dom."
+]);
+
+function checkInlineText() {
+    const referenceValues = new Set(Object.values(reference).map((value) => String(value)));
+    const reported = new Set();
+    for (const file of htmlFiles()) {
+        const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
+        let inComment = false;
+        let inTitle = false;
+        lines.forEach((line, index) => {
+            if (/<!--/.test(line)) inComment = true;
+            if (/-->/.test(line)) { inComment = false; return; }
+            if (inComment) return;
+            // Window titles are fixed Tauri window names, not UI strings.
+            if (/<title>/.test(line)) inTitle = true;
+            if (/<\/title>/.test(line)) { inTitle = false; return; }
+            if (inTitle) return;
+            // A line that wires a translation replaces the text it contains.
+            if (/data-i18n/.test(line)) return;
+            if (/<script|<\/script|<style|<\/style/.test(line)) return;
+            for (const match of line.matchAll(/>([^<>]+)</g)) {
+                const text = match[1].replace(/&[a-z]+;/gi, " ").replace(/\s+/g, " ").trim();
+                if (!text || INLINE_TEXT_SKIP.has(text)) continue;
+                if (RUNTIME_REPLACED_TEXT.has(text)) continue;
+                // Needs a real word: three or more consecutive letters.
+                if (!/[A-Za-zÀ-ÿ]{3,}/.test(text)) continue;
+                // Already translated somewhere: a default a script may replace.
+                if (referenceValues.has(text)) continue;
+                // A node whose id a script fills is a placeholder, not copy.
+                const idMatch = /id="([^"]+)"/.exec(line);
+                if (idMatch && RUNTIME_REPLACED.has(idMatch[1])) continue;
+                if (reported.has(text)) continue;
+                reported.add(text);
+                problem(
+                    "Inline markup text",
+                    `${path.relative(root, file)}:${index + 1}: "${text}" is written in the markup and has no data-i18n`
+                );
+            }
+        });
+    }
 }
 
 /**
@@ -350,6 +456,43 @@ const DYNAMIC_PREFIXES = [
 
 function isDynamic(key) {
     return DYNAMIC_PREFIXES.some((prefix) => key.startsWith(prefix));
+}
+
+/**
+ * `t("key")` calls whose literal key does not exist in the reference catalog.
+ *
+ * The engine falls back to returning the key itself, so a typo ships the raw
+ * key into the UI. That is how `voice.sectionTitle` rendered as
+ * "Hourly Chimes and voice.sectionTitle" in every language for months without
+ * anything failing. Keys built from a template (`relax.track.${id}`) are not
+ * matched by the literal scan.
+ */
+function checkSourceKeysExist() {
+    const referenceSet = new Set(referenceKeys);
+    const jsFiles = [];
+    (function walk(dir) {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            const full = path.join(dir, entry.name);
+            if (entry.isDirectory()) walk(full);
+            else if (entry.name.endsWith(".js")) jsFiles.push(full);
+        }
+    })(path.join(root, "src"));
+
+    for (const file of jsFiles) {
+        const source = fs.readFileSync(file, "utf8");
+        for (const match of source.matchAll(/\b(?:t|alarmText)\(\s*["']([a-zA-Z][a-zA-Z0-9_.]*)["']/g)) {
+            const key = match[1];
+            if (referenceSet.has(key) || hasFamily(referenceSet, key)) continue;
+            // A template literal prefix (`relax.track.${id}`, `updates.${key}`)
+            // is not a key by itself.
+            if (key.endsWith(".")) continue;
+            if (isDynamic(key)) continue;
+            problem(
+                "Unknown source keys",
+                `${path.relative(root, file)}: "${key}" is not in ${DEFAULT_LOCALE}.json and would render as the key`
+            );
+        }
+    }
 }
 
 function checkCoverage() {
@@ -424,7 +567,9 @@ checkRegistryMirror();
 checkLocales();
 checkPlurals();
 checkGeneratedArtifact();
+checkSourceKeysExist();
 checkCoverage();
+checkInlineText();
 checkInstaller();
 
 if (failed) {

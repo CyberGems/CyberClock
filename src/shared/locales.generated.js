@@ -1013,7 +1013,17 @@ window.ccLocales = {
         "float.stopwatchNumbered_one": "Stopwatch {n}",
         "float.stopwatchNumbered_other": "Stopwatch {n}",
         "float.weekNumber_one": "Week {n}",
-        "float.weekNumber_other": "Week {n}"
+        "float.weekNumber_other": "Week {n}",
+        "alarms.snooze.1h": "1 h",
+        "alarms.snooze.2h": "2 h",
+        "alarms.snooze.3h": "3 h",
+        "alarms.snooze.4h": "4 h",
+        "alarms.snooze.6h": "6 h",
+        "alarms.snooze.8h": "8 h",
+        "alarms.snooze.12h": "12 h",
+        "alarms.snooze.3": "3 min",
+        "alarms.snooze.20": "20 min",
+        "alarms.snooze.45": "45 min"
     },
     "es": {
         "github.star": "Dar una estrella en GitHub",
@@ -2036,7 +2046,17 @@ window.ccLocales = {
         "float.stopwatchNumbered_many": "Cronómetro {n}",
         "float.weekNumber_one": "Semana {n}",
         "float.weekNumber_other": "Semana {n}",
-        "float.weekNumber_many": "Semana {n}"
+        "float.weekNumber_many": "Semana {n}",
+        "alarms.snooze.1h": "1 h",
+        "alarms.snooze.2h": "2 h",
+        "alarms.snooze.3h": "3 h",
+        "alarms.snooze.4h": "4 h",
+        "alarms.snooze.6h": "6 h",
+        "alarms.snooze.8h": "8 h",
+        "alarms.snooze.12h": "12 h",
+        "alarms.snooze.3": "3 min",
+        "alarms.snooze.20": "20 min",
+        "alarms.snooze.45": "45 min"
     },
     "de": {
         "github.star": "Auf GitHub mit Stern markieren",
@@ -3051,7 +3071,17 @@ window.ccLocales = {
         "float.stopwatchNumbered_one": "Stoppuhr {n}",
         "float.stopwatchNumbered_other": "Stoppuhr {n}",
         "float.weekNumber_one": "Woche {n}",
-        "float.weekNumber_other": "Woche {n}"
+        "float.weekNumber_other": "Woche {n}",
+        "alarms.snooze.1h": "1 Std.",
+        "alarms.snooze.2h": "2 Std.",
+        "alarms.snooze.3h": "3 Std.",
+        "alarms.snooze.4h": "4 Std.",
+        "alarms.snooze.6h": "6 Std.",
+        "alarms.snooze.8h": "8 Std.",
+        "alarms.snooze.12h": "12 Std.",
+        "alarms.snooze.3": "3 Min.",
+        "alarms.snooze.20": "20 Min.",
+        "alarms.snooze.45": "45 Min."
     },
     "fr": {
         "github.star": "Ajouter une étoile sur GitHub",
@@ -4074,7 +4104,17 @@ window.ccLocales = {
         "float.stopwatchNumbered_many": "Chronomètre {n}",
         "float.weekNumber_one": "Semaine {n}",
         "float.weekNumber_other": "Semaine {n}",
-        "float.weekNumber_many": "Semaine {n}"
+        "float.weekNumber_many": "Semaine {n}",
+        "alarms.snooze.1h": "1 h",
+        "alarms.snooze.2h": "2 h",
+        "alarms.snooze.3h": "3 h",
+        "alarms.snooze.4h": "4 h",
+        "alarms.snooze.6h": "6 h",
+        "alarms.snooze.8h": "8 h",
+        "alarms.snooze.12h": "12 h",
+        "alarms.snooze.3": "3 min",
+        "alarms.snooze.20": "20 min",
+        "alarms.snooze.45": "45 min"
     },
     "it": {
         "github.star": "Aggiungi una stella su GitHub",
@@ -5097,7 +5137,17 @@ window.ccLocales = {
         "float.stopwatchNumbered_many": "Cronometro {n}",
         "float.weekNumber_one": "Settimana {n}",
         "float.weekNumber_other": "Settimana {n}",
-        "float.weekNumber_many": "Settimana {n}"
+        "float.weekNumber_many": "Settimana {n}",
+        "alarms.snooze.1h": "1 h",
+        "alarms.snooze.2h": "2 h",
+        "alarms.snooze.3h": "3 h",
+        "alarms.snooze.4h": "4 h",
+        "alarms.snooze.6h": "6 h",
+        "alarms.snooze.8h": "8 h",
+        "alarms.snooze.12h": "12 h",
+        "alarms.snooze.3": "3 min",
+        "alarms.snooze.20": "20 min",
+        "alarms.snooze.45": "45 min"
     },
     "pt": {
         "github.star": "Dar uma estrela no GitHub",
@@ -6120,6 +6170,16 @@ window.ccLocales = {
         "float.stopwatchNumbered_many": "Cronômetro {n}",
         "float.weekNumber_one": "Semana {n}",
         "float.weekNumber_other": "Semana {n}",
-        "float.weekNumber_many": "Semana {n}"
+        "float.weekNumber_many": "Semana {n}",
+        "alarms.snooze.1h": "1 h",
+        "alarms.snooze.2h": "2 h",
+        "alarms.snooze.3h": "3 h",
+        "alarms.snooze.4h": "4 h",
+        "alarms.snooze.6h": "6 h",
+        "alarms.snooze.8h": "8 h",
+        "alarms.snooze.12h": "12 h",
+        "alarms.snooze.3": "3 min",
+        "alarms.snooze.20": "20 min",
+        "alarms.snooze.45": "45 min"
     }
 };

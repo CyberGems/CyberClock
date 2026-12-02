@@ -1011,5 +1011,15 @@
     "float.stopwatchNumbered_one": "Stoppuhr {n}",
     "float.stopwatchNumbered_other": "Stoppuhr {n}",
     "float.weekNumber_one": "Woche {n}",
-    "float.weekNumber_other": "Woche {n}"
+    "float.weekNumber_other": "Woche {n}",
+    "alarms.snooze.1h": "1 Std.",
+    "alarms.snooze.2h": "2 Std.",
+    "alarms.snooze.3h": "3 Std.",
+    "alarms.snooze.4h": "4 Std.",
+    "alarms.snooze.6h": "6 Std.",
+    "alarms.snooze.8h": "8 Std.",
+    "alarms.snooze.12h": "12 Std.",
+    "alarms.snooze.3": "3 Min.",
+    "alarms.snooze.20": "20 Min.",
+    "alarms.snooze.45": "45 Min."
 }
