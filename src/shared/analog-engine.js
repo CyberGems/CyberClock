@@ -1032,45 +1032,11 @@
         off.height = H;
         const ctx = off.getContext("2d");
 
-        const gemColors = [
-            { h: 210, s: 8,  l: 88 },
-            { h: 240, s: 55, l: 72 },
-            { h: 225, s: 62, l: 66 },
-            { h: 215, s: 80, l: 62 },
-            { h: 185, s: 65, l: 58 },
-            { h: 160, s: 60, l: 56 },
-            { h: 152, s: 58, l: 52 },
-            { h: 90,  s: 48, l: 56 },
-            { h: 40,  s: 60, l: 60 },
-            { h: 340, s: 65, l: 55 },
-            { h: 310, s: 45, l: 60 },
-            { h: 280, s: 42, l: 66 },
-        ];
-        function gemHSL(idx, alpha) {
-            const g = gemColors[idx % 12];
-            return alpha !== undefined ? `hsla(${g.h},${g.s}%,${g.l}%,${alpha})` : `hsl(${g.h},${g.s}%,${g.l}%)`;
-        }
-        function getBlendedGemColor(frac12, alpha) {
-            const mod = ((frac12 % 12) + 12) % 12;
-            const i0 = Math.floor(mod);
-            const i1 = (i0 + 1) % 12;
-            const t = mod - i0;
-            const g0 = gemColors[i0];
-            const g1 = gemColors[i1];
-            let dh = g1.h - g0.h;
-            if (dh > 180) dh -= 360;
-            if (dh < -180) dh += 360;
-            const h = (g0.h + dh * t + 360) % 360;
-            const s = g0.s + (g1.s - g0.s) * t;
-            const l = g0.l + (g1.l - g0.l) * t;
-            return alpha !== undefined ? `hsla(${Math.round(h)},${Math.round(s)}%,${Math.round(l)}%,${alpha})` : `hsl(${Math.round(h)},${Math.round(s)}%,${Math.round(l)}%)`;
-        }
-
         const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.06);
         bg.addColorStop(0,    `rgba(${c.rgb},.08)`);
-        bg.addColorStop(0.35, `hsla(280,30%,60%,.04)`);
-        bg.addColorStop(0.55, `hsla(160,30%,55%,.03)`);
-        bg.addColorStop(0.75, `hsla(215,35%,58%,.02)`);
+        bg.addColorStop(0.35, `rgba(${c.rgb},.04)`);
+        bg.addColorStop(0.55, `rgba(${c.rgb},.025)`);
+        bg.addColorStop(0.75, `rgba(${c.rgb},.01)`);
         bg.addColorStop(1,    "transparent");
         ctx.beginPath();
         ctx.arc(cx, cy, R * 1.04, 0, Math.PI * 2);
@@ -1095,40 +1061,20 @@
         ctx.restore();
 
         ctx.save();
-        if (typeof ctx.createConicGradient === "function") {
-            const conic = ctx.createConicGradient(-Math.PI / 2, cx, cy);
-            const numStops = 48;
-            for (let s = 0; s <= numStops; s++) {
-                const frac = s / numStops;
-                conic.addColorStop(frac, getBlendedGemColor(frac * 12, 0.28));
-            }
-            ctx.beginPath();
-            ctx.arc(cx, cy, R * 0.9225, 0, Math.PI * 2);
-            ctx.strokeStyle = conic;
-            ctx.lineWidth = R * 0.055;
-            ctx.stroke();
-        } else {
-            const steps = 180;
-            for (let i = 0; i < steps; i++) {
-                const a0 = (i / steps) * Math.PI * 2 - Math.PI / 2;
-                const a1 = ((i + 1.2) / steps) * Math.PI * 2 - Math.PI / 2;
-                ctx.beginPath();
-                ctx.arc(cx, cy, R * 0.9225, a0, a1);
-                ctx.strokeStyle = getBlendedGemColor((i / steps) * 12, 0.28);
-                ctx.lineWidth = R * 0.055;
-                ctx.stroke();
-            }
-        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 0.9225, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${c.rgb},.10)`;
+        ctx.lineWidth = R * 0.035;
+        ctx.stroke();
         ctx.restore();
 
         for (let i = 0; i < 60; i++) {
             if (i % 5 === 0) continue;
             const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
-            const gemFrac = (i / 60) * 12;
             ctx.save();
             ctx.beginPath();
             ctx.arc(cx + Math.cos(a) * R * 0.86, cy + Math.sin(a) * R * 0.86, R * 0.0055, 0, Math.PI * 2);
-            ctx.fillStyle = getBlendedGemColor(gemFrac, 0.45);
+            ctx.fillStyle = `rgba(${c.rgb},.45)`;
             ctx.fill();
             ctx.restore();
         }
@@ -1154,8 +1100,8 @@
             const isCardinal = i % 3 === 0;
             const is12 = i === 0;
             const gx = cx + Math.cos(a) * R * 0.82;
-            const gy = cy + Math.sin(a) * R * 0.82;
-            const color = gemHSL(i);
+            const gy = cy + Math.sin(a) * R * (is12 ? 0.77 : 0.82);
+            const color = c.accent;
 
             ctx.save();
             ctx.translate(gx, gy);
@@ -1167,25 +1113,17 @@
 
                 if (typeof Path2D !== "undefined") {
                     const cgPath = new Path2D(CG_LOGO_SVG);
-                    const targetH = R * 0.112;
+                    const targetH = R * 0.15;
                     const s = targetH / 7.82;
                     ctx.scale(s, s);
                     ctx.translate(-4.325, -3.84);
 
-                    const grad = ctx.createLinearGradient(4.3, 7.8, 4.3, 0);
-                    grad.addColorStop(0, "#7a5cff");
-                    grad.addColorStop(0.45, "#38bdf8");
-                    grad.addColorStop(1, "#00f2ff");
-
-                    ctx.shadowColor = "#00f2ff";
-                    ctx.shadowBlur = 18;
-                    ctx.fillStyle = grad;
+                    // Solid ink and a fine edge keep the small glyphs distinct.
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = c.accent;
                     ctx.fill(cgPath);
-
-                    ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
-                    ctx.lineWidth = 0.28;
-                    ctx.shadowBlur = 6;
-                    ctx.shadowColor = "#ffffff";
+                    ctx.strokeStyle = `rgba(${c.rgb},.85)`;
+                    ctx.lineWidth = 0.10;
                     ctx.stroke(cgPath);
                 }
             } else {
@@ -1198,32 +1136,32 @@
                 const tH = -hG * 0.35;
 
                 ctx.shadowColor = color;
-                ctx.shadowBlur = isCardinal ? 14 : 8;
+                ctx.shadowBlur = isCardinal ? 6 : 3;
 
                 ctx.beginPath();
                 ctx.moveTo(-wT, -hT); ctx.lineTo(0, -hT); ctx.lineTo(0, tH);
                 ctx.lineTo(-wT * 0.6, tH); ctx.lineTo(-wG, -hG);
                 ctx.closePath();
-                ctx.fillStyle = gemHSL(i, 0.45);
+                ctx.fillStyle = `rgba(${c.rgb},0.45)`;
                 ctx.fill();
 
                 ctx.beginPath();
                 ctx.moveTo(0, -hT); ctx.lineTo(wT, -hT); ctx.lineTo(wG, -hG);
                 ctx.lineTo(wT * 0.6, tH); ctx.lineTo(0, tH);
                 ctx.closePath();
-                ctx.fillStyle = gemHSL(i, 0.28);
+                ctx.fillStyle = `rgba(${c.rgb},0.28)`;
                 ctx.fill();
 
                 ctx.beginPath();
                 ctx.moveTo(-wG, -hG); ctx.lineTo(0, tH); ctx.lineTo(0, hP);
                 ctx.closePath();
-                ctx.fillStyle = gemHSL(i, 0.38);
+                ctx.fillStyle = `rgba(${c.rgb},0.38)`;
                 ctx.fill();
 
                 ctx.beginPath();
                 ctx.moveTo(wG, -hG); ctx.lineTo(0, tH); ctx.lineTo(0, hP);
                 ctx.closePath();
-                ctx.fillStyle = gemHSL(i, 0.22);
+                ctx.fillStyle = `rgba(${c.rgb},0.22)`;
                 ctx.fill();
 
                 ctx.beginPath();
@@ -1270,7 +1208,7 @@
                 ctx.arc(0, tH * 0.8, gSize * 0.16, 0, Math.PI * 2);
                 ctx.fillStyle = "rgba(255,255,255,0.85)";
                 ctx.shadowColor = color;
-                ctx.shadowBlur = isCardinal ? 10 : 5;
+                ctx.shadowBlur = isCardinal ? 4 : 2;
                 ctx.fill();
             }
 
@@ -1791,67 +1729,10 @@
             ctx.fill();
             ctx.restore();
         } else if (design === 10) {
-            const jewR = R * 0.050;
-            const orbitR = R * 0.098;
-            const haloAngle = (Date.now() / 6500) * Math.PI * 2;
-            const rayAngle = -(Date.now() / 9000) * Math.PI * 2;
-            const hues = [210, 215, 152, 40, 340, 280];
-
+            // A compact stationary gem keeps the hand base quiet.
+            const jewR = R * 0.038;
             ctx.save();
-            ctx.translate(cx, cy);
-            ctx.rotate(rayAngle);
-            for (let r = 0; r < 8; r++) {
-                const a = (r / 8) * Math.PI * 2;
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.lineTo(Math.cos(a) * orbitR * 1.05, Math.sin(a) * orbitR * 1.05);
-                ctx.strokeStyle = `rgba(255, 255, 255, 0.08)`;
-                ctx.lineWidth = 1;
-                ctx.stroke();
-            }
-            ctx.restore();
-
-            ctx.save();
-            const haloGrad = ctx.createRadialGradient(cx, cy, jewR * 0.9, cx, cy, orbitR * 1.25);
-            haloGrad.addColorStop(0, `rgba(${c.rgb},.25)`);
-            haloGrad.addColorStop(0.5, `hsla(280,50%,65%,.12)`);
-            haloGrad.addColorStop(1, "transparent");
-            ctx.beginPath();
-            ctx.arc(cx, cy, orbitR * 1.25, 0, Math.PI * 2);
-            ctx.fillStyle = haloGrad;
-            ctx.fill();
-            ctx.restore();
-
-            for (let s = 0; s < 6; s++) {
-                const a = haloAngle + (s / 6) * Math.PI * 2;
-                const sx = cx + Math.cos(a) * orbitR;
-                const sy = cy + Math.sin(a) * orbitR;
-                const satR = R * 0.016;
-                const hColor = `hsl(${hues[s]},75%,65%)`;
-
-                ctx.save();
-                ctx.translate(sx, sy);
-                ctx.rotate(a + Math.PI / 4);
-                ctx.shadowColor = hColor;
-                ctx.shadowBlur = 8;
-                ctx.beginPath();
-                ctx.rect(-satR, -satR, satR * 2, satR * 2);
-                ctx.fillStyle = `hsla(${hues[s]},65%,55%,.40)`;
-                ctx.fill();
-                ctx.strokeStyle = hColor;
-                ctx.lineWidth = 1.1;
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(0, 0, satR * 0.38, 0, Math.PI * 2);
-                ctx.fillStyle = "rgba(255,255,255,0.92)";
-                ctx.shadowColor = "#ffffff";
-                ctx.shadowBlur = 6;
-                ctx.fill();
-                ctx.restore();
-            }
-
-            ctx.save();
-            ctx.shadowBlur = 18;
+            ctx.shadowBlur = 4;
             ctx.shadowColor = c.accent;
             ctx.beginPath();
             for (let k = 0; k < 6; k++) {
@@ -1865,7 +1746,7 @@
             ctx.fillStyle = `rgba(${c.rgb},.42)`;
             ctx.fill();
             ctx.strokeStyle = c.accent;
-            ctx.lineWidth = 1.8;
+            ctx.lineWidth = 1.2;
             ctx.stroke();
 
             ctx.beginPath();
@@ -1881,9 +1762,9 @@
 
             ctx.beginPath();
             ctx.arc(cx, cy, jewR * 0.38, 0, Math.PI * 2);
-            ctx.fillStyle = "#ffffff";
+            ctx.fillStyle = `rgba(${c.rgb},.85)`;
             ctx.shadowColor = "#ffffff";
-            ctx.shadowBlur = 12;
+            ctx.shadowBlur = 0;
             ctx.fill();
             ctx.restore();
         } else {
@@ -2065,24 +1946,6 @@
             ctx.shadowBlur = 10;
             ctx.beginPath();
             ctx.arc(px, py, R * 0.016, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-        }
-
-        // 8. Dynamic Gem Crown Sparkle Sweep (design 10)
-        if (design === 10) {
-            const sparkAngle = ((Date.now() / 12000) % 1) * Math.PI * 2 - Math.PI / 2;
-            const sparkR = R * 0.82;
-            const sparkX = cx + Math.cos(sparkAngle) * sparkR;
-            const sparkY = cy + Math.sin(sparkAngle) * sparkR;
-            const sparkGrad = ctx.createRadialGradient(sparkX, sparkY, 0, sparkX, sparkY, R * 0.15);
-            sparkGrad.addColorStop(0, "rgba(255,255,255,0.35)");
-            sparkGrad.addColorStop(0.4, "rgba(255,255,255,0.10)");
-            sparkGrad.addColorStop(1, "transparent");
-            ctx.save();
-            ctx.fillStyle = sparkGrad;
-            ctx.beginPath();
-            ctx.arc(sparkX, sparkY, R * 0.15, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
         }
