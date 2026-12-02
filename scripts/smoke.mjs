@@ -178,6 +178,32 @@ if (APP === 'CyberClock') {
   }
   assert.match(fs.readFileSync('src-tauri/src/settings.rs', 'utf8'), /theme: "cyan"\.to_string\(\)/);
   for (const preset of tint.PRESETS) assert.equal(tint.apply(preset.id), preset.id);
+  vm.runInNewContext(fs.readFileSync('src/shared/analog-engine.js', 'utf8'), context);
+  const analog = context.window.CCAnalog;
+  assert.equal(analog.getDialDesignName(), 'Segments');
+  assert.equal(analog.getDialDesignName(3), 'Classic');
+  const html = fs.readFileSync('src/main/index.html', 'utf8');
+  for (const preset of analog.DIAL_DESIGNS) {
+    assert.ok(html.includes(`data-clock-design="${preset.id}" data-i18n="${preset.key}"`));
+  }
+  // Check the animated ring as well as the static dial selection.
+  const arcs = [];
+  const gradient = { addColorStop() {} };
+  const canvasContext = new Proxy({}, {
+    get: (_, name) => name === 'arc' ? (...args) => arcs.push(args)
+      : name === 'measureText' ? () => ({ width: 0 })
+      : name === 'createLinearGradient' || name === 'createRadialGradient' ? () => gradient
+      : () => {},
+  });
+  for (const [design, count] of [[undefined, 60], [1, 60], [3, 0]]) {
+    arcs.length = 0;
+    analog.renderClock(canvasContext, 200, 200, {
+      design, faceCanvas: {}, showBrand: false, date: new Date(2026, 0, 1, 3, 15, 30),
+      colors: { accent: '#61c3d5', handSec: '#ff6699', rgb: '97, 195, 213' },
+    });
+    assert.equal(arcs.filter((arc) => Math.abs(arc[2] - 92 * 0.885) < 1e-9).length, count);
+  }
+
 }
 for (const rel of cfg.files) {
   if (!fs.existsSync(path.resolve(rel))) problems.push(`missing: ${rel}`);

@@ -559,8 +559,7 @@
         if (chimesHint && window.ccI18n) {
             chimesHint.textContent = window.ccI18n.t("alarms.overview.chimesHint", {
                 chimes: window.ccI18n.t("settings.time.sectionChimes"),
-                voice: window.ccI18n.t("voice.sectionTitle"),
-                tab: window.ccI18n.t("settings.tab.time"),
+                voice: window.ccI18n.t("voice.title"),
             });
         }
 
@@ -2077,9 +2076,9 @@
 
     function getDialDesignName(designNum) {
         const keys = {
-            1: "settings.appearance.dialClassic",
+            1: "settings.appearance.dialSegments",
             2: "settings.appearance.dialMinimal",
-            3: "settings.appearance.dialSegments",
+            3: "settings.appearance.dialClassic",
             4: "settings.appearance.dialHud",
             5: "settings.appearance.dialQuantum",
             6: "settings.appearance.dialChrono",
@@ -2089,7 +2088,7 @@
             10: "settings.appearance.dialGemCrown",
         };
         const key = keys[designNum] || keys[1];
-        return window.ccI18n ? window.ccI18n.t(key) : "Classic";
+        return window.ccI18n ? window.ccI18n.t(key) : "Segments";
     }
 
     function updateDialDesignUI(designNum) {
@@ -2212,7 +2211,7 @@
                 b.classList.toggle("on", b.dataset.uiScale === uiScaleVal),
             );
         // Dial design buttons: mark the active design (1..5; anything
-        // unknown falls back to Classic, same as currentClockDesign()).
+        // unknown falls back to Segments, same as currentClockDesign()).
         // Covers BOTH the Settings picker and the floating dial
         // switcher — they share the data-clock-design contract.
         updateDialDesignUI(s.clockDesign);
@@ -3001,7 +3000,7 @@
     function buildClockFace(W, H, cx, cy, R, c) {
         const design = currentClockDesign();
         if (design === 2) return buildFaceMinimal(W, H, cx, cy, R, c);
-        if (design === 3) return buildFaceSegments(W, H, cx, cy, R, c);
+        if (design === 3) return buildFaceClassic(W, H, cx, cy, R, c);
         if (design === 4) return buildFaceHud(W, H, cx, cy, R, c);
         if (design === 5) return buildFaceQuantum(W, H, cx, cy, R, c);
         if (design === 6) return buildFaceChrono(W, H, cx, cy, R, c);
@@ -3009,18 +3008,18 @@
         if (design === 8) return buildFaceReactor(W, H, cx, cy, R, c);
         if (design === 9) return buildFaceCircuit(W, H, cx, cy, R, c);
         if (design === 10) return buildFaceGemCrown(W, H, cx, cy, R, c);
-        return buildFaceClassic(W, H, cx, cy, R, c);
+        return buildFaceSegments(W, H, cx, cy, R, c);
     }
 
     // Settings id of the analog dial design (1..10). Unknown values and
-    // missing keys fall back to the Classic face, matching the backend
+    // missing keys fall back to the Segments face, matching the backend
     // default (clockDesign: 1).
     function currentClockDesign() {
         const d = parseInt(cfg.clockDesign, 10);
         return d >= 1 && d <= 10 ? d : 1;
     }
 
-    // ── Design 1: Classic (bezel + domed glass + 12/3/6/9 numerals) ──
+    // ── Design 3: Classic (bezel + domed glass + 12/3/6/9 numerals) ──
     function buildFaceClassic(W, H, cx, cy, R, c) {
         const off = document.createElement("canvas");
         off.width = W;
@@ -3213,7 +3212,7 @@
         return off;
     }
 
-    // ── Design 3: Neon Segments (baton markers, flat bezel; the
+    // ── Design 1: Neon Segments (baton markers, flat bezel; the
     //    60-segment progress ring is the DYNAMIC layer, see drawClock) ──
     function buildFaceSegments(W, H, cx, cy, R, c) {
         const off = document.createElement("canvas");
@@ -4469,7 +4468,7 @@
         // ── Breathing outer rim highlight (signature glow) ──
         // Segments keeps the rim flat: its 60-segment ring IS the
         // second indicator, a second glow would fight it.
-        if (design !== 3) {
+        if (design !== 1) {
             const rimR = design === 5 || design === 7 || design === 8 || design === 9 || design === 10 ? R * 0.94 : R * 0.985;
             const br =
                 0.68 +
@@ -4486,11 +4485,11 @@
             ctx.restore();
         }
 
-        // ── Segments: 60-segment progress ring (design 3) ──
+        // ── Segments: 60-segment progress ring (design 1) ──
         // Lit segments = whole elapsed seconds; the leading segment
         // fills smoothly with the in-flight second, so the ring sweeps
         // once per minute exactly like the second hand it replaces.
-        if (design === 3) {
+        if (design === 1) {
             const segR = R * 0.885;
             const gap = (Math.PI * 2) / 240; // angular gap between segments
             const total = 60;
@@ -4698,7 +4697,7 @@
         }
 
         // Hands — per-design character:
-        // 1 (Classic), 3 (Segments): standard cast-shadowed hands
+        // 1 (Segments), 3 (Classic): standard cast-shadowed hands
         // 2 (Minimal): slim glow-only hands
         // 4 (HUD): angular HUD vector indicators
         // 5 (Quantum): energy lance hands with diamond aperture + comet second tracer

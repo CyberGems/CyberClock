@@ -17,9 +17,9 @@
     }
 
     const DIAL_DESIGN_KEYS = [
-        "settings.appearance.dialClassic",
-        "settings.appearance.dialMinimal",
         "settings.appearance.dialSegments",
+        "settings.appearance.dialMinimal",
+        "settings.appearance.dialClassic",
         "settings.appearance.dialHud",
         "settings.appearance.dialQuantum",
         "settings.appearance.dialChrono",
@@ -30,9 +30,9 @@
     ];
 
     const DIAL_DESIGN_DEFAULTS = [
-        "Classic",
-        "Minimal",
         "Segments",
+        "Minimal",
+        "Classic",
         "HUD",
         "Quantum",
         "Chrono",
@@ -45,10 +45,10 @@
     function getDialDesignName(designNum) {
         const d = Math.min(10, Math.max(1, parseInt(designNum, 10) || 1));
         const key = DIAL_DESIGN_KEYS[d - 1];
-        return window.ccI18n ? window.ccI18n.t(key) : (DIAL_DESIGN_DEFAULTS[d - 1] || "Classic");
+        return window.ccI18n ? window.ccI18n.t(key) : (DIAL_DESIGN_DEFAULTS[d - 1] || "Segments");
     }
 
-    // ── Design 1: Classic ─────────────────────────────────────────
+    // ── Design 3: Classic ─────────────────────────────────────────
     function buildFaceClassic(W, H, cx, cy, R, c) {
         const off = document.createElement("canvas");
         off.width = W;
@@ -191,7 +191,7 @@
         return off;
     }
 
-    // ── Design 3: Neon Segments ───────────────────────────────────
+    // ── Design 1: Neon Segments ───────────────────────────────────
     function buildFaceSegments(W, H, cx, cy, R, c) {
         const off = document.createElement("canvas");
         off.width = W;
@@ -1283,7 +1283,7 @@
     function buildClockFace(W, H, cx, cy, R, c, design) {
         const d = Math.min(10, Math.max(1, parseInt(design, 10) || 1));
         if (d === 2) return buildFaceMinimal(W, H, cx, cy, R, c);
-        if (d === 3) return buildFaceSegments(W, H, cx, cy, R, c);
+        if (d === 3) return buildFaceClassic(W, H, cx, cy, R, c);
         if (d === 4) return buildFaceHud(W, H, cx, cy, R, c);
         if (d === 5) return buildFaceQuantum(W, H, cx, cy, R, c);
         if (d === 6) return buildFaceChrono(W, H, cx, cy, R, c);
@@ -1291,7 +1291,7 @@
         if (d === 8) return buildFaceReactor(W, H, cx, cy, R, c);
         if (d === 9) return buildFaceCircuit(W, H, cx, cy, R, c);
         if (d === 10) return buildFaceGemCrown(W, H, cx, cy, R, c);
-        return buildFaceClassic(W, H, cx, cy, R, c);
+        return buildFaceSegments(W, H, cx, cy, R, c);
     }
 
     // ── Hand Renderers ────────────────────────────────────────────
@@ -1935,7 +1935,7 @@
         }
 
         // 2. Breathing outer rim
-        if (design !== 3) {
+        if (design !== 1) {
             const rimR = design === 5 || design === 7 || design === 8 || design === 9 || design === 10 ? R * 0.94 : R * 0.985;
             const br = 0.68 + 0.18 * (1 - Math.cos((Date.now() * 2 * Math.PI) / 3200));
             ctx.save();
@@ -1950,8 +1950,8 @@
             ctx.restore();
         }
 
-        // 3. Dynamic Segments (design 3)
-        if (design === 3) {
+        // 3. Dynamic Segments (design 1)
+        if (design === 1) {
             const segR = R * 0.885;
             const gap = (Math.PI * 2) / 240;
             const total = 60;
