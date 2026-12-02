@@ -41,6 +41,7 @@
 - [🧭 Using the App](#-using-the-app)
 - [🛠️ Tech Stack & Architecture](#️-tech-stack--architecture)
 - [⌨️ Keyboard Shortcuts](#️-keyboard-shortcuts)
+- [⭐ Give CyberClock a Star](#-give-cyberclock-a-star)
 - [❤️ Donate](#️-donate)
 - [📄 License](#-license)
 - [❓ FAQ](#-faq)
@@ -351,6 +352,18 @@ old 5-skin themes migrate automatically to their heir tint.
 | `Escape` | Close the settings panel, dialogs and editors |
 
 Change or disable the global hotkey in **Settings > General > Show / Hide Clock**. The mini clock has no fixed shortcuts; everything is available from its right-click menu and the tray menu. Full reference: [Keyboard Shortcuts](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts).
+
+---
+
+## ⭐ Give CyberClock a Star
+
+Enjoying **CyberClock**? Leave a ⭐ on GitHub to support development and help others find it.
+
+<p align="center">
+  <a href="https://github.com/CyberGems/CyberClock">
+    <img src="https://cybergems.org/media/star/cyberclock-star-en.gif" alt="Give CyberClock a Star on GitHub" width="680" />
+  </a>
+</p>
 
 ---
 

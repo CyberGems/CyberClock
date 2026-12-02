@@ -41,6 +41,7 @@
 - [🧭 Cómo usar la app](#-cómo-usar-la-app)
 - [🛠️ Stack tecnológico y arquitectura](#️-stack-tecnológico-y-arquitectura)
 - [⌨️ Atajos de teclado](#️-atajos-de-teclado)
+- [⭐ Dale una estrella a CyberClock](#-dale-una-estrella-a-cyberclock)
 - [❤️ Donar](#️-donar)
 - [📄 Licencia](#-licencia)
 - [❓ Preguntas frecuentes](#-preguntas-frecuentes)
@@ -349,6 +350,18 @@ los antiguos temas de 5 skins migran automáticamente a su tinte heredero.
 | `Escape` | Cierra el panel de Configuración, los diálogos y los editores |
 
 Cambia o desactiva el atajo global en **Configuración > General > Mostrar u ocultar el reloj**. El reloj mini no tiene atajos fijos: todo está disponible desde su menú contextual y desde el menú de la bandeja. Referencia completa: [Atajos de teclado](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts-es).
+
+---
+
+## ⭐ Dale una estrella a CyberClock
+
+¿Te sirve **CyberClock**? Deja una ⭐ en GitHub para apoyar el desarrollo y ayudar a más personas a encontrarla.
+
+<p align="center">
+  <a href="https://github.com/CyberGems/CyberClock">
+    <img src="https://cybergems.org/media/star/cyberclock-star-es.gif" alt="Dale una estrella a CyberClock en GitHub" width="680" />
+  </a>
+</p>
 
 ---
 
