@@ -340,27 +340,29 @@
         }
 
         // 6. Upcoming events stat
+        //
+        // The count is wrapped in <b>, so the sentence is built from the plural
+        // family instead of splitting a rendered string: the form that matches
+        // `upcoming` is selected through Intl.PluralRules, then the number is
+        // replaced by a placeholder that is split apart for the <b> node. This
+        // keeps word order free per language (the count is not always first).
         const upcoming = data.upcoming || 0;
-        let statText;
-        if (upcoming === 0) {
-            statText = t("mini.tip.scheduleClear");
-        } else if (upcoming === 1) {
-            statText = t("mini.tip.oneUpcoming");
-        } else {
-            statText = t("mini.tip.nUpcoming", { n: upcoming });
-        }
-
         const statDiv = document.createElement("div");
         statDiv.className = "mini-tip-stat";
         if (upcoming > 1) {
-            const parts = t("mini.tip.nUpcoming", { n: "\u0000" }).split("\u0000");
+            const form = t("mini.tip.nUpcoming", { count: upcoming, n: "\u0000" });
+            const parts = String(form).split("\u0000");
             statDiv.appendChild(document.createTextNode(parts[0] || ""));
             const countEl = document.createElement("b");
             countEl.textContent = String(upcoming);
             statDiv.appendChild(countEl);
-            statDiv.appendChild(document.createTextNode(parts[1] || ""));
+            statDiv.appendChild(document.createTextNode(parts.slice(1).join("\u0000") || ""));
+        } else if (upcoming === 1) {
+            // The singular form already spells the number ("1 upcoming event"),
+            // so it is rendered as plain text, matching the previous layout.
+            statDiv.textContent = t("mini.tip.nUpcoming", { count: 1 });
         } else {
-            statDiv.textContent = statText;
+            statDiv.textContent = t("mini.tip.scheduleClear");
         }
         tipEl.appendChild(statDiv);
 

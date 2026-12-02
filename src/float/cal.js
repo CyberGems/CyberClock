@@ -322,7 +322,7 @@
             cell.className = "cal-week-num" + (rowHasToday(monday) ? " is-current" : "");
             cell.textContent = String(week);
             const tip = window.ccI18n
-                ? window.ccI18n.t("float.weekNumber", { n: week })
+                ? window.ccI18n.t("float.weekNumber", { count: week, n: week })
                 : `Week ${week}`;
             cell.setAttribute("data-tooltip", tip);
             cell.setAttribute("data-tooltip-dir", r === 0 ? "bottom" : "top");

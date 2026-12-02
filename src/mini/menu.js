@@ -460,7 +460,7 @@
             const num = assignedSlot || (match ? match[1] : "1");
 
             const defaultName = window.ccI18n
-                ? window.ccI18n.t(isTimer ? "float.timerNumbered" : "float.stopwatchNumbered", { n: num })
+                ? window.ccI18n.t(isTimer ? "float.timerNumbered" : "float.stopwatchNumbered", { count: Number(num), n: num })
                 : (isTimer ? `Timer ${num}` : `Stopwatch ${num}`);
             const placeholder = window.ccI18n
                 ? window.ccI18n.t(isTimer ? "float.timerNamePlaceholder" : "float.swNamePlaceholder")

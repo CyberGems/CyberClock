@@ -71,9 +71,9 @@
         if (stored && stored.trim()) return stored.trim();
         const slot = getSlotNumber();
         if (KIND === "timer") {
-            return window.ccI18n.t("float.timerNumbered", { n: slot }) || `Timer ${slot}`;
+            return window.ccI18n.t("float.timerNumbered", { count: slot, n: slot }) || `Timer ${slot}`;
         }
-        return window.ccI18n.t("float.stopwatchNumbered", { n: slot }) || `Stopwatch ${slot}`;
+        return window.ccI18n.t("float.stopwatchNumbered", { count: slot, n: slot }) || `Stopwatch ${slot}`;
     }
 
     window.addEventListener("storage", (e) => {

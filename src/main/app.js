@@ -396,31 +396,22 @@
         if (ms < 45000) return alarmText("alarms.overview.inUnderMinute", "in less than a minute");
         const mins = Math.round(ms / 60000);
         if (mins < 60) {
-            return mins <= 1
-                ? alarmText("alarms.overview.inOneMinute", "in 1 minute")
-                : alarmText("alarms.overview.inMinutes", "in {n} minutes", { n: mins });
+            return window.ccI18n.t("alarms.overview.inMinutes", { count: mins, n: mins });
         }
         const hours = Math.floor(mins / 60);
         const rem = mins % 60;
         if (hours < 24) {
             if (rem === 0) {
-                return hours === 1
-                    ? alarmText("alarms.overview.inOneHour", "in 1 hour")
-                    : alarmText("alarms.overview.inHours", "in {n} hours", { n: hours });
+                return window.ccI18n.t("alarms.overview.inHours", { count: hours, n: hours });
             }
-            if (hours === 1) {
-                return rem === 1
-                    ? alarmText("alarms.overview.inOneHourOneMinute", "in 1 hour and 1 minute")
-                    : alarmText("alarms.overview.inOneHourMinutes", "in 1 hour and {n} minutes", { n: rem });
-            }
-            return rem === 1
-                ? alarmText("alarms.overview.inHoursOneMinute", "in {h} hours and 1 minute", { h: hours })
-                : alarmText("alarms.overview.inHoursMinutes", "in {h} hours and {m} minutes", { h: hours, m: rem });
+            // Two counters in one sentence: the hour here is always "1" in this
+            // branch, and the minute half needs its own plural form, which is
+            // why the "and N minutes" tail is a family of its own.
+            const tail = window.ccI18n.t("alarms.overview.andMinutes", { count: rem, n: rem });
+            return `${window.ccI18n.t("alarms.overview.inHours", { count: hours, n: hours })} ${tail}`;
         }
         const days = Math.max(1, Math.round(ms / 86400000));
-        return days === 1
-            ? alarmText("alarms.overview.inOneDay", "in 1 day")
-            : alarmText("alarms.overview.inDays", "in {n} days", { n: days });
+        return window.ccI18n.t("alarms.overview.inDays", { count: days, n: days });
     }
 
     function nextUpcomingAlarm(now = new Date()) {
