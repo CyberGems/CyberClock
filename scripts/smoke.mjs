@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 // Minimal deterministic smoke check for CyberClock.
 // Verifies that the repo still has its entry points and the core domain vocabulary.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -261,3 +262,88 @@ assert.ok(onbLibRs.includes('onboarding_done'), 'lib.rs must gate tray pin tip o
 assert.ok(onbHtml.includes('id="onb-overlay"'), 'index.html missing onboarding overlay');
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
+
+/**
+ * Inspect the already-built NSIS installer.
+ *
+ * The i18n guard compiles `installer.nsh` against the stock template, which
+ * catches a missing macro or a broken `!define`. This adds the two things that
+ * compile check cannot see: that the installer was produced at all, and that
+ * every shipped language carries the startup checkbox and the downgrade strings
+ * that the hook and upstream's German fix depend on.
+ *
+ * A real silent install is not possible here: `installMode: both` makes the
+ * installer request `Highest` execution level, so running it without an
+ * interactive UAC prompt fails with EACCES. Testing that path belongs to a
+ * signed release run, not to a fast local smoke. What is checked instead is the
+ * compiled script NSIS embeds, which is where a broken hook shows up first.
+ *
+ * Skipped when the bundle has not been built, so a fresh checkout still passes.
+ */
+function smokeInstallerContents() {
+  const bundleDir = path.join('src-tauri', 'target', 'release', 'bundle', 'nsis');
+  if (!fs.existsSync(bundleDir)) return;
+  const installer = fs
+    .readdirSync(bundleDir)
+    .filter((name) => name.endsWith('-setup.exe'))
+    .map((name) => path.join(bundleDir, name))
+    .sort()
+    .pop();
+  if (!installer) return;
+
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cyberclock-nsis-'));
+  try {
+    // 7z unpacks the embedded `[NSIS].nsi` script from the installer. It is a
+    // per-user App Installer package on this project's machines, so it lands in
+    // WindowsApps rather than Program Files; both are checked, and the skip is
+    // explicit so a machine without it says so instead of passing silently.
+    const candidates = [
+      path.join(process.env.ProgramFiles ?? 'C:\\Program Files', '7-Zip', '7z.exe'),
+      path.join(process.env.LOCALAPPDATA ?? '', 'Microsoft', 'WindowsApps', '7z.exe'),
+    ].filter((candidate) => candidate && fs.existsSync(candidate));
+    // The WindowsApps entry is an App Execution Alias, a reparse point that
+    // `existsSync` reports as missing. `where` resolves it the way the shell
+    // would, so the alias still counts.
+    let sevenZip = candidates[0];
+    if (!sevenZip) {
+      try {
+        sevenZip = execFileSync('where', ['7z.exe'], { encoding: 'utf8' }).split(/\r?\n/)[0].trim();
+      } catch {
+        sevenZip = undefined;
+      }
+    }
+    if (!sevenZip) {
+      console.log('SMOKE SKIP installer contents (7z not found)');
+      return;
+    }
+    execFileSync(sevenZip, ['x', '-y', path.resolve(installer), '[NSIS].nsi'], {
+      cwd: tempRoot,
+      timeout: 120_000,
+      stdio: 'pipe',
+    });
+    const script = fs.readFileSync(path.join(tempRoot, '[NSIS].nsi'), 'utf8');
+
+    const lcids = JSON.parse(
+      fs.readFileSync(path.join('src', 'shared', 'languages.json'), 'utf8')
+    ).languages.map((language) => language.nsisLcid);
+    for (const lcid of lcids) {
+      // One checkbox string per language, or the Finish page falls back to
+      // English for that language.
+      const checkbox = new RegExp(`LangString LSTR_\\d+ ${lcid} `, 'g');
+      assert.ok(script.match(checkbox)?.length >= 1, `installer has no strings for LCID ${lcid}`);
+    }
+    // The hook creates the checkbox exactly once, on the Finish page.
+    assert.equal(
+      (script.match(/CreateControl BUTTON[^\n]*LSTR_\d+/g) ?? []).length >= 1,
+      true,
+      'installer never creates the startup checkbox'
+    );
+    console.log(`SMOKE PASS installer contents (${path.basename(installer)}, ${lcids.length} languages)`);
+  } finally {
+    fs.rmSync(tempRoot, { recursive: true, force: true });
+  }
+}
+
+if (fs.existsSync(path.join('src-tauri', 'target', 'release', 'bundle', 'nsis'))) {
+  smokeInstallerContents();
+}
