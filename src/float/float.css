@@ -95,8 +95,12 @@
 }
 
 /* Keep transport and window icons crisp in idle, hover and running states. */
+.float-shell .ctl-btn {
+    transform: none;
+}
 .float-shell .ctl-btn .ctl-ico {
     filter: none;
+    transform: none;
 }
 
 /* Keep app actions together and isolate window actions in a compact vertical
