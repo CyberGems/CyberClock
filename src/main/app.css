@@ -263,10 +263,16 @@
         transition: background-color 0.15s ease, color 0.15s ease;
         font-variant-emoji: text;
     }
-    /* On the mica-black bar a quiet wmbtn reads darker than the brand
-       text; lift the rest state a notch so controls stay legible. */
-    .wmbtn:not(.close) {
-        color: #a8bfd0;
+    /* Every title-bar glyph uses the same ink, including inline SVGs. */
+    .tbar .wmbtn .cc-ico {
+        filter: none;
+        stroke: currentColor;
+    }
+    .tbar .wmbtn .cc-ico [stroke] {
+        stroke: currentColor !important;
+    }
+    .tbar .wmbtn .cc-ico [fill]:not([fill="none"]) {
+        fill: currentColor !important;
     }
     .wmbtn:hover,
     .wmbtn.on {
@@ -1125,7 +1131,7 @@
     .cal-nav {
         -webkit-app-region: no-drag;
         background: transparent;
-        border: 1px solid var(--border-bright);
+        border: 1px solid var(--border);
         color: var(--text-md);
         width: 24px;
         height: 24px;
@@ -1139,8 +1145,7 @@
     }
     .cal-nav:hover {
         color: var(--accent-a);
-        border-color: var(--border-active);
-        box-shadow: var(--glow-xs);
+        border-color: var(--border-bright);
     }
     .cal-today-btn {
         -webkit-app-region: no-drag;

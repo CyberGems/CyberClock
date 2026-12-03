@@ -103,9 +103,16 @@ button, .cal-btn, .picker-btn, .picker-month-btn, .cal-day-cell, .cal-op-chip, .
     background: rgba(var(--rgb-accent), 0.14);
 }
 
+.cal-btn.btn-close {
+    color: var(--text-md);
+}
 .cal-btn.btn-close:hover {
-    color: #ff4d6d;
-    background: rgba(255, 77, 109, 0.16);
+    color: var(--accent-a);
+    background: var(--accent-dim);
+}
+.cal-btn.btn-close:focus-visible {
+    outline: 1px solid var(--accent-a);
+    outline-offset: 2px;
 }
 
 #btn-cal-menu {

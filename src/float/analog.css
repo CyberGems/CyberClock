@@ -133,13 +133,22 @@ body.is-dragging * {
     position: absolute;
     top: 36px;
     right: 36px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-md);
+    box-shadow: none;
 }
 
 .analog-ov-btn.btn-close:hover {
-    color: #ff5577;
-    border-color: #ff5577;
-    background: rgba(255, 85, 119, 0.18);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), 0 0 8px rgba(255, 85, 119, 0.4);
+    color: var(--accent-a);
+    background: var(--accent-dim);
+    box-shadow: none;
+    transform: none;
+}
+.analog-ov-btn.btn-close:focus-visible {
+    outline: 1px solid var(--accent-a);
+    outline-offset: 2px;
 }
 
 /* Discreet Bottom Dial Skin Cycler */

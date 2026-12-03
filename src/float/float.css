@@ -138,10 +138,21 @@
     opacity: 0 !important;
     visibility: hidden !important;
 }
+/* Closing a widget keeps its skin's ink and hover tint, without danger effects. */
+.float-window-controls #btn-close,
 .float-window-controls #btn-close:hover {
-    color: #ff5252;
-    background: rgba(255, 82, 82, 0.16);
-    box-shadow: 0 0 8px rgba(255, 82, 82, 0.35);
+    border: 0;
+    box-shadow: none;
+    transform: none;
+}
+.float-window-controls #btn-close .ctl-ico,
+.float-window-controls #btn-close:hover .ctl-ico {
+    filter: none;
+    transform: none;
+}
+.float-window-controls #btn-close:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 2px;
 }
 
 /* Skin 4 uses a light glass face. Keep float controls readable against
