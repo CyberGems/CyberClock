@@ -63,19 +63,19 @@ LangString CC_STARTUP_CHECKBOX 1046 "Iniciar o $(^NameDA) automaticamente quando
 ; `MUI_LANGDLL_DISPLAY` runs from `.onInit`, after this file is included, and
 ; reads `MUI_LANGDLL_WINDOWTITLE` and `MUI_LANGDLL_INFO`.
 ;
+; The title is a fixed literal, not a LangString. NSIS resolves `$(Name)` once
+; when the installer starts and caches it, so a translated title would lock to
+; the language detected at launch and keep that language even after the user
+; picks another one in this very dialog. A product name needs no translation,
+; so a literal is both correct and immune to that.
+;
 ; LangDLL's dialog reserves a 140x27 text box above the dropdown at y=39, and
 ; draws its text at the top of that box. A single short line leaves a visible
 ; gap before the list, which reads as a misaligned label. Two short lines fill
 ; the box and put the dropdown right below the text, so the second line also
 ; carries the scope note. The box is 140 dialog units wide, so each line stays
 ; well under that.
-LangString CC_LANGDLL_TITLE 1033 "CyberClock Setup"
-LangString CC_LANGDLL_TITLE 1034 "Instalador de CyberClock"
-LangString CC_LANGDLL_TITLE 1031 "CyberClock-Installation"
-LangString CC_LANGDLL_TITLE 1036 "Installation de CyberClock"
-LangString CC_LANGDLL_TITLE 1040 "Installazione di CyberClock"
-LangString CC_LANGDLL_TITLE 1046 "Instalador do CyberClock"
-!define MUI_LANGDLL_WINDOWTITLE "$(CC_LANGDLL_TITLE)"
+!define MUI_LANGDLL_WINDOWTITLE "CyberClock"
 
 LangString CC_LANGDLL_INFO 1033 "Select the installer language.$\r$\nIt applies to the installer only."
 LangString CC_LANGDLL_INFO 1034 "Selecciona el idioma del instalador.$\r$\nSolo se aplica al instalador."

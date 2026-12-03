@@ -609,26 +609,21 @@ function checkInstaller() {
             "installer.nsh defines CC_LANGDLL_INFO but never assigns it to MUI_LANGDLL_INFO"
         );
     }
-    // The dialog title is localized too; MUI's own default is English.
-    const titles = [...source.matchAll(/LangString\s+CC_LANGDLL_TITLE\s+(\d+)\s+"([^"]*)"/g)];
-    const titleLcids = new Set(titles.map(([, lcid]) => Number(lcid)));
-    for (const language of registry.languages) {
-        if (!titleLcids.has(language.nsisLcid)) {
-            problem(
-                "Installer language drift",
-                `installer.nsh has no CC_LANGDLL_TITLE for ${language.code} (LCID ${language.nsisLcid})`
-            );
-        }
-    }
-    for (const [, lcid, text] of titles) {
-        if (text.trim() === "") {
-            problem("Installer language drift", `installer.nsh has an empty dialog title for LCID ${lcid}`);
-        }
-    }
-    if (!source.includes('!define MUI_LANGDLL_WINDOWTITLE "$(CC_LANGDLL_TITLE)"')) {
+    // The dialog title must stay a fixed literal. NSIS resolves `$(Name)` once
+    // at startup and caches it, so a translated title would stay in the
+    // language detected at launch and ignore a choice made in this dialog.
+    const title = /^!define\s+MUI_LANGDLL_WINDOWTITLE\s+"([^"]*)"\s*$/m.exec(source);
+    if (!title) {
         problem(
             "Installer language drift",
-            "installer.nsh defines CC_LANGDLL_TITLE but never assigns it to MUI_LANGDLL_WINDOWTITLE"
+            "installer.nsh does not set MUI_LANGDLL_WINDOWTITLE to a literal string"
+        );
+    } else if (title[1].trim() === "") {
+        problem("Installer language drift", "installer.nsh has an empty language-dialog title");
+    } else if (/\$\(|\$\{/.test(title[1])) {
+        problem(
+            "Installer language drift",
+            `installer.nsh language-dialog title uses "${title[1]}", which NSIS resolves once at startup and never updates`
         );
     }
     // Tauri's template points MUI_LANGDLL_REGISTRY_* at HKCU. Without
