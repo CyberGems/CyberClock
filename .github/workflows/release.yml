@@ -265,12 +265,18 @@ jobs:
         run: |
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
-          RELEASE_ID=$(gh api "repos/${GITHUB_REPOSITORY}/releases" --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -1)
+          RELEASES=$(gh api "repos/${GITHUB_REPOSITORY}/releases")
+          RELEASE_ID=$(printf '%s' "$RELEASES" | jq -r ".[] | select(.tag_name == \"$TAG\") | .id" | head -1)
+          if [ -z "$RELEASE_ID" ]; then
+            # softprops/action-gh-release keeps draft releases untagged until
+            # they are published, so the draft may only be found by name.
+            RELEASE_ID=$(printf '%s' "$RELEASES" | jq -r ".[] | select(.name == \"CyberClock $TAG\") | .id" | head -1)
+          fi
           if [ -z "$RELEASE_ID" ]; then
             echo "::error::Release for $TAG not found"
             exit 1
           fi
-          DRAFT_STATE=$(gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" -F draft=true --jq ".draft")
+          DRAFT_STATE=$(gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" -F draft=true -F "tag_name=$TAG" --jq ".draft")
           if [ "$DRAFT_STATE" != "true" ]; then
             echo "::error::Failed to force $TAG back to draft (API returned draft=$DRAFT_STATE)"
             exit 1
@@ -285,27 +291,40 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $ErrorActionPreference = 'Stop'
+          $repo = "${{ github.repository }}"
           $tag = "${{ github.ref_name }}"
           $dir = Join-Path $env:RUNNER_TEMP 'sha256sums'
           New-Item -ItemType Directory -Force -Path $dir | Out-Null
 
-          $assetNames = @(gh release view $tag --json assets --jq '.assets[].name')
-          if ($LASTEXITCODE -ne 0) { throw "Could not list release assets for $tag." }
-          $portable = $assetNames | Where-Object { $_ -match 'portable' } | Select-Object -First 1
-          $installer = $assetNames | Where-Object { $_ -match '\.(exe|msi)$' -and $_ -notmatch 'portable' } | Select-Object -First 1
+          # gh release view/download resolve by tag and cannot see a draft
+          # that softprops left untagged, so work from the release id.
+          $releasesJson = gh api "repos/$repo/releases"
+          if ($LASTEXITCODE -ne 0) { throw "Could not list releases for $tag." }
+          $release = @($releasesJson | ConvertFrom-Json |
+              Where-Object { $_.tag_name -eq $tag -or $_.name -eq "CyberClock $tag" } |
+              Sort-Object { @($_.assets).Count } -Descending | Select-Object -First 1)
+          if (-not $release -or -not $release[0]) { throw "Could not find the release for $tag." }
+          $release = $release[0]
+
+          $assets = @($release.assets)
+          $portable = $assets | Where-Object { $_.name -match 'portable' } | Select-Object -First 1
+          $installer = $assets | Where-Object { $_.name -match '\.(exe|msi)$' -and $_.name -notmatch 'portable' } | Select-Object -First 1
           $wanted = @($installer, $portable) | Where-Object { $_ }
           if (-not $wanted) { throw "No installer or portable asset found for $tag." }
 
-          gh release download $tag --dir $dir --clobber $(foreach ($name in $wanted) { "--pattern=$name" })
-          if ($LASTEXITCODE -ne 0) { throw "Could not download release assets for $tag." }
+          foreach ($asset in $wanted) {
+            $path = Join-Path $dir $asset.name
+            gh api "repos/$repo/releases/assets/$($asset.id)" -H 'Accept: application/octet-stream' --output $path
+            if ($LASTEXITCODE -ne 0) { throw "Could not download $($asset.name)." }
+          }
 
           $lines = @()
-          foreach ($name in $wanted) {
-            $path = Join-Path $dir $name
+          foreach ($asset in $wanted) {
+            $path = Join-Path $dir $asset.name
             $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
-            $lines += "$hash  $name"
+            $lines += "$hash  $($asset.name)"
           }
           $checksumPath = Join-Path $dir 'SHA256SUMS.txt'
           [System.IO.File]::WriteAllText($checksumPath, ($lines -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
-          gh release upload $tag $checksumPath --clobber
+          gh api "repos/$repo/releases/$($release.id)/assets?name=SHA256SUMS.txt" -F "file=@$checksumPath"
           if ($LASTEXITCODE -ne 0) { throw "Could not upload SHA256SUMS.txt for $tag." }
