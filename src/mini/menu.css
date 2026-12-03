@@ -1217,6 +1217,7 @@
     .analog-ctx-zoom-chips,
     .cal-ctx-zoom-chips,
     .timer-ctx-zoom-chips,
+    .mini-zoom-options,
     .relax-zoom-chips {
         display: flex;
         gap: 4px;
@@ -1225,6 +1226,7 @@
     .analog-zoom-chip,
     .cal-zoom-chip,
     .timer-zoom-chip,
+    .mini-zoom-chip,
     .relax-zoom-chip {
         flex: 1;
         padding: 3px 0;
@@ -1244,11 +1246,18 @@
     .cal-zoom-chip.active,
     .timer-zoom-chip:hover,
     .timer-zoom-chip.active,
+    .mini-zoom-chip:hover,
+    .mini-zoom-chip.active,
     .relax-zoom-chip:hover,
     .relax-zoom-chip.on {
         background: rgba(var(--rgb-accent), 0.16);
         color: #fff;
         border-color: rgba(var(--rgb-accent), 0.35);
+    }
+
+    .mini-zoom-chip:focus-visible {
+        outline: 1px solid var(--accent-a);
+        outline-offset: 2px;
     }
 
     /* ── Suite Tooltip Override: Solid Opaque Obsidian (No Bleed/Overlap) ── */

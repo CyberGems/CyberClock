@@ -7199,6 +7199,29 @@
         color: #f87171;
         text-shadow: 0 0 6px rgba(239, 68, 68, 0.8);
     }
+    .mini-zoom-options {
+        display: flex;
+        gap: 4px;
+    }
+    .mini-zoom-chip {
+        padding: 5px 9px;
+        border-radius: 4px;
+        background: var(--bg-02);
+        border: 1px solid var(--border);
+        color: var(--text-md);
+        font: 600 11px var(--font-ui);
+        cursor: pointer;
+    }
+    .mini-zoom-chip:hover,
+    .mini-zoom-chip.active {
+        background: var(--accent-dim);
+        color: var(--text-hi);
+        border-color: var(--accent-a);
+    }
+    .mini-zoom-chip:focus-visible {
+        outline: 1px solid var(--accent-a);
+        outline-offset: 2px;
+    }
     .s-vol-row {
         display: flex;
         align-items: center;

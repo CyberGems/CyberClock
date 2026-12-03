@@ -2087,11 +2087,12 @@
                             </div>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="expand"></span>
-                                <div class="s-lbl" data-i18n="settings.mini.zoom">Zoom</div>
-                                <div class="s-vol-row" style="flex:1;max-width:200px;">
-                                    <span style="font-size:10px;color:var(--text-md)"><span data-ico="compact"></span></span>
-                                    <input type="range" id="s-mini-zoom" min="0" max="3" step="1" value="1" />
-                                    <span class="s-vol-val" id="s-mini-zoom-val">100%</span>
+                                <div class="s-lbl" id="s-mini-zoom-label" data-i18n="settings.mini.zoom">Zoom</div>
+                                <div class="mini-zoom-options" id="s-mini-zoom" role="group" aria-labelledby="s-mini-zoom-label">
+                                    <button type="button" class="mini-zoom-chip" data-mini-zoom="0.5" aria-pressed="false">50%</button>
+                                    <button type="button" class="mini-zoom-chip active" data-mini-zoom="1" aria-pressed="true">100%</button>
+                                    <button type="button" class="mini-zoom-chip" data-mini-zoom="2" aria-pressed="false">200%</button>
+                                    <button type="button" class="mini-zoom-chip" data-mini-zoom="4" aria-pressed="false">400%</button>
                                 </div>
                             </div>
                         </div>
@@ -2790,6 +2791,7 @@
         <script src="../shared/relax-mixes.js"></script>
         <script src="../shared/settings-feedback.js"></script>
         <script src="../shared/settings-search.js"></script>
+        <script src="../shared/mini-zoom.js"></script>
         <script src="app.js"></script>
     </body>
 </html>

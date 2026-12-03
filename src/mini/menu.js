@@ -24,14 +24,6 @@
         if (galleryGrid) galleryGrid.scrollTop = 0;
     }
 
-    // Discrete zoom stops (slider index → factor). 100% is the default.
-    const ZOOM_STEPS = [0.5, 1, 2, 4];
-
-    function zoomIndexFor(z) {
-        const i = ZOOM_STEPS.indexOf(z);
-        return i >= 0 ? i : 1;
-    }
-
     // 20 Skins Metadata with signature styling for the visual gallery cards
     const SKINS_META = [
         { id: 1, key: "settings.mini.skin.1", bg: "linear-gradient(165deg, #14171f 0%, #08090c 100%)", border: "rgba(200, 220, 232, 0.35)", color: "#f0f4f8", dateColor: "rgba(200, 220, 235, 0.75)", font: "'Outfit', sans-serif", dateFont: "'Outfit', sans-serif" },
@@ -1109,12 +1101,7 @@
                 const bgVal = document.getElementById("bg-opacity-val");
                 if (bgVal) bgVal.textContent = `${activeBgOpacity}%`;
 
-                // Active Zoom
-                const activeZoomIdx = zoomIndexFor(cfg.miniZoom ?? 1);
-                const zSlider = document.getElementById("zoom-slider");
-                if (zSlider) zSlider.value = activeZoomIdx;
-                const zVal = document.getElementById("zoom-val");
-                if (zVal) zVal.textContent = `${Math.round(ZOOM_STEPS[activeZoomIdx] * 100)}%`;
+                window.ccMiniZoom.sync(document.getElementById("mini-zoom-options"), cfg.miniZoom);
 
                 // Position Lock
                 const toggleLock = document.getElementById("toggle-lock");
@@ -1322,17 +1309,10 @@
         });
     }
 
-    // Zoom slider handler (discrete stops: 50/100/200/400%)
-    const zoomSlider = document.getElementById("zoom-slider");
-    const zoomVal = document.getElementById("zoom-val");
-    if (zoomSlider && zoomVal) {
-        zoomSlider.addEventListener("input", (e) => {
-            const idx = parseInt(e.target.value);
-            const factor = ZOOM_STEPS[idx] ?? 1;
-            zoomVal.textContent = `${Math.round(factor * 100)}%`;
-            debouncedSave("miniZoom", { miniZoom: factor });
-        });
-    }
+    window.ccMiniZoom.bind(document.getElementById("mini-zoom-options"), (zoom) => {
+        currentCfg.miniZoom = zoom;
+        if (window.cc && window.cc.saveSettings) window.cc.saveSettings({ miniZoom: zoom });
+    });
 
     // Lock toggle handler
     const lockRow = document.getElementById("ctx-lock");

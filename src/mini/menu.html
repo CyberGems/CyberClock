@@ -782,10 +782,12 @@
 
                 <!-- SECTION: Zoom -->
                 <div class="ctx-section">
-                    <div class="ctx-section-title" data-i18n="settings.mini.zoom">Zoom</div>
-                    <div class="slider-row">
-                        <input type="range" id="zoom-slider" min="0" max="3" step="1" value="1" />
-                        <span class="slider-val" id="zoom-val">100%</span>
+                    <div class="ctx-section-title" id="mini-zoom-label" data-i18n="settings.mini.zoom">Zoom</div>
+                    <div class="mini-zoom-options" id="mini-zoom-options" role="group" aria-labelledby="mini-zoom-label">
+                        <button type="button" class="mini-zoom-chip" data-mini-zoom="0.5" aria-pressed="false">50%</button>
+                        <button type="button" class="mini-zoom-chip active" data-mini-zoom="1" aria-pressed="true">100%</button>
+                        <button type="button" class="mini-zoom-chip" data-mini-zoom="2" aria-pressed="false">200%</button>
+                        <button type="button" class="mini-zoom-chip" data-mini-zoom="4" aria-pressed="false">400%</button>
                     </div>
                 </div>
 
@@ -876,6 +878,7 @@
         </div>
 
         <script src="../shared/text-context-menu.js"></script>
+        <script src="../shared/mini-zoom.js"></script>
         <script src="menu.js"></script>
     </body>
 </html>
