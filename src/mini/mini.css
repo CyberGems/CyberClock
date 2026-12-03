@@ -3169,6 +3169,10 @@
         filter: none;
         transform: none;
     }
+    #shell:not(.float-shell)[data-layout] #btn-full .ctl-ico {
+        width: 14px;
+        height: 14px;
+    }
     .mini-shell[data-layout="inline"][data-design],
     .mini-shell[data-layout="stacked"][data-design] {
         width: max-content;
