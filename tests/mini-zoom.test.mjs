@@ -12,7 +12,7 @@ for (const [surface, htmlPath, scriptPath, rootId] of [
     function setup() {
         const html = fs.readFileSync(new URL(htmlPath, import.meta.url), 'utf8');
         const values = [...html.matchAll(/data-mini-zoom="([^"]+)"/g)].map(match => Number(match[1]));
-        assert.deepEqual(values, [0.5, 1, 2, 4]);
+        assert.deepEqual(values, [0.75, 1, 1.25, 1.5, 2]);
         const buttons = values.map(value => {
             const button = new EventTarget();
             const classes = new Set();
@@ -50,12 +50,22 @@ for (const [surface, htmlPath, scriptPath, rootId] of [
 
     test(`${surface}: reopening restores saved zoom without saving again`, () => {
         const ui = setup();
-        for (const zoom of [0.5, 1, 2, 4]) {
+        for (const zoom of [0.75, 1, 1.25, 1.5, 2]) {
             ui.sync(ui.root, zoom);
             assert.equal(Number(ui.buttons.find(button => button.selected()).dataset.miniZoom), zoom);
         }
         ui.sync(ui.root, undefined);
         assert.equal(ui.buttons[1].selected(), true);
+        assert.equal(ui.saves.length, 0);
+    });
+
+    test(`${surface}: legacy zoom stays unchanged until a new percentage is chosen`, () => {
+        const ui = setup();
+        for (const zoom of [0.5, 4]) {
+            ui.sync(ui.root, zoom);
+            assert.equal(ui.buttons.some(button => button.selected()), false);
+            assert.equal(ui.buttons.some(button => button.attributes['aria-pressed'] === 'true'), false);
+        }
         assert.equal(ui.saves.length, 0);
     });
 }
