@@ -71,8 +71,8 @@
     padding: 4px 0;
 }
 .float-shell[data-kind="sw"] .ctl-btn {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
 }
 .float-shell[data-kind="sw"] .ctl-ico {
     width: 17px;
@@ -86,8 +86,8 @@
     padding: 4px 0;
 }
 .float-shell[data-kind="timer"] .ctl-btn {
-    width: 22px;
-    height: 22px;
+    width: 28px;
+    height: 28px;
 }
 .float-shell[data-kind="timer"] .ctl-ico {
     width: 16px;

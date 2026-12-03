@@ -154,9 +154,9 @@
         const zoom = zoomFactor();
         const bw = DESIGN_WIDTHS[design] || 280;
         const bh = DESIGN_HEIGHTS[design] || 48;
-        // Keep the existing content and drag room when the two window
-        // actions grow from the 22/24px transport size to 28px hit targets.
-        const actionSpace = 2 * (28 - (KIND === "sw" ? 24 : 22));
+        // Reserve room for all five actions at the shared 28px target size,
+        // preserving the time display and free space used for dragging.
+        const actionSpace = 5 * (28 - (KIND === "sw" ? 24 : 22));
         const width = Math.max(bw + (KIND === "sw" ? 115 : 95), KIND === "sw" ? 395 : 375) + actionSpace;
         const baseHeight = Math.max(
             bh + (KIND === "sw" ? 14 : 10),
