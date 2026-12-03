@@ -1860,7 +1860,7 @@
         font-weight: 600;
         letter-spacing: 0.8px;
         color: var(--skin-ink, #fff);
-        text-shadow: 0 0 10px color-mix(in srgb, var(--skin-ink, #fff) 55%, transparent);
+        text-shadow: none;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1879,7 +1879,7 @@
         width: 100%;
         height: 100%;
         stroke: currentColor;
-        filter: drop-shadow(0 0 3px color-mix(in srgb, var(--skin-ink, #fff) 50%, transparent));
+        filter: none;
     }
 
     .ticker-text {
