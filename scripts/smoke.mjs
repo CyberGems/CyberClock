@@ -347,3 +347,31 @@ function smokeInstallerContents() {
 if (fs.existsSync(path.join('src-tauri', 'target', 'release', 'bundle', 'nsis'))) {
   smokeInstallerContents();
 }
+
+// `src-tauri/gen/schemas/` is build output: Tauri writes it on every build and
+// ships a src-tauri/.gitignore that excludes it. Tracking it was undone twice
+// in this suite, and a stale copy then shows up as a normal diff, so this asks
+// git directly instead of trusting the ignore files to still be in place.
+function smokeGeneratedSchemasUntracked() {
+  if (!fs.existsSync(path.join('src-tauri', 'gen'))) return;
+  let tracked;
+  try {
+    tracked = execFileSync('git', ['ls-files', 'src-tauri/gen'], { encoding: 'utf8' })
+      .split(/\r?\n/)
+      .filter(Boolean);
+  } catch {
+    // Not a git checkout (an exported release tree, for example): there is
+    // nothing to verify and no reason to fail.
+    return;
+  }
+  if (tracked.length > 0) {
+    console.error('SMOKE FAIL generated Tauri schemas are tracked:');
+    for (const file of tracked) console.error(`  - ${file}`);
+    console.error('  Run `git rm -r --cached src-tauri/gen` and keep src-tauri/.gitignore.');
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS generated schemas untracked');
+}
+
+smokeGeneratedSchemasUntracked();
