@@ -348,16 +348,11 @@ if (fs.existsSync(path.join('src-tauri', 'target', 'release', 'bundle', 'nsis'))
   smokeInstallerContents();
 }
 
-// `src-tauri/gen/schemas/` is build output: Tauri writes it on every build and
-// ships a src-tauri/.gitignore that excludes it. Tracking it was undone twice
-// in this suite, and a stale copy then shows up as a normal diff, so this asks
-// git directly instead of trusting the ignore files to still be in place.
 /**
  * A file that is both ignored and tracked is always a mistake: the ignore rule
  * says it is generated, and git keeps shipping it anyway. Tracking
  * `src-tauri/gen/schemas` was undone twice in this suite that way, so this
- * asks git for the whole class instead of naming one folder: `src-tauri/.gitignore`
- * going missing would be caught by the same query.
+ * asks git for the whole class instead of naming one folder.
  */
 function smokeNoTrackedIgnoredFiles() {
   let tracked;
@@ -377,7 +372,15 @@ function smokeNoTrackedIgnoredFiles() {
     process.exitCode = 1;
     return;
   }
-  console.log('SMOKE PASS no ignored file is tracked');
+  // The file the query above depends on: if it disappears while nothing is
+  // tracked, the query stays clean and the next build reintroduces the problem.
+  if (!fs.existsSync(path.join('src-tauri', '.gitignore'))) {
+    console.error('SMOKE FAIL src-tauri/.gitignore is missing, so gen/schemas is not ignored');
+    console.error('  Restore it: Tauri writes /target/ and /gen/schemas there.');
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS no ignored file is tracked, and gen/schemas is ignored');
 }
 
 smokeNoTrackedIgnoredFiles();
