@@ -14,6 +14,7 @@
         <script src="../shared/dates.js"></script>
         <script src="../shared/icons.js"></script>
         <link rel="stylesheet" href="app.css" />
+        <link rel="stylesheet" href="onboarding.css" />
         <link rel="stylesheet" href="../shared/selects.css" />
         <link rel="stylesheet" href="../shared/relax-mixes.css" />
         <link rel="stylesheet" href="../shared/text-context-menu.css" />
@@ -1571,6 +1572,16 @@
                                     data-i18n-attr="placeholder:settings.general.displayNamePlaceholder"
                                 />
                             </div>
+                            <div class="s-row">
+                                <span class="s-row-ico" data-ico="sparkles"></span>
+                                <div class="s-lbl">
+                                    <span data-i18n="settings.general.welcomeGuide">Welcome guide</span>
+                                    <small data-i18n="settings.general.welcomeGuideDesc">Review language, accent tint, clock format, and startup preferences</small>
+                                </div>
+                                <button type="button" class="s-abtn" id="s-btn-welcome-guide" style="padding: 7px 12px; display: inline-flex; align-items: center; gap: 6px;">
+                                    <span data-i18n="settings.general.showWelcomeGuide">Show welcome guide</span>
+                                </button>
+                            </div>
                         </div>
                             <div class="s-sec">
                             <div class="s-sec-t" data-i18n="settings.general.behavior">Behavior</div>
@@ -2637,6 +2648,127 @@
                         <span class="alarm-notice-dismiss-x" data-ico="x"></span>
                         <span class="alarm-notice-dismiss-label" data-i18n="alarms.notice.dismissAction">Dismiss</span>
                     </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ FIRST-RUN ONBOARDING MODAL ═════════════════════════════ -->
+        <div class="onb-overlay" id="onb-overlay" hidden>
+            <div class="onb-modal" role="dialog" aria-modal="true" aria-labelledby="onb-step1-title">
+                <div class="onb-head">
+                    <div class="onb-brand">
+                        <img src="../assets/images/icon.png" alt="" draggable="false" />
+                        <span>CyberClock</span>
+                    </div>
+                    <div class="onb-steps">
+                        <div class="onb-step-pill is-active" data-onb-dot="0">
+                            <span class="onb-step-dot"></span>
+                            <span data-i18n="onboarding.steps.welcome">Welcome</span>
+                        </div>
+                        <div class="onb-step-pill" data-onb-dot="1">
+                            <span class="onb-step-dot"></span>
+                            <span data-i18n="onboarding.steps.clock">Clock</span>
+                        </div>
+                        <div class="onb-step-pill" data-onb-dot="2">
+                            <span class="onb-step-dot"></span>
+                            <span data-i18n="onboarding.steps.ready">Ready</span>
+                        </div>
+                    </div>
+                    <button type="button" class="wmbtn close" id="onb-close" data-tooltip="Close (Esc)" data-tooltip-dir="left" data-i18n-attr="data-tooltip:common.closeEsc, aria-label:common.closeEsc">
+                        <span data-ico="x"></span>
+                    </button>
+                </div>
+
+                <div class="onb-body">
+                    <!-- Step 1: Welcome -->
+                    <div class="onb-step" data-onb-step="0">
+                        <div class="onb-hero">
+                            <img src="../assets/images/icon.png" alt="" draggable="false" />
+                        </div>
+                        <h2 class="onb-title" id="onb-step1-title" data-i18n="onboarding.step1Title">Welcome to CyberClock</h2>
+                        <p class="onb-sub" data-i18n="onboarding.step1Sub">Clocks, desktop widgets, alarms, and ambient focus sounds in one lightweight window. Pick your language and accent tint to begin.</p>
+
+                        <div class="onb-group">
+                            <div class="onb-label" data-i18n="onboarding.step1Language">Language</div>
+                            <div class="onb-lang-grid" id="onb-lang-grid"></div>
+                        </div>
+
+                        <div class="onb-group">
+                            <div class="onb-label" data-i18n="onboarding.step1Tint">Accent tint</div>
+                            <div class="onb-tint-row" id="onb-tint-row"></div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Clock & Startup -->
+                    <div class="onb-step" data-onb-step="1" hidden>
+                        <h2 class="onb-title" data-i18n="onboarding.step2Title">Clock & startup</h2>
+                        <p class="onb-sub" data-i18n="onboarding.step2Sub">Choose how time is formatted and how CyberClock opens with Windows.</p>
+
+                        <div class="onb-group">
+                            <div class="onb-label" data-i18n="onboarding.step2Format">Time format</div>
+                            <div class="onb-fmt-grid">
+                                <button type="button" class="onb-choice-btn" data-onb-fmt="24h" data-i18n="onboarding.step2Format24">24-hour clock</button>
+                                <button type="button" class="onb-choice-btn" data-onb-fmt="12h" data-i18n="onboarding.step2Format12">12-hour clock (AM/PM)</button>
+                            </div>
+                        </div>
+
+                        <div class="onb-group">
+                            <div class="onb-label" data-i18n="onboarding.step2LaunchMode">Startup view</div>
+                            <div class="onb-mode-grid">
+                                <button type="button" class="onb-mode-card" data-onb-launch="full">
+                                    <strong data-i18n="onboarding.step2LaunchFull">Full window</strong>
+                                    <span data-i18n="onboarding.step2LaunchFullDesc">Opens the main dashboard with analog clock, calendar, timers, and alarms</span>
+                                </button>
+                                <button type="button" class="onb-mode-card" data-onb-launch="mini">
+                                    <strong data-i18n="onboarding.step2LaunchMini">Mini desktop widget</strong>
+                                    <span data-i18n="onboarding.step2LaunchMiniDesc">Starts with the compact floating bar on your desktop</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <label class="onb-check-card">
+                            <span data-i18n="onboarding.step2Startup">Launch CyberClock automatically when Windows signs in</span>
+                            <span class="s-tog">
+                                <input type="checkbox" id="onb-startup" />
+                                <span class="s-tog-tr"><span class="s-tog-th"></span></span>
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Step 3: Ready -->
+                    <div class="onb-step" data-onb-step="2" hidden>
+                        <div class="onb-done-badge">
+                            <span data-ico="check"></span>
+                        </div>
+                        <h2 class="onb-title" data-i18n="onboarding.step3Title">CyberClock is ready</h2>
+                        <p class="onb-sub" data-i18n="onboarding.step3Sub">Everything runs locally on your PC and stays accessible from the taskbar tray.</p>
+
+                        <div class="onb-tips">
+                            <div class="onb-tip-row">
+                                <span class="onb-tip-ico" data-ico="keyboard"></span>
+                                <span data-i18n="onboarding.step3TipHotkey">Press Alt+Shift+C anytime to show or hide CyberClock.</span>
+                            </div>
+                            <div class="onb-tip-row">
+                                <span class="onb-tip-ico" data-ico="clock"></span>
+                                <span data-i18n="onboarding.step3TipWidgets">Pin analog, calendar, stopwatch, timer, or focus-sound widgets onto your desktop.</span>
+                            </div>
+                            <div class="onb-tip-row">
+                                <span class="onb-tip-ico" data-ico="tray"></span>
+                                <span data-i18n="onboarding.step3TipTray">Right-click the tray icon to switch modes, mute chimes, or configure alarms.</span>
+                            </div>
+                        </div>
+
+                        <p class="onb-hint" data-i18n="onboarding.step3Hint">You can adjust dials, backups, and hotkeys anytime in Settings.</p>
+                    </div>
+                </div>
+
+                <div class="onb-footer">
+                    <button type="button" class="onb-btn-ghost" id="onb-skip" data-i18n="onboarding.skip">Skip</button>
+                    <div class="onb-nav">
+                        <button type="button" class="onb-btn-secondary" id="onb-back" data-i18n="onboarding.back" hidden>Back</button>
+                        <button type="button" class="onb-btn-primary" id="onb-next" data-i18n="onboarding.next">Next</button>
+                        <button type="button" class="onb-btn-primary" id="onb-finish" data-i18n="onboarding.finish" hidden>Get started</button>
+                    </div>
                 </div>
             </div>
         </div>

@@ -652,8 +652,23 @@ fn speak_announcement(text: String, voice_name: String, volume: f64) -> bool {
     }
 }
 
+fn maybe_schedule_tray_pin_after_onboarding(
+    app: &AppHandle,
+    was_onboarding_done: bool,
+    settings: &AppSettings,
+) {
+    if !was_onboarding_done && settings.onboarding_done && !settings.has_seen_tray_pin_tip {
+        let pin_handle = app.clone();
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
+            show_tray_pin_tip_window(&pin_handle, true).await;
+        });
+    }
+}
+
 #[tauri::command]
 fn save_settings(app: AppHandle, settings: AppSettings) -> Result<AppSettings, String> {
+    let was_onboarding_done = load_settings(&app).onboarding_done;
     set_auto_update(settings.auto_update);
     EDGE_LIMITS_ENABLED.store(settings.mini_edge_limits, Ordering::Release);
     persist(&app, &settings)?;
@@ -667,7 +682,9 @@ fn save_settings(app: AppHandle, settings: AppSettings) -> Result<AppSettings, S
     if !settings.hide_widgets_on_fullscreen {
         restore_fullscreen_hidden_windows(&app);
     }
-    Ok(load_settings(&app))
+    let saved = load_settings(&app);
+    maybe_schedule_tray_pin_after_onboarding(&app, was_onboarding_done, &saved);
+    Ok(saved)
 }
 
 /// Preferred replacement for `save_settings`: merges a partial
@@ -675,6 +692,7 @@ fn save_settings(app: AppHandle, settings: AppSettings) -> Result<AppSettings, S
 /// concurrent writers cannot clobber each other.
 #[tauri::command]
 fn patch_settings(app: AppHandle, patch: serde_json::Value) -> Result<AppSettings, String> {
+    let was_onboarding_done = load_settings(&app).onboarding_done;
     let scheduler_changed = patch.get("relaxScheduler").is_some();
     let relax_preferences_only = patch.as_object().is_some_and(|fields| {
         fields.keys().all(|key| {
@@ -690,6 +708,7 @@ fn patch_settings(app: AppHandle, patch: serde_json::Value) -> Result<AppSetting
         })
     });
     let merged = settings::patch_settings(&app, patch)?;
+    maybe_schedule_tray_pin_after_onboarding(&app, was_onboarding_done, &merged);
     // Editing a mix or its controls must not reset the next scheduled run.
     if relax_preferences_only {
         return Ok(merged);
@@ -1783,14 +1802,16 @@ fn position_tray_pin_tip(tip: &WebviewWindow, logical_h: f64) {
 }
 
 async fn show_tray_pin_tip_window(app: &AppHandle, automatic: bool) {
-    if automatic && load_settings(app).has_seen_tray_pin_tip {
+    let current = load_settings(app);
+    if automatic && (!current.onboarding_done || current.has_seen_tray_pin_tip) {
         return;
     }
     TRAY_PIN_TIP_AUTOMATIC.store(automatic, Ordering::Release);
     let Some(tip) = load_auxiliary_window(app, "tray_pin_tip").await else {
         return;
     };
-    if automatic && load_settings(app).has_seen_tray_pin_tip {
+    let latest = load_settings(app);
+    if automatic && (!latest.onboarding_done || latest.has_seen_tray_pin_tip) {
         hide_auxiliary_window(app, "tray_pin_tip");
         return;
     }
@@ -6712,7 +6733,9 @@ fn show_initial_window(app: &AppHandle) {
     }
 
     let is_startup = std::env::args().any(|arg| arg == "--startup");
-    let is_mini = if is_startup && settings.start_in_mini_mode {
+    let is_mini = if !settings.onboarding_done {
+        false
+    } else if is_startup && settings.start_in_mini_mode {
         true
     } else {
         settings.window_mode != "full"
@@ -6856,7 +6879,7 @@ pub fn run() {
             init_updater(app.handle(), settings.auto_update);
             show_initial_window(app.handle());
 
-            if !settings.has_seen_tray_pin_tip {
+            if settings.onboarding_done && !settings.has_seen_tray_pin_tip {
                 let pin_handle = app.handle().clone();
                 tauri::async_runtime::spawn(async move {
                     tokio::time::sleep(std::time::Duration::from_secs(2)).await;

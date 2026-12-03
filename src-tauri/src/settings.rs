@@ -537,6 +537,8 @@ pub struct AppSettings {
     pub show_suite_recommendations: bool,
     #[serde(default)]
     pub has_seen_tray_pin_tip: bool,
+    #[serde(default)]
+    pub onboarding_done: bool,
 }
 
 impl Default for AppSettings {
@@ -672,6 +674,7 @@ impl Default for AppSettings {
             clock_checked_at: None,
             show_suite_recommendations: true,
             has_seen_tray_pin_tip: false,
+            onboarding_done: false,
         }
     }
 }
@@ -734,10 +737,23 @@ pub fn init_settings_store(app: &AppHandle) -> SettingsStore {
     }
 }
 
+fn apply_legacy_onboarding_default(settings: &mut AppSettings, raw_json: &str) {
+    if settings.onboarding_done {
+        return;
+    }
+    if let Ok(serde_json::Value::Object(map)) = serde_json::from_str::<serde_json::Value>(raw_json)
+    {
+        if !map.contains_key("onboardingDone") && !map.contains_key("onboarding_done") {
+            settings.onboarding_done = true;
+        }
+    }
+}
+
 fn read_settings_file(path: &std::path::Path) -> (AppSettings, &'static str) {
     match fs::read_to_string(path) {
         Ok(content) => {
             if let Ok(mut s) = serde_json::from_str::<AppSettings>(&content) {
+                apply_legacy_onboarding_default(&mut s, &content);
                 normalize_custom_alarms(&mut s);
                 normalize_hourly_audio(&mut s);
                 return (s, "ok");
@@ -756,6 +772,7 @@ fn read_settings_file(path: &std::path::Path) -> (AppSettings, &'static str) {
     let bak = backup_path(path);
     if let Ok(content) = fs::read_to_string(&bak) {
         if let Ok(mut s) = serde_json::from_str::<AppSettings>(&content) {
+            apply_legacy_onboarding_default(&mut s, &content);
             normalize_custom_alarms(&mut s);
             normalize_hourly_audio(&mut s);
             warn!("Settings: recovered from backup {:?}", bak);
@@ -993,5 +1010,30 @@ mod tests {
         );
         assert_eq!(base["calendarNotes"].get("2026-10-17"), None);
         assert_eq!(base["calendarNotes"]["2026-10-18"], "Dentist");
+    }
+
+    #[test]
+    fn onboarding_defaults_false_for_fresh_and_migrates_legacy_files() {
+        let dir = std::env::temp_dir().join(format!("cyberclock-onb-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+
+        let missing = dir.join("missing.json");
+        let (fresh, origin) = read_settings_file(&missing);
+        assert_eq!(origin, "defaults");
+        assert!(!fresh.onboarding_done);
+
+        let legacy = dir.join("legacy.json");
+        std::fs::write(&legacy, r#"{"theme":"cyan","language":"es"}"#).unwrap();
+        let (migrated, origin) = read_settings_file(&legacy);
+        assert_eq!(origin, "ok");
+        assert!(migrated.onboarding_done);
+
+        let pending = dir.join("pending.json");
+        std::fs::write(&pending, r#"{"onboardingDone":false}"#).unwrap();
+        let (still_pending, _) = read_settings_file(&pending);
+        assert!(!still_pending.onboarding_done);
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -255,4 +255,9 @@ console.log(`SMOKE PASS ${APP} (${cfg.files.length} paths, ${cfg.keywords.length
 
 execFileSync(process.execPath, ['--test', 'tests/settings-feedback.test.mjs'], { stdio: 'inherit' });
 
+const onbLibRs = fs.readFileSync('src-tauri/src/lib.rs', 'utf8');
+const onbHtml = fs.readFileSync('src/main/index.html', 'utf8');
+assert.ok(onbLibRs.includes('onboarding_done'), 'lib.rs must gate tray pin tip on onboarding_done');
+assert.ok(onbHtml.includes('id="onb-overlay"'), 'index.html missing onboarding overlay');
+
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
