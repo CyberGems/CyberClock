@@ -230,7 +230,8 @@
         applyRelaxZoom(s.floatRelaxZoom);
     }
 
-    const BASE_RELAX_W = 300;
+    // Preserve the track title and drag room around the window actions.
+    const BASE_RELAX_W = 300 + 2 * (28 - 24);
     const BASE_RELAX_H = 176;
     const COMPACT_RELAX_H = 144;
     let appliedSize = "";

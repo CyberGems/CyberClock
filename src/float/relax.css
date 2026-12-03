@@ -150,6 +150,9 @@ button {
 
 .relax-icon-btn#btn-close,
 .relax-icon-btn#btn-menu {
+    width: 28px;
+    height: 28px;
+    -webkit-app-region: no-drag;
     color: var(--text-md);
 }
 .relax-icon-btn#btn-close:hover,
@@ -166,8 +169,8 @@ button {
 #btn-menu {
     opacity: 0;
     pointer-events: none;
-    transform: scale(0.92);
-    transition: opacity 0.16s ease, transform 0.16s ease, background 0.15s ease, color 0.15s ease;
+    transform: none;
+    transition: opacity 0.16s ease, background 0.15s ease, color 0.15s ease;
 }
 .relax-shell:hover #btn-menu,
 .relax-shell:focus-within #btn-menu,

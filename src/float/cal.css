@@ -105,6 +105,10 @@ button, .cal-btn, .picker-btn, .picker-month-btn, .cal-day-cell, .cal-op-chip, .
 
 .cal-btn.btn-close,
 #btn-cal-menu {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    -webkit-app-region: no-drag;
     color: var(--text-md);
 }
 .cal-btn.btn-close:hover,
@@ -121,8 +125,8 @@ button, .cal-btn, .picker-btn, .picker-month-btn, .cal-day-cell, .cal-op-chip, .
 #btn-cal-menu {
     opacity: 0;
     pointer-events: none;
-    transform: scale(0.92);
-    transition: opacity 0.16s ease, transform 0.16s ease, color 0.15s ease, background 0.15s ease;
+    transform: none;
+    transition: opacity 0.16s ease, color 0.15s ease, background 0.15s ease;
 }
 .float-cal-shell:hover #btn-cal-menu,
 .float-cal-shell:focus-within #btn-cal-menu,

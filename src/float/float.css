@@ -143,6 +143,9 @@
 .float-window-controls #btn-close:hover,
 .float-window-controls #btn-menu,
 .float-window-controls #btn-menu:hover {
+    width: 28px;
+    height: 28px;
+    -webkit-app-region: no-drag;
     border: 0;
     box-shadow: none;
     transform: none;

@@ -70,7 +70,8 @@
         if (shell) shell.style.setProperty("--cal-opacity", op);
     }
 
-    const BASE_CAL_W = 286;
+    // Preserve title and drag room around the two larger window actions.
+    const BASE_CAL_W = 286 + 2 * (28 - 22);
     const BASE_CAL_H = 268;
 
     function currentZoom() {

@@ -154,10 +154,10 @@
         const zoom = zoomFactor();
         const bw = DESIGN_WIDTHS[design] || 280;
         const bh = DESIGN_HEIGHTS[design] || 48;
-        // The float owns more controls than the mini clock, so it gets a
-        // wider base geometry. The window controls are stacked vertically,
-        // so every skin gets enough height for that compact right-side group.
-        const width = Math.max(bw + (KIND === "sw" ? 115 : 95), KIND === "sw" ? 395 : 375);
+        // Keep the existing content and drag room when the two window
+        // actions grow from the 22/24px transport size to 28px hit targets.
+        const actionSpace = 2 * (28 - (KIND === "sw" ? 24 : 22));
+        const width = Math.max(bw + (KIND === "sw" ? 115 : 95), KIND === "sw" ? 395 : 375) + actionSpace;
         const baseHeight = Math.max(
             bh + (KIND === "sw" ? 14 : 10),
             KIND === "sw" ? 60 : 54

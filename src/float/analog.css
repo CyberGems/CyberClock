@@ -119,8 +119,8 @@ body.is-dragging * {
 
 .analog-ov-btn.btn-menu {
     position: absolute;
-    top: 36px;
-    left: 36px;
+    top: 34px;
+    left: 34px;
 }
 
 .analog-ov-btn.btn-menu.menu-open::after {
@@ -131,12 +131,16 @@ body.is-dragging * {
 
 .analog-ov-btn.btn-close {
     position: absolute;
-    top: 36px;
-    right: 36px;
+    top: 34px;
+    right: 34px;
 }
 
 .analog-ov-btn.btn-close,
 .analog-ov-btn.btn-menu {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    -webkit-app-region: no-drag;
     border: 0;
     border-radius: 6px;
     background: transparent;
