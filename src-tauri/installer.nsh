@@ -59,6 +59,19 @@ LangString CC_STARTUP_CHECKBOX 1036 "Lancer $(^NameDA) automatiquement au démar
 LangString CC_STARTUP_CHECKBOX 1040 "Avvia $(^NameDA) automaticamente all'avvio di Windows"
 LangString CC_STARTUP_CHECKBOX 1046 "Iniciar o $(^NameDA) automaticamente quando o Windows iniciar"
 
+; --- Language selection dialog ---
+; `MUI_LANGDLL_DISPLAY` runs from `.onInit`, after this file is included, and
+; reads `MUI_LANGDLL_INFO` for the line under the title. LangDLL draws it on a
+; single line, so the text has to stay short: it fits "only for the installer",
+; not a full sentence explaining where the app language is set.
+LangString CC_LANGDLL_INFO 1033 "Applies to the installer only"
+LangString CC_LANGDLL_INFO 1034 "Solo se aplica al instalador"
+LangString CC_LANGDLL_INFO 1031 "Gilt nur für den Installer"
+LangString CC_LANGDLL_INFO 1036 "S'applique uniquement à l'installateur"
+LangString CC_LANGDLL_INFO 1040 "Vale solo per il programma di installazione"
+LangString CC_LANGDLL_INFO 1046 "Aplica-se apenas ao instalador"
+!define MUI_LANGDLL_INFO "$(CC_LANGDLL_INFO)"
+
 ; --- Finish page checkbox ---
 ; MUI reads `MUI_PAGE_CUSTOMFUNCTION_*` when it inserts a page, so these defines
 ; have to exist at that moment and not earlier. This whole file is included

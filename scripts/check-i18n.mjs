@@ -585,6 +585,31 @@ function checkInstaller() {
         if (text.trim() === "") problem("Installer language drift", "installer.nsh has an empty checkbox string");
     }
 
+    // The language dialog states that the choice only affects the installer.
+    // Without a translated line the dialog falls back to English text next to
+    // translated language names, so every locale needs its own.
+    const infos = [...source.matchAll(/LangString\s+CC_LANGDLL_INFO\s+(\d+)\s+"([^"]*)"/g)];
+    const infoLcids = new Set(infos.map(([, lcid]) => Number(lcid)));
+    for (const language of registry.languages) {
+        if (!infoLcids.has(language.nsisLcid)) {
+            problem(
+                "Installer language drift",
+                `installer.nsh has no CC_LANGDLL_INFO for ${language.code} (LCID ${language.nsisLcid})`
+            );
+        }
+    }
+    for (const [, lcid, text] of infos) {
+        if (text.trim() === "") {
+            problem("Installer language drift", `installer.nsh has an empty language-dialog line for LCID ${lcid}`);
+        }
+    }
+    if (!source.includes('!define MUI_LANGDLL_INFO "$(CC_LANGDLL_INFO)"')) {
+        problem(
+            "Installer language drift",
+            "installer.nsh defines CC_LANGDLL_INFO but never assigns it to MUI_LANGDLL_INFO"
+        );
+    }
+
     // The installer template calls the Finish-page hook right before it inserts
     // the page, and Tauri only gained that hook in 2.13. On an older CLI the
     // build fails with "macro not found", so fail earlier with a message that
