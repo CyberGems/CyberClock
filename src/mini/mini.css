@@ -3144,6 +3144,24 @@
         --bar-h: 36px;
         --time-size: 16px;
     }
+    /* Mini-only hit targets: keep transport controls in timer floats unchanged.
+       Real button boxes reserve their own space instead of covering drag areas. */
+    .mini-shell:not(.float-shell)[data-layout] > .controls > .ctl-btn {
+        width: 28px;
+        height: 28px;
+        -webkit-app-region: no-drag;
+        transform: none;
+    }
+    .mini-shell:not(.float-shell)[data-layout] {
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+    .mini-shell:not(.float-shell)[data-layout="stacked"] {
+        --bar-h: 64px;
+    }
+    .mini-shell:not(.float-shell)[data-layout="stacked"].collapse-date:not(.is-expanded) {
+        --bar-h: 36px;
+    }
     .mini-shell[data-layout="inline"][data-design],
     .mini-shell[data-layout="stacked"][data-design] {
         width: max-content;
