@@ -529,11 +529,23 @@ function checkCoverage() {
 function checkInstaller() {
     const confPath = path.join(root, "src-tauri", "tauri.conf.json");
     let configured = [];
+    let nsisConfig = null;
     try {
-        configured = JSON.parse(fs.readFileSync(confPath, "utf8")).bundle.windows.nsis.languages;
+        nsisConfig = JSON.parse(fs.readFileSync(confPath, "utf8")).bundle.windows.nsis;
+        configured = nsisConfig.languages;
     } catch (error) {
         problem("Installer language drift", `cannot read NSIS languages: ${error.message}`);
         return;
+    }
+    // Shipping six languages is not the same as offering six: without the
+    // selector the installer silently takes the Windows language, and a user
+    // who wants another one has no way to pick it. The selector is opt-in and
+    // its default is false, so losing this line is a silent, easy regression.
+    if (nsisConfig.displayLanguageSelector !== true) {
+        problem(
+            "Installer language drift",
+            "tauri.conf.json does not set displayLanguageSelector: true, so the installer never lets the user choose among the shipped languages"
+        );
     }
     const expected = registry.languages.map((language) => language.nsisLanguage);
     for (const name of expected) {
