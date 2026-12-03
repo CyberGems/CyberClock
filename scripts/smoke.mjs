@@ -352,11 +352,17 @@ if (fs.existsSync(path.join('src-tauri', 'target', 'release', 'bundle', 'nsis'))
 // ships a src-tauri/.gitignore that excludes it. Tracking it was undone twice
 // in this suite, and a stale copy then shows up as a normal diff, so this asks
 // git directly instead of trusting the ignore files to still be in place.
-function smokeGeneratedSchemasUntracked() {
-  if (!fs.existsSync(path.join('src-tauri', 'gen'))) return;
+/**
+ * A file that is both ignored and tracked is always a mistake: the ignore rule
+ * says it is generated, and git keeps shipping it anyway. Tracking
+ * `src-tauri/gen/schemas` was undone twice in this suite that way, so this
+ * asks git for the whole class instead of naming one folder: `src-tauri/.gitignore`
+ * going missing would be caught by the same query.
+ */
+function smokeNoTrackedIgnoredFiles() {
   let tracked;
   try {
-    tracked = execFileSync('git', ['ls-files', 'src-tauri/gen'], { encoding: 'utf8' })
+    tracked = execFileSync('git', ['ls-files', '-ci', '--exclude-standard'], { encoding: 'utf8' })
       .split(/\r?\n/)
       .filter(Boolean);
   } catch {
@@ -365,13 +371,13 @@ function smokeGeneratedSchemasUntracked() {
     return;
   }
   if (tracked.length > 0) {
-    console.error('SMOKE FAIL generated Tauri schemas are tracked:');
+    console.error('SMOKE FAIL files are ignored but still tracked:');
     for (const file of tracked) console.error(`  - ${file}`);
-    console.error('  Run `git rm -r --cached src-tauri/gen` and keep src-tauri/.gitignore.');
+    console.error('  Run `git rm -r --cached <path>` for each, so the ignore rule applies.');
     process.exitCode = 1;
     return;
   }
-  console.log('SMOKE PASS generated schemas untracked');
+  console.log('SMOKE PASS no ignored file is tracked');
 }
 
-smokeGeneratedSchemasUntracked();
+smokeNoTrackedIgnoredFiles();
