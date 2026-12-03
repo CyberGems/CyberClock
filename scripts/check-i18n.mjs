@@ -609,6 +609,28 @@ function checkInstaller() {
             "installer.nsh defines CC_LANGDLL_INFO but never assigns it to MUI_LANGDLL_INFO"
         );
     }
+    // The dialog title is localized too; MUI's own default is English.
+    const titles = [...source.matchAll(/LangString\s+CC_LANGDLL_TITLE\s+(\d+)\s+"([^"]*)"/g)];
+    const titleLcids = new Set(titles.map(([, lcid]) => Number(lcid)));
+    for (const language of registry.languages) {
+        if (!titleLcids.has(language.nsisLcid)) {
+            problem(
+                "Installer language drift",
+                `installer.nsh has no CC_LANGDLL_TITLE for ${language.code} (LCID ${language.nsisLcid})`
+            );
+        }
+    }
+    for (const [, lcid, text] of titles) {
+        if (text.trim() === "") {
+            problem("Installer language drift", `installer.nsh has an empty dialog title for LCID ${lcid}`);
+        }
+    }
+    if (!source.includes('!define MUI_LANGDLL_WINDOWTITLE "$(CC_LANGDLL_TITLE)"')) {
+        problem(
+            "Installer language drift",
+            "installer.nsh defines CC_LANGDLL_TITLE but never assigns it to MUI_LANGDLL_WINDOWTITLE"
+        );
+    }
     // Tauri's template points MUI_LANGDLL_REGISTRY_* at HKCU. Without
     // ALWAYSSHOW, MUI stores the first choice there and never asks again, so
     // the selector looks broken from the second run onward and there is no way
