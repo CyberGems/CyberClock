@@ -3156,11 +3156,9 @@
         padding-top: 0;
         padding-bottom: 0;
     }
-    .mini-shell:not(.float-shell)[data-layout="stacked"] {
-        --bar-h: 64px;
-    }
-    .mini-shell:not(.float-shell)[data-layout="stacked"].collapse-date:not(.is-expanded) {
-        --bar-h: 36px;
+    .mini-shell:not(.float-shell)[data-layout="stacked"] > .controls {
+        flex-direction: row;
+        gap: 4px;
     }
     .mini-shell[data-layout="inline"][data-design],
     .mini-shell[data-layout="stacked"][data-design] {
