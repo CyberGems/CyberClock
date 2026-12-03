@@ -3790,7 +3790,13 @@ fn send_clock_notification(app: &AppHandle, drift_ms: i64) {
     use tauri_plugin_notification::NotificationExt;
     let drift = format_drift(drift_ms);
     let body = notifications::clock_drift_body(&display_language(app)).replace("{drift}", &drift);
-    if let Err(e) = app.notification().builder().title("CyberClock").body(&body).show() {
+    if let Err(e) = app
+        .notification()
+        .builder()
+        .title("CyberClock")
+        .body(&body)
+        .show()
+    {
         warn!("clock accuracy: notification failed: {}", e);
     }
 }
@@ -5731,8 +5737,12 @@ fn custom_alarm_matches_now(now: chrono::DateTime<Local>, alarm: &CustomAlarm) -
 mod notifications {
     include!(concat!(env!("OUT_DIR"), "/notification_strings.rs"));
 
-    fn row(code: &str) -> Option<&'static (&'static str, &'static str, &'static str, &'static str)> {
-        NOTIFICATION_STRINGS.iter().find(|(candidate, _, _, _)| *candidate == code)
+    fn row(
+        code: &str,
+    ) -> Option<&'static (&'static str, &'static str, &'static str, &'static str)> {
+        NOTIFICATION_STRINGS
+            .iter()
+            .find(|(candidate, _, _, _)| *candidate == code)
     }
 
     pub fn alarm_title(code: &str) -> &'static str {
@@ -5740,7 +5750,9 @@ mod notifications {
     }
 
     pub fn alarm_fallback_body(code: &str) -> &'static str {
-        row(code).map(|(_, _, alarm, _)| *alarm).unwrap_or("CyberClock alarm")
+        row(code)
+            .map(|(_, _, alarm, _)| *alarm)
+            .unwrap_or("CyberClock alarm")
     }
 
     pub fn clock_drift_body(code: &str) -> &'static str {

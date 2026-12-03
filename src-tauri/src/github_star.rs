@@ -1,15 +1,19 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
-
 static IN_PROGRESS: AtomicBool = AtomicBool::new(false);
 struct StarAttempt;
 impl Drop for StarAttempt {
-    fn drop(&mut self) { IN_PROGRESS.store(false, Ordering::Release); }
+    fn drop(&mut self) {
+        IN_PROGRESS.store(false, Ordering::Release);
+    }
 }
 
 #[tauri::command]
 pub async fn star_repository(app: tauri::AppHandle) -> Result<String, String> {
-    if IN_PROGRESS.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire).is_err() {
+    if IN_PROGRESS
+        .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+        .is_err()
+    {
         return Err("GitHub star already in progress".into());
     }
     let attempt = StarAttempt;
@@ -23,5 +27,7 @@ pub async fn star_repository(app: tauri::AppHandle) -> Result<String, String> {
         }
         let _ = app;
         Ok("opened".into())
-    }).await.map_err(|error| error.to_string())?
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }

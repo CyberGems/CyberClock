@@ -97,12 +97,11 @@ fn generate_notification_strings() {
         let path = shared.join("locales").join(format!("{code}.json"));
         println!("cargo:rerun-if-changed={}", path.display());
         let catalog: serde_json::Value = serde_json::from_str(
-            &std::fs::read_to_string(&path).unwrap_or_else(|_| panic!("missing {}", path.display())),
+            &std::fs::read_to_string(&path)
+                .unwrap_or_else(|_| panic!("missing {}", path.display())),
         )
         .unwrap_or_else(|_| panic!("{} is not valid JSON", path.display()));
-        let alarm_word = catalog["alarms.notice.title"]
-            .as_str()
-            .unwrap_or("Alarm");
+        let alarm_word = catalog["alarms.notice.title"].as_str().unwrap_or("Alarm");
         let alarm = catalog["notifications.alarmFallbackBody"]
             .as_str()
             .unwrap_or("CyberClock alarm");
