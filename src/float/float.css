@@ -224,9 +224,6 @@
     grid-row: 1;
     min-width: 0;
 }
-.float-shell[data-kind="timer"] > .sep {
-    display: none;
-}
 .float-shell[data-kind="timer"] > .controls {
     grid-column: 3;
     grid-row: 1;
