@@ -72,6 +72,15 @@ LangString CC_LANGDLL_INFO 1040 "Vale solo per il programma di installazione"
 LangString CC_LANGDLL_INFO 1046 "Aplica-se apenas ao instalador"
 !define MUI_LANGDLL_INFO "$(CC_LANGDLL_INFO)"
 
+; Without this, MUI remembers the chosen language under
+; `MUI_LANGDLL_REGISTRY_*` and skips the dialog on every later run, including
+; the next version. The choice then looks ignored: the user picks Spanish once
+; and never sees the dialog again, with no way back except deleting a registry
+; value. Always show it so each install, update included, can pick again.
+; Updates are unaffected in practice: the updater runs the installer with /P,
+; and MUI still skips the dialog for silent runs.
+!define MUI_LANGDLL_ALWAYSSHOW
+
 ; --- Finish page checkbox ---
 ; MUI reads `MUI_PAGE_CUSTOMFUNCTION_*` when it inserts a page, so these defines
 ; have to exist at that moment and not earlier. This whole file is included

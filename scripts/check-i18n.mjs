@@ -609,6 +609,16 @@ function checkInstaller() {
             "installer.nsh defines CC_LANGDLL_INFO but never assigns it to MUI_LANGDLL_INFO"
         );
     }
+    // Tauri's template points MUI_LANGDLL_REGISTRY_* at HKCU. Without
+    // ALWAYSSHOW, MUI stores the first choice there and never asks again, so
+    // the selector looks broken from the second run onward and there is no way
+    // to change the language short of editing the registry.
+    if (!source.includes("!define MUI_LANGDLL_ALWAYSSHOW")) {
+        problem(
+            "Installer language drift",
+            "installer.nsh does not define MUI_LANGDLL_ALWAYSSHOW, so the language dialog only ever appears once per machine"
+        );
+    }
 
     // The installer template calls the Finish-page hook right before it inserts
     // the page, and Tauri only gained that hook in 2.13. On an older CLI the
