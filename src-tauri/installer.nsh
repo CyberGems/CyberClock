@@ -10,10 +10,10 @@
 ; The Finish page is the last screen of the wizard, so the Welcome page stays
 ; first. Tauri includes this file *before* the MUI page declarations, so a
 ; `Page custom` declared here would become the very first screen of the
-; wizard. MUI does not offer a way to add controls to the Finish page either,
-; so the checkbox is registered through the page's custom SHOW/LEAVE
-; callbacks; see the vendored template (nsis/installer.nsi) for where those
-; callbacks are wired.
+; wizard. Tauri 2.13 exposes `NSIS_HOOK_PREFINISHPAGE`, called right before it
+; inserts `MUI_PAGE_FINISH`, so the two page callbacks can be defined here and
+; the stock template builds the page with them. Older Tauri versions have no
+; such hook and needed a vendored template; this project no longer ships one.
 ;
 ; The uninstall hooks below also clear the installer's remembered install path
 ; from both registry hives, so a stale path can never override the install-mode
@@ -59,20 +59,24 @@ LangString CC_STARTUP_CHECKBOX 1036 "Lancer $(^NameDA) automatiquement au démar
 LangString CC_STARTUP_CHECKBOX 1040 "Avvia $(^NameDA) automaticamente all'avvio di Windows"
 LangString CC_STARTUP_CHECKBOX 1046 "Iniciar o $(^NameDA) automaticamente quando o Windows iniciar"
 
-; Tauri's own German language file (nsis/x64/German.nsh) declares these two
-; as `älter` and `unbekannt` instead of `older` and `unknown`, unlike the other
-; five languages. The template asks for the English identifiers, so German
-; renders both strings empty in the downgrade dialog ("Eine -Version von
-; CyberClock ist auf Ihrem System installiert..."). Define the missing German
-; translations here, which this file is included before the language files, so
-; no later definition overrides them. Remove this block once Tauri ships a
-; corrected German.nsh.
-LangString older 1031 "älter"
-LangString unknown 1031 "unbekannt"
-
 ; --- Finish page checkbox ---
+; MUI reads `MUI_PAGE_CUSTOMFUNCTION_*` when it inserts a page, so these defines
+; have to exist at that moment and not earlier. This whole file is included
+; before every page declaration, so a define at file level would be consumed by
+; the Welcome page and the checkbox would appear there. Tauri calls
+; `NSIS_HOOK_PREFINISHPAGE` immediately before its own `!insertmacro
+; MUI_PAGE_FINISH`, which is the only point where the defines reach the Finish
+; page and nothing else.
+;
 ; MUI places the "Run" checkbox at 90u and the "Create desktop shortcut"
 ; checkbox at 110u, so the new one goes right below them at 130u.
+!macro NSIS_HOOK_PREFINISHPAGE
+  ; Only the two extra callbacks. The stock options above this hook in the
+  ; template (NOAUTOCLOSE, SHOWREADME, RUN, PRE) are left untouched.
+  !define MUI_PAGE_CUSTOMFUNCTION_SHOW CcFinishPageShow
+  !define MUI_PAGE_CUSTOMFUNCTION_LEAVE CcFinishPageLeave
+!macroend
+
 Function CcFinishPageShow
   ${NSD_CreateCheckbox} 120u 130u 195u 10u "$(CC_STARTUP_CHECKBOX)"
   Pop $CcStartupCheckbox

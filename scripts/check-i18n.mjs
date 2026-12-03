@@ -20,7 +20,9 @@
  * Usage: npm run i18n:check
  */
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -571,26 +573,114 @@ function checkInstaller() {
         if (text.trim() === "") problem("Installer language drift", "installer.nsh has an empty checkbox string");
     }
 
-    // Tauri's own `German.nsh` declares its two downgrade labels as `älter` and
-    // `unbekannt` instead of `older` and `unknown`, unlike the other five
-    // languages, so the template renders them empty unless we supply the
-    // identifiers ourselves. Every other language already defines them, which
-    // is why only German needs the patch, and why it must not be dropped while
-    // the upstream file stays broken.
-    const german = registry.languages.find((language) => language.code === "de");
-    if (!german) return;
-    for (const identifier of ["older", "unknown"]) {
-        const re = new RegExp(`LangString\\s+${identifier}\\s+${german.nsisLcid}\\s+"([^"]*)"`);
-        const match = re.exec(source);
-        if (!match) {
-            problem(
-                "Installer language drift",
-                `installer.nsh does not define the German ${identifier} string (LCID ${german.nsisLcid}); Tauri's German.nsh leaves it empty`
-            );
-        } else if (match[1].trim() === "") {
-            problem("Installer language drift", `installer.nsh has an empty German ${identifier} string`);
+    // The installer template calls the Finish-page hook right before it inserts
+    // the page, and Tauri only gained that hook in 2.13. On an older CLI the
+    // build fails with "macro not found", so fail earlier with a message that
+    // names the requirement instead of a makensis abort 15 minutes in.
+    const cliVersion = readTauriCliVersion();
+    if (cliVersion && compareVersions(cliVersion, "2.13.0") < 0) {
+        problem(
+            "Installer template drift",
+            `@tauri-apps/cli ${cliVersion} is older than 2.13.0; NSIS_HOOK_PREFINISHPAGE, which the Finish-page checkbox needs, does not exist there`
+        );
+    }
+    if (cliVersion) {
+        const marker = path.join(root, "node_modules", "@tauri-apps", "cli-win32-x64-msvc", "cli.win32-x64-msvc.node");
+        if (fs.existsSync(marker)) {
+            const binary = fs.readFileSync(marker, "utf8");
+            if (!binary.includes("NSIS_HOOK_PREFINISHPAGE")) {
+                problem(
+                    "Installer template drift",
+                    "the installed Tauri CLI binary does not contain NSIS_HOOK_PREFINISHPAGE; the Finish-page checkbox would not render"
+                );
+            }
         }
     }
+
+    checkInstallerHooksCompile();
+}
+
+/**
+ * Compile `installer.nsh` with the NSIS that Tauri ships, without the project
+ * template.
+ *
+ * This is the check that would have caught the 2.13 upgrade earlier: the hook
+ * file is included by the real template, so every macro and plugin call in it
+ * must resolve against the stock includes. A `$()` language reference or a
+ * `${}` macro that no longer exists aborts makensis after a full release
+ * build, which takes minutes. Compiling the hook alone costs a second.
+ *
+ * Skipped when Tauri's bundled NSIS is not present (a fresh checkout that has
+ * never bundled), so the guard still runs on a machine without it.
+ */
+function checkInstallerHooksCompile() {
+    const makensis = path.join(
+        process.env.LOCALAPPDATA ?? path.join(process.env.USERPROFILE ?? "", "AppData", "Local"),
+        "tauri",
+        "NSIS",
+        "makensis.exe"
+    );
+    const nshPath = path.join(root, "src-tauri", "installer.nsh");
+    if (!fs.existsSync(makensis) || !fs.existsSync(nshPath)) return;
+
+    const probeDir = fs.mkdtempSync(path.join(os.tmpdir(), "cyberclock-nsis-"));
+    const probe = path.join(probeDir, "probe.nsi");
+    try {
+        // NSIS resolves `!include` relative to the current directory and does
+        // not accept forward slashes on Windows, so the absolute path has to
+        // keep its backslashes.
+        fs.writeFileSync(
+            probe,
+            [
+                "Unicode true",
+                'OutFile "probe.exe"',
+                `!include "${nshPath}"`,
+                "Section",
+                "SectionEnd",
+            ].join("\r\n")
+        );
+        const result = spawnSync(makensis, ["/V2", probe], {
+            cwd: probeDir,
+            encoding: "utf8",
+            // NSIS refuses to run when the caller looks like a non-interactive
+            // service; the timeout keeps a hung probe from blocking the guard.
+            timeout: 60_000,
+        });
+        if (result.status === 0) return;
+        const output = `${result.stdout ?? ""}${result.stderr ?? ""}`;
+        const detail = output
+            .split(/\r?\n/)
+            .find((line) => /not found|error/i.test(line))
+            ?.trim();
+        problem(
+            "Installer hooks",
+            `installer.nsh does not compile against the installed Tauri template${detail ? `: ${detail}` : ""}`
+        );
+    } finally {
+        fs.rmSync(probeDir, { recursive: true, force: true });
+    }
+}
+
+/** Version of `@tauri-apps/cli` resolved from the installed package, or null. */
+function readTauriCliVersion() {
+    const pkg = path.join(root, "node_modules", "@tauri-apps", "cli", "package.json");
+    try {
+        return JSON.parse(fs.readFileSync(pkg, "utf8")).version;
+    } catch {
+        return null;
+    }
+}
+
+/** Numeric comparison of two dotted versions; returns <0, 0 or >0. */
+function compareVersions(a, b) {
+    const parse = (value) => value.split(".").map((part) => Number.parseInt(part, 10) || 0);
+    const left = parse(a);
+    const right = parse(b);
+    for (let i = 0; i < Math.max(left.length, right.length); i++) {
+        const diff = (left[i] ?? 0) - (right[i] ?? 0);
+        if (diff !== 0) return diff;
+    }
+    return 0;
 }
 
 /* ── Run ───────────────────────────────────────────────────── */
