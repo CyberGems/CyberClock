@@ -94,6 +94,11 @@
     height: 16px;
 }
 
+/* Keep transport and window icons crisp in idle, hover and running states. */
+.float-shell .ctl-btn .ctl-ico {
+    filter: none;
+}
+
 /* Keep app actions together and isolate window actions in a compact vertical
    stack, matching the clock's right-side control language. */
 .float-window-sep {
