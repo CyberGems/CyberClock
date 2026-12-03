@@ -75,8 +75,8 @@
     height: 28px;
 }
 .float-shell[data-kind="sw"] .ctl-ico {
-    width: 17px;
-    height: 17px;
+    width: 14px;
+    height: 14px;
 }
 
 /* Timer controls are slightly roomier because the idle state includes
@@ -90,8 +90,8 @@
     height: 28px;
 }
 .float-shell[data-kind="timer"] .ctl-ico {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
 }
 
 /* Keep transport and window icons crisp in idle, hover and running states. */
@@ -103,20 +103,7 @@
     transform: none;
 }
 
-/* Keep app actions together and isolate window actions in a compact vertical
-   stack, matching the clock's right-side control language. */
-.float-window-sep {
-    width: 1px;
-    height: 24px;
-    flex: 0 0 1px;
-    margin: 0;
-    background: linear-gradient(
-        to bottom,
-        transparent,
-        color-mix(in srgb, var(--accent-b) 38%, transparent),
-        transparent
-    );
-}
+/* Keep window actions contiguous with the transport controls. */
 .float-window-controls {
     display: flex;
     flex: 0 0 auto;
@@ -188,20 +175,6 @@
 }
 .float-shell[data-design="4"] .controls .ctl-ico {
     filter: none;
-}
-.float-shell[data-design="4"] .controls > #btn-presets .ctl-ico,
-.float-shell[data-design="4"] .controls > #btn-start .ctl-ico,
-.float-shell[data-design="4"] .controls > #btn-reset .ctl-ico {
-    width: 18px;
-    height: 18px;
-}
-.float-shell[data-design="4"][data-kind="timer"] .float-window-controls .ctl-ico {
-    width: 16px;
-    height: 16px;
-}
-.float-shell[data-design="4"][data-kind="sw"] .float-window-controls .ctl-ico {
-    width: 17px;
-    height: 17px;
 }
 .float-shell[data-design="4"] .float-preset {
     color: rgba(70, 107, 147, 0.72);
