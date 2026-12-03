@@ -59,6 +59,17 @@ LangString CC_STARTUP_CHECKBOX 1036 "Lancer $(^NameDA) automatiquement au démar
 LangString CC_STARTUP_CHECKBOX 1040 "Avvia $(^NameDA) automaticamente all'avvio di Windows"
 LangString CC_STARTUP_CHECKBOX 1046 "Iniciar o $(^NameDA) automaticamente quando o Windows iniciar"
 
+; Tauri's own German language file (nsis/x64/German.nsh) declares these two
+; as `älter` and `unbekannt` instead of `older` and `unknown`, unlike the other
+; five languages. The template asks for the English identifiers, so German
+; renders both strings empty in the downgrade dialog ("Eine -Version von
+; CyberClock ist auf Ihrem System installiert..."). Define the missing German
+; translations here, which this file is included before the language files, so
+; no later definition overrides them. Remove this block once Tauri ships a
+; corrected German.nsh.
+LangString older 1031 "älter"
+LangString unknown 1031 "unbekannt"
+
 ; --- Finish page checkbox ---
 ; MUI places the "Run" checkbox at 90u and the "Create desktop shortcut"
 ; checkbox at 110u, so the new one goes right below them at 130u.
