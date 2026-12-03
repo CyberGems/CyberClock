@@ -2,6 +2,38 @@
 
 All notable changes to CyberClock are documented here.
 
+## [1.17.0] - 2026-12-03
+
+### 🇺🇸 English
+
+- Ship the interface, settings search, calendar labels, snooze options and installer in English, Spanish, German, French, Italian and Brazilian Portuguese; the installer asks for a language on every run.
+- Add a first-run onboarding wizard and show the tray pinning tip only while it is still relevant.
+- Move Mini Mode zoom selectors below the dial designs, use shared percentages for Relax analog and calendar views, and keep pinning in the context menu.
+- Compact Mini Mode and floating controls: unify icons at 14px, expand hit targets to 28px, steady hover states and remove idle separators, glow and shadows.
+- Refresh the dials: Gem Crown uses accent colors and a clearer logo, the segments and classic analog designs swap places, and cyan becomes the default accent with azure still available.
+- Add localized settings search with keyboard navigation.
+- Make update status clearer: expose notifications in settings, respect the preference, keep manual downloads and installs actionable, and show installed and available versions in About.
+- Add a hybrid GitHub Star action to the About and Help menus, with a bilingual README section and links to the public source code and screenshot galleries.
+- Standardize title bar hotkeys, honor a native Alt+F4 as an explicit quit, show Win+Down in the minimize tooltip, and put the app name first in window titles.
+- Cap tray tooltips at 63 characters with an ellipsis and keep submenu flyouts beside the taskbar.
+- Publish SHA256SUMS.txt with every release and strip maintainer comments from the rendered release notes.
+- Refresh the bilingual documentation with tray, floating widget and Mini Mode screenshots, a GitHub Star section, privacy policy, AI disclosure and language flags; drop the outdated translation-status notice.
+
+### 🇪🇸 Español
+
+- Ofrece la interfaz, la búsqueda de Configuración, las etiquetas del calendario, las opciones de posposición y el instalador en inglés, español, alemán, francés, italiano y portugués de Brasil; el instalador pide el idioma en cada ejecución.
+- Añade un asistente de primer arranque y muestra el aviso para fijar el icono en la bandeja solo mientras siga siendo útil.
+- Coloca los selectores de zoom del Modo Mini debajo de los diseños de esfera, unifica los porcentajes de Relax analógico y calendario, y mantiene la fijación en el menú contextual.
+- Compacta los controles del Modo Mini y flotantes: iconos unificados de 14 px, áreas táctiles de 28 px, estados de hover estables y sin separadores, brillos ni sombras en reposo.
+- Renueva las esferas: Gem Crown usa colores de acento y un logo más claro, se intercambian los diseños de segmentos y analógico clásico, y cian pasa a ser el acento predeterminado sin quitar azur.
+- Añade búsqueda localizada en Configuración con navegación por teclado.
+- Clarifica el estado de actualizaciones: notificaciones en Configuración, se respeta la preferencia, las descargas e instalaciones manuales siguen funcionando y Acerca de muestra la versión instalada y la disponible.
+- Añade una acción híbrida de estrella de GitHub en los menús Acerca de y Ayuda, con sección bilingüe en los README y enlaces al código público y a las galerías de capturas.
+- Unifica los atajos de la barra de título, respeta Alt+F4 como salida explícita, muestra Win+Down en el aviso de minimizar y pone el nombre de la app primero en los títulos de ventana.
+- Limita los avisos de la bandeja a 63 caracteres con elipsis y mantiene los submenús junto a la barra de tareas.
+- Publica SHA256SUMS.txt con cada release y elimina los comentarios de mantenimiento de las notas publicadas.
+- Actualiza la documentación bilingüe con capturas de la bandeja, widgets flotantes y Modo Mini, sección de estrella, política de privacidad, aviso de IA y banderas de idioma; retira el aviso obsoleto sobre traducciones sin revisar.
+
 ## [1.16.4] - 2026-11-19
 
 ### 🇺🇸 English
