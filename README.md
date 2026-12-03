@@ -163,6 +163,7 @@ Most clock apps show you the time and nothing more. CyberClock transforms your d
 ### 🖥️ Desktop Integration
 - **System Tray** — Custom HTML popup menu with drill-down sliding navigation, anchored flush to the tray icon (with vertical-taskbar support) and carrying a full Help submenu, including a shortcut to the Windows date and time dialog. A left click brings the clock forward and never hides it. The menu states whether it is on screen, and lists Full Mode and Mini Mode together with the current one marked. New Alarm opens the designer in Full Mode
 - **Minimize & Close Options** — Dedicated minimize button on the titlebar, flexible close behavior (minimize to tray, switch to Mini Mode, or quit) with first-close confirmation dialog, direct close button, and backdrop dismissal
+- **Search settings**: Find options across all tabs by name, description or section. Press `Ctrl+F` in Settings, then select a result to reveal the original control.
 - **Global Hotkey** — Show/hide the clock from anywhere (Alt+Shift+C by default; record your own combination or disable it in Settings)
 - **Automatic Monitor** — Full mode opens on the monitor where the mouse is (CyberLauncher style), or lock it to a preferred display
 - **Work-Area Full Mode** — Full mode fills the selected display's work area and stays locked there: taskbars docked on any edge are respected, and dragging or double-click maximize/restore can't break the layout
@@ -352,7 +353,8 @@ old 5-skin themes migrate automatically to their heir tint.
 | `Enter` or `Space` | Open the focused calendar day |
 | `Ctrl+Enter` (note editor) | Save the open day note |
 | `Space` (Relax view) | Play / pause the soundscape |
-| `Escape` | Close the settings panel, dialogs and editors |
+| `Ctrl+F` (Settings) | Focus Search settings |
+| `Escape` | Clear an active settings search, otherwise close the settings panel, dialogs and editors |
 
 Change or disable the global hotkey in **Settings > General > Show / Hide Clock**. The mini clock has no fixed shortcuts; everything is available from its right-click menu and the tray menu. Full reference: [Keyboard Shortcuts](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts).
 

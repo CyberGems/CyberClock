@@ -1060,5 +1060,10 @@
     "onboarding.skip": "Omitir",
     "onboarding.back": "Atrás",
     "onboarding.next": "Siguiente",
-    "onboarding.finish": "Empezar"
+    "onboarding.finish": "Empezar",
+    "settings.search.label": "Buscar ajustes",
+    "settings.search.clear": "Limpiar búsqueda",
+    "settings.search.none": "No se encontraron ajustes.",
+    "settings.search.count_one": "{count} ajuste encontrado",
+    "settings.search.count_other": "{count} ajustes encontrados"
 }

@@ -6309,6 +6309,64 @@
         background: rgba(0, 0, 0, 0.2);
         padding: 24px 14px 18px;
     }
+    .s-search {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 36px;
+        padding: 3px 8px;
+        margin-bottom: 14px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        background: var(--bg-01);
+        color: var(--text-md);
+        flex-shrink: 0;
+    }
+    .s-search:focus-within { border-color: var(--accent-a); }
+    .s-search > span { display: flex; flex: 0 0 14px; }
+    .s-search .cc-ico { width: 14px; height: 14px; filter: none; }
+    .s-search input {
+        width: 100%;
+        min-width: 0;
+        padding: 5px 0;
+        border: 0;
+        outline: none;
+        background: transparent;
+        color: var(--text-hi);
+        font: 12px var(--font-ui);
+    }
+    .s-search input::placeholder { color: var(--text-md); }
+    .s-search input::-webkit-search-cancel-button { display: none; }
+    .s-search .wmbtn { width: 22px; height: 24px; flex: 0 0 22px; padding: 0; }
+    .s-search [hidden], .s-search-results[hidden] { display: none; }
+    .has-settings-query .s-content > .s-panel { display: none !important; }
+    #s-search-count { color: var(--text-md); font: 13px var(--font-ui); margin: 0 0 20px; }
+    .s-search-group { margin-bottom: 24px; }
+    .s-search-group h3 { color: var(--accent-a); font: 600 13px var(--font-ui); margin: 0 0 10px; }
+    .s-search-result {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        width: 100%;
+        text-align: left;
+        padding: 12px 14px;
+        margin-bottom: 7px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        background: var(--bg-02);
+        color: var(--text-hi);
+        cursor: pointer;
+        font: 13px var(--font-ui);
+    }
+    .s-search-result:hover, .s-search-result:focus-visible {
+        background: var(--accent-dim);
+        border-color: var(--border-active);
+        outline: none;
+    }
+    .s-search-result-label { font-weight: 600; }
+    .s-search-result-detail { color: var(--text-md); font-size: 11px; line-height: 1.5; }
+    .settings-search-target { outline: 1px solid var(--accent-a); outline-offset: 4px; border-radius: 5px; background: var(--accent-dim); }
+
     .s-nav-items {
         display: flex;
         flex-direction: column;

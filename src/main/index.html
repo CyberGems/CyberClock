@@ -1039,6 +1039,11 @@
                 <div class="s-body">
                     <div class="s-layout">
                         <aside class="s-nav">
+                            <div class="s-search">
+                                <span data-ico="search" aria-hidden="true"></span>
+                                <input id="s-search-input" type="search" autocomplete="off" spellcheck="false" aria-keyshortcuts="Control+F" data-i18n-attr="placeholder:settings.search.label, aria-label:settings.search.label" />
+                                <button id="s-search-clear" class="wmbtn close" type="button" data-i18n-attr="aria-label:settings.search.clear" hidden><span data-ico="x"></span></button>
+                            </div>
                             <div class="s-nav-items" role="tablist">
                                 <button type="button" class="s-nav-btn on" data-stab="general">
                                     <span class="s-nav-ico" data-ico="gear"></span>
@@ -1083,6 +1088,10 @@
                             </div>
                         </aside>
                         <div class="s-content">
+                            <section class="s-search-results" id="s-search-results" hidden>
+                                <p id="s-search-count" role="status" aria-live="polite" aria-atomic="true"></p>
+                                <div id="s-search-list"></div>
+                            </section>
                     <!-- Time -->
                     <div class="s-panel" id="stab-time">
                         <!-- Hourly Chimes -->
@@ -2780,6 +2789,7 @@
         <script src="../shared/text-context-menu.js"></script>
         <script src="../shared/relax-mixes.js"></script>
         <script src="../shared/settings-feedback.js"></script>
+        <script src="../shared/settings-search.js"></script>
         <script src="app.js"></script>
     </body>
 </html>

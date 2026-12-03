@@ -1052,5 +1052,10 @@
     "onboarding.skip": "Überspringen",
     "onboarding.back": "Zurück",
     "onboarding.next": "Weiter",
-    "onboarding.finish": "Loslegen"
+    "onboarding.finish": "Loslegen",
+    "settings.search.label": "Einstellungen suchen",
+    "settings.search.clear": "Suche löschen",
+    "settings.search.none": "Keine passenden Einstellungen gefunden.",
+    "settings.search.count_one": "{count} Einstellung gefunden",
+    "settings.search.count_other": "{count} Einstellungen gefunden"
 }

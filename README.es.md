@@ -163,6 +163,7 @@ La mayoría de las apps de reloj te muestran la hora y nada más. CyberClock tra
 ### 🖥️ Integración con escritorio
 - **Bandeja del sistema:** menú emergente HTML personalizado con navegación deslizante, anclado al icono de la bandeja (con compatibilidad para barras de tareas verticales) y con submenú de Ayuda completo, incluido un acceso al diálogo de fecha y hora de Windows. Un clic izquierdo trae el reloj delante y no lo oculta. El menú dice si está en pantalla, y lista Modo Completo y Modo Mini juntos, con el actual marcado. Nueva Alarma abre el diseñador en Modo Completo
 - **Opciones de minimizar y cerrar:** botón dedicado para minimizar en la barra de título, comportamiento al cerrar configurable (minimizar a la bandeja, pasar a Modo Mini o salir) con diálogo de confirmación en el primer cierre, botón de cierre directo y descarte desde el fondo
+- **Buscar ajustes:** localiza opciones de todas las pestañas por nombre, descripción o sección. Pulsa `Ctrl+F` en Configuración y selecciona un resultado para ir al control original.
 - **Atajo global:** muestra u oculta el reloj desde cualquier lugar (Alt+Shift+C por defecto; graba tu propia combinación o desactívala en Configuración)
 - **Monitor automático:** el modo completo se abre en el monitor donde está el ratón (estilo CyberLauncher), o fíjalo a una pantalla preferida
 - **Modo completo en el área de trabajo:** el modo completo llena el área de trabajo de la pantalla seleccionada y queda fijado allí: se respetan barras de tareas ancladas en cualquier borde, y el arrastre o el doble clic de maximizar/restaurar no pueden romper el diseño
@@ -350,7 +351,8 @@ los antiguos temas de 5 skins migran automáticamente a su tinte heredero.
 | `Intro` o `Espacio` | Abre el día del calendario enfocado |
 | `Ctrl+Intro` (editor de notas) | Guarda la nota del día abierta |
 | `Espacio` (vista Relajación) | Reproduce o pausa el paisaje sonoro |
-| `Escape` | Cierra el panel de Configuración, los diálogos y los editores |
+| `Ctrl+F` (Configuración) | Enfoca Buscar ajustes |
+| `Escape` | Limpia una búsqueda de ajustes activa; de lo contrario, cierra Configuración, los diálogos y los editores |
 
 Cambia o desactiva el atajo global en **Configuración > General > Mostrar u ocultar el reloj**. El reloj mini no tiene atajos fijos: todo está disponible desde su menú contextual y desde el menú de la bandeja. Referencia completa: [Atajos de teclado](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts-es).
 

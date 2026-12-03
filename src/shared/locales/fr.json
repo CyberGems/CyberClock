@@ -1060,5 +1060,10 @@
     "onboarding.skip": "Ignorer",
     "onboarding.back": "Retour",
     "onboarding.next": "Suivant",
-    "onboarding.finish": "Commencer"
+    "onboarding.finish": "Commencer",
+    "settings.search.label": "Rechercher un réglage",
+    "settings.search.clear": "Effacer la recherche",
+    "settings.search.none": "Aucun réglage correspondant.",
+    "settings.search.count_one": "{count} réglage trouvé",
+    "settings.search.count_other": "{count} réglages trouvés"
 }

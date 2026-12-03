@@ -7501,7 +7501,8 @@
             .getElementById("s-overlay")
             .classList.contains("open");
         const active = document.querySelector(".s-nav-btn.on");
-        const on = open && !!active && active.dataset.stab === "mini";
+        const searching = document.getElementById("s-overlay").classList.contains("has-settings-query");
+        const on = open && !searching && !!active && active.dataset.stab === "mini";
         window.cc
             .setMiniPreview(on)
             .catch((e) => console.error("mini preview failed:", e));
@@ -7514,10 +7515,11 @@
         document
             .querySelectorAll(".s-panel")
             .forEach((p) => p.classList.toggle("on", p.id === "stab-" + tabName));
-        syncMiniPreview();
+        settingsSearch.reset();
     }
 
     function openSettings(targetTab, focusSelector) {
+        settingsSearch.reset();
         settingsFeedback.reset();
         document.getElementById("s-overlay").classList.add("open");
         if (typeof renderTimeSyncSettings === "function") renderTimeSyncSettings();
@@ -7531,6 +7533,7 @@
             syncMiniPreview();
         }
         loadScreensList();
+        if (!targetTab && !focusSelector) requestAnimationFrame(() => settingsSearch.focus());
         // Focus (and select) a specific control once the modal is painted,
         // e.g. clicking the clock opens Settings with the name field ready.
         if (focusSelector) {
@@ -7596,6 +7599,7 @@
         const active = document.activeElement;
         if (active && overlay.contains(active)) active.blur();
         overlay.classList.remove("open");
+        settingsSearch.reset();
         settingsFeedback.reset();
         // End the mini peek if it was running.
         syncMiniPreview();
@@ -7617,6 +7621,21 @@
         },
     });
     window.cc.saveSettings = settingsFeedback.saveSettings;
+
+    const settingsSearch = window.CCSettingsSearch.create({
+        root: document.getElementById("s-overlay"),
+        t: (key, vars) => window.ccI18n.t(key, vars),
+        selectTab: switchSettingsTab,
+        onQueryChange: syncMiniPreview,
+    });
+    // Ctrl+F also works if focus remains on the Settings trigger.
+    document.addEventListener("keydown", event => {
+        if (event.defaultPrevented || !document.getElementById("s-overlay").classList.contains("open")) return;
+        if (event.ctrlKey && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "f") {
+            event.preventDefault();
+            settingsSearch.focus();
+        }
+    });
 
     const btnSettings = document.getElementById("btn-settings");
     if (btnSettings)
@@ -10168,6 +10187,7 @@
     });
 
     window.ccI18n.onChange(() => {
+        settingsSearch.refresh();
         updateDialDesignUI(cfg.clockDesign || 1);
         renderUpdateNotice();
         // Views built by script do not re-render on their own: the alarm

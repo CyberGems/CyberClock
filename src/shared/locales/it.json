@@ -1060,5 +1060,10 @@
     "onboarding.skip": "Salta",
     "onboarding.back": "Indietro",
     "onboarding.next": "Avanti",
-    "onboarding.finish": "Inizia"
+    "onboarding.finish": "Inizia",
+    "settings.search.label": "Cerca nelle impostazioni",
+    "settings.search.clear": "Cancella ricerca",
+    "settings.search.none": "Nessuna impostazione corrispondente.",
+    "settings.search.count_one": "{count} impostazione trovata",
+    "settings.search.count_other": "{count} impostazioni trovate"
 }

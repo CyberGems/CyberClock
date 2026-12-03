@@ -1054,7 +1054,12 @@ window.ccLocales = {
         "onboarding.skip": "Skip",
         "onboarding.back": "Back",
         "onboarding.next": "Next",
-        "onboarding.finish": "Get started"
+        "onboarding.finish": "Get started",
+        "settings.search.label": "Search settings",
+        "settings.search.clear": "Clear search",
+        "settings.search.none": "No matching settings.",
+        "settings.search.count_one": "{count} setting found",
+        "settings.search.count_other": "{count} settings found"
     },
     "es": {
         "github.star": "Dar una estrella en GitHub",
@@ -2118,7 +2123,12 @@ window.ccLocales = {
         "onboarding.skip": "Omitir",
         "onboarding.back": "Atrás",
         "onboarding.next": "Siguiente",
-        "onboarding.finish": "Empezar"
+        "onboarding.finish": "Empezar",
+        "settings.search.label": "Buscar ajustes",
+        "settings.search.clear": "Limpiar búsqueda",
+        "settings.search.none": "No se encontraron ajustes.",
+        "settings.search.count_one": "{count} ajuste encontrado",
+        "settings.search.count_other": "{count} ajustes encontrados"
     },
     "de": {
         "github.star": "Auf GitHub mit Stern markieren",
@@ -3174,7 +3184,12 @@ window.ccLocales = {
         "onboarding.skip": "Überspringen",
         "onboarding.back": "Zurück",
         "onboarding.next": "Weiter",
-        "onboarding.finish": "Loslegen"
+        "onboarding.finish": "Loslegen",
+        "settings.search.label": "Einstellungen suchen",
+        "settings.search.clear": "Suche löschen",
+        "settings.search.none": "Keine passenden Einstellungen gefunden.",
+        "settings.search.count_one": "{count} Einstellung gefunden",
+        "settings.search.count_other": "{count} Einstellungen gefunden"
     },
     "fr": {
         "github.star": "Ajouter une étoile sur GitHub",
@@ -4238,7 +4253,12 @@ window.ccLocales = {
         "onboarding.skip": "Ignorer",
         "onboarding.back": "Retour",
         "onboarding.next": "Suivant",
-        "onboarding.finish": "Commencer"
+        "onboarding.finish": "Commencer",
+        "settings.search.label": "Rechercher un réglage",
+        "settings.search.clear": "Effacer la recherche",
+        "settings.search.none": "Aucun réglage correspondant.",
+        "settings.search.count_one": "{count} réglage trouvé",
+        "settings.search.count_other": "{count} réglages trouvés"
     },
     "it": {
         "github.star": "Aggiungi una stella su GitHub",
@@ -5302,7 +5322,12 @@ window.ccLocales = {
         "onboarding.skip": "Salta",
         "onboarding.back": "Indietro",
         "onboarding.next": "Avanti",
-        "onboarding.finish": "Inizia"
+        "onboarding.finish": "Inizia",
+        "settings.search.label": "Cerca nelle impostazioni",
+        "settings.search.clear": "Cancella ricerca",
+        "settings.search.none": "Nessuna impostazione corrispondente.",
+        "settings.search.count_one": "{count} impostazione trovata",
+        "settings.search.count_other": "{count} impostazioni trovate"
     },
     "pt": {
         "github.star": "Dar uma estrela no GitHub",
@@ -6366,6 +6391,11 @@ window.ccLocales = {
         "onboarding.skip": "Pular",
         "onboarding.back": "Voltar",
         "onboarding.next": "Avançar",
-        "onboarding.finish": "Começar"
+        "onboarding.finish": "Começar",
+        "settings.search.label": "Buscar configurações",
+        "settings.search.clear": "Limpar busca",
+        "settings.search.none": "Nenhuma configuração encontrada.",
+        "settings.search.count_one": "{count} configuração encontrada",
+        "settings.search.count_other": "{count} configurações encontradas"
     }
 };

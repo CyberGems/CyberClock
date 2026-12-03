@@ -1060,5 +1060,10 @@
     "onboarding.skip": "Pular",
     "onboarding.back": "Voltar",
     "onboarding.next": "Avançar",
-    "onboarding.finish": "Começar"
+    "onboarding.finish": "Começar",
+    "settings.search.label": "Buscar configurações",
+    "settings.search.clear": "Limpar busca",
+    "settings.search.none": "Nenhuma configuração encontrada.",
+    "settings.search.count_one": "{count} configuração encontrada",
+    "settings.search.count_other": "{count} configurações encontradas"
 }

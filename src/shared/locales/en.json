@@ -1052,5 +1052,10 @@
     "onboarding.skip": "Skip",
     "onboarding.back": "Back",
     "onboarding.next": "Next",
-    "onboarding.finish": "Get started"
+    "onboarding.finish": "Get started",
+    "settings.search.label": "Search settings",
+    "settings.search.clear": "Clear search",
+    "settings.search.none": "No matching settings.",
+    "settings.search.count_one": "{count} setting found",
+    "settings.search.count_other": "{count} settings found"
 }
