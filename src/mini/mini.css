@@ -3155,10 +3155,19 @@
     .mini-shell:not(.float-shell)[data-layout] {
         padding-top: 0;
         padding-bottom: 0;
+        padding-right: 6px;
+        column-gap: 6px;
     }
-    .mini-shell:not(.float-shell)[data-layout="stacked"] > .controls {
+    .mini-shell:not(.float-shell)[data-layout] > .sep {
+        display: none;
+    }
+    #shell:not(.float-shell)[data-layout] > .controls {
         flex-direction: row;
-        gap: 4px;
+        gap: 0;
+    }
+    #shell:not(.float-shell)[data-layout] > .controls > .ctl-btn .ctl-ico {
+        filter: none;
+        transform: none;
     }
     .mini-shell[data-layout="inline"][data-design],
     .mini-shell[data-layout="stacked"][data-design] {
