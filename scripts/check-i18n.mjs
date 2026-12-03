@@ -142,6 +142,9 @@ function checkRegistryMirror() {
         if (!source.includes(`nsisLanguage: "${language.nsisLanguage}"`)) {
             problem("Registry mirror", `languages.js is missing nsisLanguage ${language.nsisLanguage}`);
         }
+        if (!source.includes(`nsisLcid: ${language.nsisLcid} `) && !source.includes(`nsisLcid: ${language.nsisLcid} }`)) {
+            problem("Registry mirror", `languages.js is missing nsisLcid ${language.nsisLcid}`);
+        }
     }
 }
 
@@ -555,8 +558,38 @@ function checkInstaller() {
             `installer.nsh defines ${lcids.length} CC_STARTUP_CHECKBOX strings, ${CODES.length} languages ship`
         );
     }
+    const defined = new Set(lcids.map(([, lcid]) => Number(lcid)));
+    for (const language of registry.languages) {
+        if (!defined.has(language.nsisLcid)) {
+            problem(
+                "Installer language drift",
+                `installer.nsh has no CC_STARTUP_CHECKBOX for ${language.code} (LCID ${language.nsisLcid})`
+            );
+        }
+    }
     for (const [, , text] of lcids) {
         if (text.trim() === "") problem("Installer language drift", "installer.nsh has an empty checkbox string");
+    }
+
+    // Tauri's own `German.nsh` declares its two downgrade labels as `älter` and
+    // `unbekannt` instead of `older` and `unknown`, unlike the other five
+    // languages, so the template renders them empty unless we supply the
+    // identifiers ourselves. Every other language already defines them, which
+    // is why only German needs the patch, and why it must not be dropped while
+    // the upstream file stays broken.
+    const german = registry.languages.find((language) => language.code === "de");
+    if (!german) return;
+    for (const identifier of ["older", "unknown"]) {
+        const re = new RegExp(`LangString\\s+${identifier}\\s+${german.nsisLcid}\\s+"([^"]*)"`);
+        const match = re.exec(source);
+        if (!match) {
+            problem(
+                "Installer language drift",
+                `installer.nsh does not define the German ${identifier} string (LCID ${german.nsisLcid}); Tauri's German.nsh leaves it empty`
+            );
+        } else if (match[1].trim() === "") {
+            problem("Installer language drift", `installer.nsh has an empty German ${identifier} string`);
+        }
     }
 }
 

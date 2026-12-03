@@ -9,8 +9,9 @@
  *
  * `code` is the bare ISO 639-1 code used as the stored setting value and the
  * catalog file name. `intlLocale` drives Intl formatting, `htmlLang` is what
- * the document declares, and `nsisLanguage` is the NSIS language name Tauri
- * expects in `tauri.conf.json`.
+ * the document declares, `nsisLanguage` is the NSIS language name Tauri
+ * expects in `tauri.conf.json`, and `nsisLcid` is the Windows LCID the compiled
+ * installer uses for its own `LangString` entries in `installer.nsh`.
  */
 (function (root, factory) {
     if (typeof module === "object" && module.exports) {
@@ -28,13 +29,13 @@
     const DEFAULT_LANGUAGE = "en";
 
     const LANGUAGES = [
-        { code: "en", nativeName: "English", htmlLang: "en", intlLocale: "en-US", nsisLanguage: "English" },
-        { code: "es", nativeName: "Español", htmlLang: "es", intlLocale: "es-ES", nsisLanguage: "Spanish" },
-        { code: "de", nativeName: "Deutsch", htmlLang: "de", intlLocale: "de-DE", nsisLanguage: "German" },
-        { code: "fr", nativeName: "Français", htmlLang: "fr", intlLocale: "fr-FR", nsisLanguage: "French" },
-        { code: "it", nativeName: "Italiano", htmlLang: "it", intlLocale: "it-IT", nsisLanguage: "Italian" },
+        { code: "en", nativeName: "English", htmlLang: "en", intlLocale: "en-US", nsisLanguage: "English", nsisLcid: 1033 },
+        { code: "es", nativeName: "Español", htmlLang: "es", intlLocale: "es-ES", nsisLanguage: "Spanish", nsisLcid: 1034 },
+        { code: "de", nativeName: "Deutsch", htmlLang: "de", intlLocale: "de-DE", nsisLanguage: "German", nsisLcid: 1031 },
+        { code: "fr", nativeName: "Français", htmlLang: "fr", intlLocale: "fr-FR", nsisLanguage: "French", nsisLcid: 1036 },
+        { code: "it", nativeName: "Italiano", htmlLang: "it", intlLocale: "it-IT", nsisLanguage: "Italian", nsisLcid: 1040 },
         // Brazilian Portuguese, matching the suite's `pt` convention.
-        { code: "pt", nativeName: "Português (Brasil)", htmlLang: "pt-BR", intlLocale: "pt-BR", nsisLanguage: "PortugueseBR" }
+        { code: "pt", nativeName: "Português (Brasil)", htmlLang: "pt-BR", intlLocale: "pt-BR", nsisLanguage: "PortugueseBR", nsisLcid: 1046 }
     ];
 
     const LANGUAGE_CODES = LANGUAGES.map((language) => language.code);

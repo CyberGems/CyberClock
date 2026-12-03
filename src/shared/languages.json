@@ -6,42 +6,48 @@
             "nativeName": "English",
             "htmlLang": "en",
             "intlLocale": "en-US",
-            "nsisLanguage": "English"
+            "nsisLanguage": "English",
+            "nsisLcid": 1033
         },
         {
             "code": "es",
             "nativeName": "Español",
             "htmlLang": "es",
             "intlLocale": "es-ES",
-            "nsisLanguage": "Spanish"
+            "nsisLanguage": "Spanish",
+            "nsisLcid": 1034
         },
         {
             "code": "de",
             "nativeName": "Deutsch",
             "htmlLang": "de",
             "intlLocale": "de-DE",
-            "nsisLanguage": "German"
+            "nsisLanguage": "German",
+            "nsisLcid": 1031
         },
         {
             "code": "fr",
             "nativeName": "Français",
             "htmlLang": "fr",
             "intlLocale": "fr-FR",
-            "nsisLanguage": "French"
+            "nsisLanguage": "French",
+            "nsisLcid": 1036
         },
         {
             "code": "it",
             "nativeName": "Italiano",
             "htmlLang": "it",
             "intlLocale": "it-IT",
-            "nsisLanguage": "Italian"
+            "nsisLanguage": "Italian",
+            "nsisLcid": 1040
         },
         {
             "code": "pt",
             "nativeName": "Português (Brasil)",
             "htmlLang": "pt-BR",
             "intlLocale": "pt-BR",
-            "nsisLanguage": "PortugueseBR"
+            "nsisLanguage": "PortugueseBR",
+            "nsisLcid": 1046
         }
     ]
 }
