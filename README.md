@@ -360,7 +360,7 @@ Change or disable the global hotkey in **Settings > General > Show / Hide Clock*
 
 ### Translation status
 
-English and Spanish are reviewed by the maintainer. German, French, Italian and Brazilian Portuguese were translated for the six-language migration but have no native reviewer on record yet, so their wording is unverified: treat it as a best effort until a speaker revises it. Release notes shown in the update notice stay English and Spanish only, because they come from the GitHub release body rather than the app catalog.
+The interface ships in English, Spanish, German, French, Italian and Brazilian Portuguese. Release notes shown in the update notice stay English and Spanish only, because they come from the GitHub release body rather than the app catalog.
 
 ---
 

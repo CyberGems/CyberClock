@@ -358,7 +358,7 @@ Cambia o desactiva el atajo global en **Configuración > General > Mostrar u ocu
 
 ### Estado de las traducciones
 
-El inglés y el español están revisados por el responsable del proyecto. El alemán, el francés, el italiano y el portugués de Brasil se tradujeron para la migración a seis idiomas, pero aún no tienen un revisor nativo registrado, así que su redacción está sin verificar: trátala como un primer esfuerzo hasta que alguien la revise. Las notas de versión del aviso de actualización siguen solo en inglés y español, porque vienen del cuerpo del release de GitHub, no del catálogo de la app.
+La interfaz está en inglés, español, alemán, francés, italiano y portugués de Brasil. Las notas de versión del aviso de actualización siguen solo en inglés y español, porque vienen del cuerpo del release de GitHub, no del catálogo de la app.
 
 ---
 
