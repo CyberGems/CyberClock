@@ -67,7 +67,7 @@
     text-overflow: ellipsis;
 }
 .float-shell[data-kind="sw"] .controls {
-    gap: 6px;
+    gap: 0;
     padding: 4px 0;
 }
 .float-shell[data-kind="sw"] .ctl-btn {
@@ -82,7 +82,7 @@
 /* Timer controls are slightly roomier because the idle state includes
    the preset toggle. */
 .float-shell[data-kind="timer"] .controls {
-    gap: 5px;
+    gap: 0;
     padding: 4px 0;
 }
 .float-shell[data-kind="timer"] .ctl-btn {
@@ -109,7 +109,7 @@
     width: 1px;
     height: 24px;
     flex: 0 0 1px;
-    margin: 0 4px;
+    margin: 0;
     background: linear-gradient(
         to bottom,
         transparent,
@@ -123,7 +123,7 @@
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 0;
 }
 .float-window-controls .ctl-btn {
     margin: 0;

@@ -254,7 +254,7 @@ if (problems.length) {
 }
 console.log(`SMOKE PASS ${APP} (${cfg.files.length} paths, ${cfg.keywords.length} keywords)`);
 
-execFileSync(process.execPath, ['--test', 'tests/settings-feedback.test.mjs', 'tests/settings-search.test.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['--test', 'tests/settings-feedback.test.mjs', 'tests/settings-search.test.mjs', 'tests/float-control-hints.test.mjs'], { stdio: 'inherit' });
 
 const onbLibRs = fs.readFileSync('src-tauri/src/lib.rs', 'utf8');
 const onbHtml = fs.readFileSync('src/main/index.html', 'utf8');

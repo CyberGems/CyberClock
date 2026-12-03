@@ -506,6 +506,10 @@
     const btnClose = document.getElementById("btn-close");
     const btnDismiss = document.getElementById("btn-dismiss");
 
+    // Keep the hint visible while crossing buttons or the window separator.
+    // Only leaving the whole control group returns to the clock display.
+    document.querySelector(".controls")?.addEventListener("mouseleave", hideActionTicker);
+
     function getStartTickerState() {
         const running = KIND === "sw" ? swRunning : tRunning;
         return {
@@ -520,11 +524,13 @@
             hideActionTicker();
         });
         btnStart.addEventListener("mouseenter", () => {
-            if (!isReset()) return;
+            if (!isReset()) {
+                hideActionTicker();
+                return;
+            }
             const st = getStartTickerState();
             showActionTicker(st.key, st.ico);
         });
-        btnStart.addEventListener("mouseleave", hideActionTicker);
     }
 
     if (btnReset) {
@@ -533,7 +539,6 @@
             hideActionTicker();
         });
         btnReset.addEventListener("mouseenter", () => showActionTicker("float.reset", ICO_RESET));
-        btnReset.addEventListener("mouseleave", hideActionTicker);
     }
 
     if (btnMin) {
@@ -542,7 +547,6 @@
             if (window.cc && window.cc.minimizeWindow) window.cc.minimizeWindow();
         });
         btnMin.addEventListener("mouseenter", () => showActionTicker("float.minTooltip", ICO_MIN));
-        btnMin.addEventListener("mouseleave", hideActionTicker);
     }
 
     function cleanupSelfStorage() {
@@ -627,7 +631,6 @@
             openMenuAt(clientX, clientY);
         });
         btnMenu.addEventListener("mouseenter", () => showActionTicker("float.menu", ICO_SETTINGS));
-        btnMenu.addEventListener("mouseleave", hideActionTicker);
     }
 
     if (btnClose) {
@@ -637,7 +640,6 @@
             if (window.cc && window.cc.closeWindow) window.cc.closeWindow();
         });
         btnClose.addEventListener("mouseenter", () => showActionTicker("float.close", ICO_CLOSE));
-        btnClose.addEventListener("mouseleave", hideActionTicker);
     }
 
     if (btnDismiss) {
