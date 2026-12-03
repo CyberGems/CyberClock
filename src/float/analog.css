@@ -133,6 +133,10 @@ body.is-dragging * {
     position: absolute;
     top: 36px;
     right: 36px;
+}
+
+.analog-ov-btn.btn-close,
+.analog-ov-btn.btn-menu {
     border: 0;
     border-radius: 6px;
     background: transparent;
@@ -140,13 +144,15 @@ body.is-dragging * {
     box-shadow: none;
 }
 
-.analog-ov-btn.btn-close:hover {
+.analog-ov-btn.btn-close:hover,
+.analog-ov-btn.btn-menu:hover {
     color: var(--accent-a);
     background: var(--accent-dim);
     box-shadow: none;
     transform: none;
 }
-.analog-ov-btn.btn-close:focus-visible {
+.analog-ov-btn.btn-close:focus-visible,
+.analog-ov-btn.btn-menu:focus-visible {
     outline: 1px solid var(--accent-a);
     outline-offset: 2px;
 }

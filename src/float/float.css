@@ -138,19 +138,24 @@
     opacity: 0 !important;
     visibility: hidden !important;
 }
-/* Closing a widget keeps its skin's ink and hover tint, without danger effects. */
+/* Window actions share the skin's ink, without borders or glow effects. */
 .float-window-controls #btn-close,
-.float-window-controls #btn-close:hover {
+.float-window-controls #btn-close:hover,
+.float-window-controls #btn-menu,
+.float-window-controls #btn-menu:hover {
     border: 0;
     box-shadow: none;
     transform: none;
 }
 .float-window-controls #btn-close .ctl-ico,
-.float-window-controls #btn-close:hover .ctl-ico {
+.float-window-controls #btn-close:hover .ctl-ico,
+.float-window-controls #btn-menu .ctl-ico,
+.float-window-controls #btn-menu:hover .ctl-ico {
     filter: none;
     transform: none;
 }
-.float-window-controls #btn-close:focus-visible {
+.float-window-controls #btn-close:focus-visible,
+.float-window-controls #btn-menu:focus-visible {
     outline: 1px solid currentColor;
     outline-offset: 2px;
 }

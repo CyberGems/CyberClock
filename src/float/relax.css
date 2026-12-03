@@ -148,14 +148,17 @@ button {
     color: #fff;
 }
 
-.relax-icon-btn#btn-close {
+.relax-icon-btn#btn-close,
+.relax-icon-btn#btn-menu {
     color: var(--text-md);
 }
-.relax-icon-btn#btn-close:hover {
+.relax-icon-btn#btn-close:hover,
+.relax-icon-btn#btn-menu:hover {
     color: var(--skin-accent, var(--accent-a));
     background: rgba(var(--skin-rgb), 0.12);
 }
-.relax-icon-btn#btn-close:focus-visible {
+.relax-icon-btn#btn-close:focus-visible,
+.relax-icon-btn#btn-menu:focus-visible {
     outline: 1px solid currentColor;
     outline-offset: 2px;
 }

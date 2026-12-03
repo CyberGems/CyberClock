@@ -103,14 +103,17 @@ button, .cal-btn, .picker-btn, .picker-month-btn, .cal-day-cell, .cal-op-chip, .
     background: rgba(var(--rgb-accent), 0.14);
 }
 
-.cal-btn.btn-close {
+.cal-btn.btn-close,
+#btn-cal-menu {
     color: var(--text-md);
 }
-.cal-btn.btn-close:hover {
+.cal-btn.btn-close:hover,
+#btn-cal-menu:hover {
     color: var(--accent-a);
     background: var(--accent-dim);
 }
-.cal-btn.btn-close:focus-visible {
+.cal-btn.btn-close:focus-visible,
+#btn-cal-menu:focus-visible {
     outline: 1px solid var(--accent-a);
     outline-offset: 2px;
 }
