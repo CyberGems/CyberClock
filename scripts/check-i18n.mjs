@@ -205,7 +205,73 @@ function checkLocales() {
                 problem("Empty values", `${code}.json: ${key} is empty`);
             }
         }
+
+        for (const { key, rule, hint, value } of typographyProblems(code, catalog)) {
+            problem(
+                "Typography",
+                `${code}.json: ${key} [${rule}] ${JSON.stringify(value)}\n      ${hint}`
+            );
+        }
     }
+}
+
+/* ── 3b. Typography ────────────────────────────────────────── */
+
+/**
+ * Defects the automatic translation passes left behind. They are invisible to
+ * a key or placeholder check and only show up when the interface is read in
+ * the app, so each one is spelled out as a rule scoped to its language.
+ *
+ * Italian: a space after an elision ("un' istanza", "l' elenco"), or an ASCII
+ * "e'" standing in for "è".
+ */
+const TYPOGRAPHY_RULES = [
+    {
+        codes: ["it"],
+        rule: "space after an apostrophe",
+        // Only elided particles take an apostrophe directly before a word.
+        // The list is explicit because a bare match also hits the apocope
+        // "un po' e", which is correct Italian.
+        re: /\b(?:l|un|una|uno|all|dall|nell|sull|coll|dell|quest|quell|anch|dov|com|n|m|t|s|c|v|gl)' [A-Za-zÀ-ÿ]/i,
+        hint: "Italian elides without a space: un'istanza, All'avvio.",
+    },
+    {
+        codes: ["it"],
+        rule: "ASCII \"e'\" for \"è\"",
+        re: /\b[EAea]'(?=\s|$|[.,;:!?])/,
+        hint: "Write è (or the correct accented vowel), not an apostrophe.",
+    },
+];
+
+/** The sort menu's two labels, identical in every shipped language. */
+const SORT_LABELS = { quickAccessSortName: "A–Z", quickAccessSortNameDescending: "Z–A" };
+
+/** Returns every typographic defect in one catalog. */
+function typographyProblems(code, catalog) {
+    const problems = [];
+    for (const [key, value] of Object.entries(catalog)) {
+        if (typeof value !== "string") continue;
+        for (const { codes, rule, re, hint } of TYPOGRAPHY_RULES) {
+            if (!codes.includes(code)) continue;
+            if (re.test(value)) problems.push({ key, rule, hint, value });
+        }
+        const leaf = key.split(".").pop();
+        if (leaf in SORT_LABELS && value !== SORT_LABELS[leaf]) {
+            // The separator is an en dash, not a hyphen: `A-Z` reads as a
+            // range of three characters next to the app's typography, so it
+            // is reported separately instead of as a garbage label.
+            const ascii = /^[A-Za-z]-[A-Za-z]$/.test(value);
+            problems.push({
+                key,
+                rule: ascii ? "ASCII hyphen in a sort label" : "corrupted sort label",
+                hint: ascii
+                    ? `Use an en dash: ${SORT_LABELS[leaf]}, not ${value}.`
+                    : `The sort buttons read ${SORT_LABELS[leaf]} in every language.`,
+                value,
+            });
+        }
+    }
+    return problems;
 }
 
 /* ── 4. Plural families ────────────────────────────────────── */
@@ -749,21 +815,29 @@ function compareVersions(a, b) {
 
 /* ── Run ───────────────────────────────────────────────────── */
 
-console.log(`i18n:check: ${CODES.length} languages, ${referenceKeys.length} keys in ${DEFAULT_LOCALE}`);
-checkRegistryMirror();
-checkLocales();
-checkPlurals();
-checkGeneratedArtifact();
-checkSourceKeysExist();
-checkCoverage();
-checkInlineText();
-checkInstaller();
+// Importing this file from a test must be able to reach typographyProblems
+// without running every check, so the run is skipped when a test imports it.
+const runAsScript = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
-if (failed) {
-    printSummary();
-    process.exitCode = 1;
-} else {
-    console.log(
-        `i18n:check passed (${CODES.length} languages: ${CODES.join(", ")}; ${referenceKeys.length} keys each)`
-    );
+export { typographyProblems, TYPOGRAPHY_RULES, SORT_LABELS };
+
+if (runAsScript) {
+    console.log(`i18n:check: ${CODES.length} languages, ${referenceKeys.length} keys in ${DEFAULT_LOCALE}`);
+    checkRegistryMirror();
+    checkLocales();
+    checkPlurals();
+    checkGeneratedArtifact();
+    checkSourceKeysExist();
+    checkCoverage();
+    checkInlineText();
+    checkInstaller();
+
+    if (failed) {
+        printSummary();
+        process.exitCode = 1;
+    } else {
+        console.log(
+            `i18n:check passed (${CODES.length} languages: ${CODES.join(", ")}; ${referenceKeys.length} keys each)`
+        );
+    }
 }

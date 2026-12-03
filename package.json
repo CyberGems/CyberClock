@@ -9,7 +9,7 @@
     "tauri": "tauri",
     "dev": "tauri dev",
     "build": "tauri build",
-    "test": "node --test tests/update-utils.test.mjs",
+    "test": "node --test tests/update-utils.test.mjs tests/i18n-typography.test.mjs",
     "i18n:check": "node scripts/check-i18n.mjs",
     "i18n:sync": "node scripts/sync-locales.mjs",
     "installer-graphics": "node scripts/generate-installer-graphics.mjs",
