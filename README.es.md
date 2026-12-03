@@ -105,7 +105,7 @@ La mayoría de las apps de reloj te muestran la hora y nada más. CyberClock tra
 
 ### 🕐 Reloj y calendario
 - **Reloj analógico:** renderizado en canvas con animaciones suaves y acentos neón; puede ocultarse en el modo completo para dar todo el ancho al calendario
-- **Diez diseños de esfera:** Clásica, Minimalista, Segmentos, HUD, Cuántica, Cronógrafo, Matriz Hex, Núcleo Reactor, Circuito PCB y la esfera Corona de Gemas con el tinte de acento
+- **Diez diseños de esfera:** Segmentos, Minimalista, Clásica, HUD, Cuántica, Cronógrafo, Matriz Hex, Núcleo Reactor, Circuito PCB y la esfera Corona de Gemas con el tinte de acento
 - **Pantalla digital:** fuente Space Grotesk con celdas de dígitos de ancho fijo (12H / 24H)
 - **Reloj ampliado:** haz clic en el reloj o la fecha de la barra de título para llenar toda la pantalla con el reloj digital: saludo, barra de progreso de segundos, próxima alarma y el nombre editable de la esfera (haz clic para cambiarlo). Incluye su propio botón de Modo Mini y muestra siempre los segundos; Esc, la flecha de regreso o un clic en el fondo vuelven al panel, y su estado abierto se recuerda entre reinicios
 - **Calendario completo:** vista mensual con agenda, notas por día y estadísticas
@@ -183,7 +183,7 @@ La mayoría de las apps de reloj te muestran la hora y nada más. CyberClock tra
 ### Instalación (recomendada)
 
 1. Descarga el instalador más reciente desde [Releases](https://github.com/CyberGems/CyberClock/releases/latest)
-2. Ejecuta el instalador `.exe` y sigue el asistente (ofrece iniciar CyberClock con Windows)
+2. Ejecuta el instalador `.exe`, elige uno de los seis idiomas del instalador y sigue el asistente (ofrece iniciar CyberClock con Windows)
 3. Inicia CyberClock. No necesitas ningún otro requisito: **no** necesitas Node.js, Rust ni ninguna herramienta de desarrollador
 
 ### Versión portable
@@ -203,11 +203,11 @@ Para continuar:
 
 Windows muestra este aviso para cualquier instalador sin un certificado de firma de código de pago; no significa que el archivo sea inseguro. No hagas clic en "No ejecutar":
 
-1. Ejecuta el instalador `CyberClock-Setup.exe`. Windows puede mostrar el diálogo azul "Windows protegió tu PC".
+1. Ejecuta el instalador `CyberClock_{version}_x64-setup.exe`. Windows puede mostrar el diálogo azul "Windows protegió tu PC".
 
 ![Aviso de Windows SmartScreen](https://cybergems.org/branding/smartscreen-warning.svg)
 
-2. Haz clic en el pequeño enlace **Más información**. El diálogo expandido muestra tu instalador: `CyberClock-Setup.exe`.
+2. Haz clic en el pequeño enlace **Más información**. El diálogo expandido muestra tu instalador: `CyberClock_{version}_x64-setup.exe`.
 
 ![Diálogo de SmartScreen tras Más información](https://cybergems.org/branding/smartscreen-runanyway.svg)
 
@@ -319,8 +319,8 @@ El ejecutable compilado es `CyberClock.exe` y el instalador NSIS queda en `src-t
 #### 10 tintes de acento
 Una paleta estructural sobria, con superficies de azul marino profundo y texto neutro, donde el color entra solo a través del acento: resplandores, bordes, resaltados y un sutil toque ambiental en los paneles. La interfaz nunca se inunda de color.
 
-- **Hielo** *(predeterminado)*: hielo pálido sobre azul marino profundo
-- **Cian**: cian tropical tranquilo
+- **Hielo**: hielo pálido sobre azul marino profundo
+- **Cian** *(predeterminado)*: cian tropical tranquilo
 - **Azul**: azul aciano apagado
 - **Menta**: verde hierbabuena suave
 - **Salvia**: verde salvia suave

@@ -95,7 +95,7 @@ Most clock apps show you the time and nothing more. CyberClock transforms your d
 | Time your work | Countdown timer, precision stopwatch, and persistent floating desktop widgets |
 | Relax and focus | 6 recorded ambient soundscapes with seamless layering |
 | Hear the time | Optional talking clock with Windows voices, three announcement styles, quiet hours and alarm read-aloud |
-| Save screen space | Mini mode — compact always-on-top clock bar with 20 unique skins |
+| Save screen space | Mini Mode — compact always-on-top clock bar with 20 unique skins |
 | Never lose your alarms | Automatic JSON snapshots on every launch and before each restore, with a custom folder and rotating retention |
 | Make it yours | 10 accent tints, text size scale, transparency controls, multi-monitor |
 
@@ -105,7 +105,7 @@ Most clock apps show you the time and nothing more. CyberClock transforms your d
 
 ### 🕐 Clock & Calendar
 - **Analog Clock** — Canvas-rendered with smooth animations and neon accents; can be hidden in full mode to give the calendar the whole width
-- **Ten Dial Designs**: Classic, Minimal, Segments, HUD, Quantum, Chrono, Hex Matrix, Reactor Core, Circuit PCB, and the accent-tinted Gem Crown dial
+- **Ten Dial Designs**: Segments, Minimal, Classic, HUD, Quantum, Chrono, Hex Matrix, Reactor Core, Circuit PCB, and the accent-tinted Gem Crown dial
 - **Digital Display** — Space Grotesk font with fixed-width digit cells (12H / 24H)
 - **Expanded Clock** — Click the titlebar clock or date to fill the whole screen with the digital clock: greeting, seconds progress bar, next alarm line, and the dial's editable brand name (click it to rename). It includes its own Mini Mode button and always shows seconds; Esc, the back arrow, or a background click returns to the panel, and the open state is remembered across restarts
 - **Full Calendar** — Month view with agenda, day notes, and statistics
@@ -183,7 +183,7 @@ Most clock apps show you the time and nothing more. CyberClock transforms your d
 ### Install (Recommended)
 
 1. Download the latest installer from [Releases](https://github.com/CyberGems/CyberClock/releases/latest)
-2. Run the `.exe` installer and follow the setup wizard (it offers to start CyberClock with Windows)
+2. Run the `.exe` installer, choose one of the six installer languages, and follow the setup wizard (it offers to start CyberClock with Windows)
 3. Launch CyberClock. No other requirements needed: you do **not** need Node.js, Rust, or any developer tool
 
 ### Portable Version
@@ -203,11 +203,11 @@ To continue:
 
 Windows shows this warning for any installer without a paid code-signing certificate; it does not mean the file is unsafe. Do <strong>not</strong> click "Don't run":
 
-1. Run the `CyberClock-Setup.exe` installer. Windows may show the blue "Windows protected your PC" dialog.
+1. Run the `CyberClock_{version}_x64-setup.exe` installer. Windows may show the blue "Windows protected your PC" dialog.
 
 ![Windows SmartScreen warning](https://cybergems.org/branding/smartscreen-warning.svg)
 
-2. Click the small **More info** link. The expanded dialog shows your installer: `CyberClock-Setup.exe`.
+2. Click the small **More info** link. The expanded dialog shows your installer: `CyberClock_{version}_x64-setup.exe`.
 
 ![SmartScreen dialog after More info](https://cybergems.org/branding/smartscreen-runanyway.svg)
 
@@ -321,8 +321,8 @@ One sober structural palette — deep navy surfaces, neutral text — with color
 entering only through the accent: glows, borders, highlights and a subtle
 ambient kiss on the panels. The interface never floods with color.
 
-- **Ice** *(default)* — pale ice over deep navy
-- **Cyan** — quiet tropical cyan
+- **Ice** — pale ice over deep navy
+- **Cyan** *(default)* — quiet tropical cyan
 - **Azure** — muted cornflower blue
 - **Mint** — soft spearmint green
 - **Sage** — gentle sage green
