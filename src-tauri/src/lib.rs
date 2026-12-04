@@ -6625,6 +6625,20 @@ async fn show_tray_menu_at(app: AppHandle, anchor_x: i32, anchor_y: i32) {
     }
 }
 
+/// Open the tray menu without a native right click.
+///
+/// The popup only exists after the tray icon is right-clicked, which no
+/// automated check can produce, so `npm run tray:check` could only load
+/// `menu.html` as a plain page. This exposes the same entry point the icon's
+/// event handler calls, and exists only in a debug build: a release binary has
+/// no such command, so nothing new is reachable at runtime for a user.
+#[cfg(debug_assertions)]
+#[tauri::command]
+async fn debug_show_tray_menu(app: AppHandle, anchor_x: i32, anchor_y: i32) {
+    show_tray_menu_at(app, anchor_x, anchor_y).await;
+}
+
+
 fn clamp_tray_tooltip(text: String) -> String {
     if text.chars().count() > 63 {
         format!("{}…", text.chars().take(62).collect::<String>())
@@ -7008,6 +7022,9 @@ pub fn run() {
             hide_tray_menu,
             tray_menu_ready,
             tray_menu_action,
+            // Debug builds only; see the command's own comment.
+            #[cfg(debug_assertions)]
+            debug_show_tray_menu,
             get_screens,
             select_display,
             reset_mini_position,
