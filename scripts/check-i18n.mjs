@@ -336,6 +336,90 @@ function checkGeneratedArtifact() {
     }
 }
 
+/**
+ * `src/shared/suite-data.js` must be the bundled manifest, not a second copy.
+ *
+ * It used to be hand-maintained, so its `short` and `tagline` tables drifted
+ * from the shipped UI and kept rendering English in four languages while the
+ * manifest already had six. It is generated now, and this is what makes the
+ * generation authoritative: an edit to either side that skips
+ * `npm run i18n:sync` fails here.
+ *
+ * The tagline is also required to carry every shipped language, because that is
+ * the bug the two-language table caused. The short label is not checked here:
+ * it lives in the catalogs and `suiteAppShort` is verified below.
+ */
+function checkSuiteArtifact() {
+    const artifact = path.join(sharedDir, "suite-data.js");
+    const manifestFile = path.join(root, "src", "assets", "suite", "suite.json");
+    if (!fs.existsSync(artifact)) {
+        problem("Suite artifact", "src/shared/suite-data.js is missing, run npm run i18n:sync");
+        return;
+    }
+    if (!fs.existsSync(manifestFile)) {
+        problem("Suite artifact", "src/assets/suite/suite.json is missing; the suite menu has no source");
+        return;
+    }
+    let generated;
+    let manifest;
+    try {
+        const source = fs.readFileSync(artifact, "utf8");
+        const json = source.slice(source.indexOf("window.CC_SUITE_DATA =") + "window.CC_SUITE_DATA =".length);
+        generated = JSON.parse(json.trim().replace(/;$/, ""));
+    } catch (error) {
+        problem("Suite artifact", `suite-data.js is not readable: ${error.message}`);
+        return;
+    }
+    try {
+        manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
+    } catch (error) {
+        problem("Suite artifact", `src/assets/suite/suite.json is not readable: ${error.message}`);
+        return;
+    }
+
+    const expected = JSON.stringify({
+        updated: manifest.updated ?? "",
+        count: Array.isArray(manifest.apps) ? manifest.apps.length : 0,
+        apps: (manifest.apps ?? []).map((app) => ({
+            slug: app.slug,
+            name: app.name,
+            tagline: app.tagline,
+            site: app.site,
+            repo: app.repo ?? null,
+            wiki: app.wiki ?? null,
+        })),
+    });
+    if (JSON.stringify(generated) !== expected) {
+        problem("Suite artifact", "suite-data.js does not match src/assets/suite/suite.json, run npm run i18n:sync");
+    }
+
+    for (const app of manifest.apps ?? []) {
+        const tagline = app.tagline ?? {};
+        const missing = CODES.filter((code) => typeof tagline[code] !== "string");
+        if (missing.length > 0) {
+            problem(
+                "Suite artifact",
+                `suite.json: ${app.slug} has no tagline for ${missing.join(", ")}, so its row falls back to English`
+            );
+        }
+    }
+
+    // Every published slug needs a short label in every catalog, or the tray
+    // row ships empty in that language. The catalogs are flat, so the label is
+    // the key `suiteAppShort.<slug>`.
+    for (const code of CODES) {
+        const missing = (manifest.apps ?? [])
+            .map((app) => app.slug)
+            .filter((slug) => {
+                const value = catalogs[code]?.[`suiteAppShort.${slug}`];
+                return typeof value !== "string" || value.trim() === "";
+            });
+        if (missing.length > 0) {
+            problem("Suite artifact", `${code}.json: suiteAppShort is missing ${missing.join(", ")}`);
+        }
+    }
+}
+
 /* ── 6. Markup coverage ────────────────────────────────────── */
 
 /** Every HTML file that ships in the app. */
@@ -842,6 +926,7 @@ if (runAsScript) {
     checkLocales();
     checkPlurals();
     checkGeneratedArtifact();
+    checkSuiteArtifact();
     checkSourceKeysExist();
     checkCoverage();
     checkInlineText();

@@ -675,14 +675,6 @@
 
     let suiteAppsCache = null;
 
-    // Suite taglines ship only in English and Spanish (shared suite.json),
-    // so every other language reads the English one.
-    function suiteLocale() {
-        if (!window.ccI18n) return "en";
-        const lang = window.ccI18n.getEffectiveLang();
-        return lang === "es" ? "es" : "en";
-    }
-
     function loadSuiteTrayItems() {
         try {
             let apps = window.CC_SUITE_DATA ? window.CC_SUITE_DATA.apps : null;
@@ -705,7 +697,6 @@
         suiteAppsCache = apps;
         const suiteList = document.getElementById("tray-suite-list");
         if (!suiteList) return;
-        const lang = suiteLocale();
         const sisters = apps.filter((a) => a && a.slug !== "cyberclock");
         suiteList.innerHTML = "";
 
@@ -726,9 +717,14 @@
             name.textContent = app.name;
             const short = document.createElement("span");
             short.className = "tray-suite-short";
-            const desc = app.short && (app.short[lang] || app.short.en);
-            short.textContent = desc || "";
-            short.hidden = !desc;
+            // The one-line label is CyberClock's own copy for this row, so it
+            // comes from the catalogs (`suiteAppShort`, keyed by slug) and not
+            // from the shared manifest, which only carries the tagline.
+            const desc = window.ccI18n ? window.ccI18n.t(`suiteAppShort.${app.slug}`) : "";
+            // A slug the catalog does not know renders as the key itself.
+            const label = desc && !desc.startsWith("suiteAppShort.") ? desc : "";
+            short.textContent = label;
+            short.hidden = !label;
             copy.appendChild(name);
             copy.appendChild(short);
             btn.appendChild(ico);

@@ -220,10 +220,9 @@
     }
 
     function renderSuiteButtons(grid, apps) {
-        // Suite taglines ship only in English and Spanish (they come from the
-        // shared suite.json, not from this app's catalogs). Every other
-        // language reads the English tagline; a missing one falls back to the
-        // app name so the tooltip is never empty.
+        // The tagline comes from the shared manifest, which carries all six
+        // shipped languages. A missing one still falls back to English and then
+        // to the app name, so the tooltip is never empty.
         const lang = window.ccI18n ? window.ccI18n.getEffectiveLang() : "en";
 
         grid.innerHTML = "";

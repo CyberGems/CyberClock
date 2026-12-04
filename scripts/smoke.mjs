@@ -383,4 +383,66 @@ function smokeNoTrackedIgnoredFiles() {
   console.log('SMOKE PASS no ignored file is tracked, and gen/schemas is ignored');
 }
 
+/**
+ * The tray and about windows read the suite catalog from a generated global.
+ *
+ * `src/shared/suite-data.js` used to be hand-maintained and drifted from the
+ * shipped UI; it is generated from `src/assets/suite/suite.json` now. This
+ * checks the artifact loads as a script and that every row the tray can render
+ * has its six taglines and its catalog label, without launching the app.
+ */
+function smokeSuiteCatalog() {
+  const artifact = path.join('src', 'shared', 'suite-data.js');
+  const manifestFile = path.join('src', 'assets', 'suite', 'suite.json');
+  const catalogsFile = path.join('src', 'shared', 'locales.generated.js');
+  for (const file of [artifact, manifestFile, catalogsFile]) {
+    if (!fs.existsSync(file)) {
+      console.error(`SMOKE FAIL ${file} is missing`);
+      process.exitCode = 1;
+      return;
+    }
+  }
+
+  const sandbox = { window: {} };
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(catalogsFile, 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync(artifact, 'utf8'), sandbox);
+
+  const suite = sandbox.window.CC_SUITE_DATA;
+  const locales = sandbox.window.ccLocales;
+  if (!suite || !Array.isArray(suite.apps) || suite.apps.length === 0) {
+    console.error('SMOKE FAIL suite-data.js did not define CC_SUITE_DATA.apps');
+    process.exitCode = 1;
+    return;
+  }
+  if (!locales) {
+    console.error('SMOKE FAIL locales.generated.js did not define ccLocales');
+    process.exitCode = 1;
+    return;
+  }
+
+  const codes = Object.keys(locales);
+  const problems = [];
+  for (const app of suite.apps) {
+    for (const code of codes) {
+      if (!app.tagline?.[code]) problems.push(`${app.slug}: no ${code} tagline`);
+      if (!locales[code]?.[`suiteAppShort.${app.slug}`]) {
+        problems.push(`${app.slug}: no ${code} suiteAppShort label`);
+      }
+    }
+  }
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL the suite tray would fall back or render empty:');
+    for (const problem of problems.slice(0, 12)) console.error(`  - ${problem}`);
+    if (problems.length > 12) console.error(`  - ... and ${problems.length - 12} more`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log(
+    `SMOKE PASS suite catalog (${suite.apps.length} apps, ${codes.length} languages, tagline and label each)`,
+  );
+}
+
+smokeSuiteCatalog();
+
 smokeNoTrackedIgnoredFiles();

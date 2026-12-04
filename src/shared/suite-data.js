@@ -1,131 +1,157 @@
-/**
- * CyberGems Suite — Catalog of sister apps.
- * Bundled as a synchronous JS module to avoid async fetch / CORS issues in webviews.
- * CyberGems © 2026
- */
+/* Auto-generated from src/assets/suite/suite.json — run: npm run i18n:sync */
 window.CC_SUITE_DATA = {
-    updated: "2026-09-18",
-    count: 10,
-    apps: [
+    "updated": "2026-11-08",
+    "count": 10,
+    "apps": [
         {
-            slug: "cyberclock",
-            name: "CyberClock",
-            short: { en: "Desktop Clock", es: "Reloj de escritorio" },
-            tagline: {
-                en: "Clock, calendar, timer, stopwatch, relaxation, and compact floating time tools for Windows.",
-                es: "Reloj, calendario, temporizador, cronómetro, relajación y herramientas flotantes compactas para Windows."
+            "slug": "cyberclock",
+            "name": "CyberClock",
+            "tagline": {
+                "en": "Clock, calendar, timers, soundscapes and an optional talking clock in one lightweight app.",
+                "es": "Reloj, calendario, temporizadores, paisajes sonoros y reloj parlante opcional en una app ligera.",
+                "de": "Uhr, Kalender, Timer, Klanglandschaften und eine optionale sprechende Uhr in einer leichten App.",
+                "fr": "Horloge, calendrier, minuteurs, paysages sonores et horloge parlante en option dans une application légère.",
+                "it": "Orologio, calendario, timer, paesaggi sonori e un orologio parlante opzionale in un’app leggera.",
+                "pt": "Relógio, calendário, temporizadores, paisagens sonoras e relógio falante opcional em um app leve."
             },
-            site: "https://cybergems.org/apps/cyberclock/",
-            repo: "https://github.com/CyberGems/CyberClock",
-            wiki: "https://github.com/CyberGems/CyberClock/wiki"
+            "site": "https://cybergems.org/apps/cyberclock/",
+            "repo": "https://github.com/CyberGems/CyberClock",
+            "wiki": "https://github.com/CyberGems/CyberClock/wiki"
         },
         {
-            slug: "cyberfeeds",
-            name: "CyberFeeds",
-            short: { en: "RSS Reader", es: "Lector RSS" },
-            tagline: {
-                en: "A local-first RSS & Atom reader built for speed, privacy and clean reading.",
-                es: "Un lector RSS y Atom local-first creado para la velocidad, la privacidad y la lectura limpia."
+            "slug": "cyberfeeds",
+            "name": "CyberFeeds",
+            "tagline": {
+                "en": "Follow websites, YouTube channels and Reddit communities in one calm, private reader.",
+                "es": "Sigue sitios web, canales de YouTube y comunidades de Reddit en un lector tranquilo y privado.",
+                "de": "Websites, YouTube-Kanäle und Reddit-Communitys folgen, alles in einem ruhigen, privaten Reader.",
+                "fr": "Suivez des sites, des chaînes YouTube et des communautés Reddit dans un lecteur calme et privé.",
+                "it": "Segui siti, canali YouTube e community Reddit in un lettore tranquillo e privato.",
+                "pt": "Acompanhe sites, canais do YouTube e comunidades do Reddit em um leitor calmo e privado."
             },
-            site: "https://cybergems.org/apps/cyberfeeds/",
-            repo: "https://github.com/CyberGems/CyberFeeds",
-            wiki: "https://github.com/CyberGems/CyberFeeds/wiki"
+            "site": "https://cybergems.org/apps/cyberfeeds/",
+            "repo": "https://github.com/CyberGems/CyberFeeds",
+            "wiki": "https://github.com/CyberGems/CyberFeeds/wiki"
         },
         {
-            slug: "cyberlauncher",
-            name: "CyberLauncher",
-            short: { en: "App Launcher", es: "Lanzador de apps" },
-            tagline: {
-                en: "Windows application launcher with hot corners, scheduler, system monitor, glassmorphic UI and integrated terminal.",
-                es: "Lanzador de aplicaciones con esquinas activas, programador, monitor del sistema, interfaz glassmórfica y terminal integrada."
+            "slug": "cyberlauncher",
+            "name": "CyberLauncher",
+            "tagline": {
+                "en": "Shortcuts, files, commands and a real terminal one hotkey away, with system stats alongside.",
+                "es": "Accesos, archivos, comandos y una terminal real a un atajo, con las estadísticas del sistema al lado.",
+                "de": "Verknüpfungen, Dateien, Befehle und ein echtes Terminal mit einem Tastenkürzel, dazu Systemwerte daneben.",
+                "fr": "Raccourcis, fichiers, commandes et un vrai terminal à un raccourci, avec les statistiques système à côté.",
+                "it": "Scorciatoie, file, comandi e un vero terminale a una scorciatoia, con le statistiche di sistema accanto.",
+                "pt": "Atalhos, arquivos, comandos e um terminal de verdade a um atalho, com as estatísticas do sistema ao lado."
             },
-            site: "https://cybergems.org/apps/cyberlauncher/",
-            repo: "https://github.com/CyberGems/CyberLauncher",
-            wiki: "https://github.com/CyberGems/CyberLauncher/wiki"
+            "site": "https://cybergems.org/apps/cyberlauncher/",
+            "repo": "https://github.com/CyberGems/CyberLauncher",
+            "wiki": "https://github.com/CyberGems/CyberLauncher/wiki"
         },
         {
-            slug: "cybermanager",
-            name: "CyberManager",
-            short: { en: "Task Manager", es: "Administrador de tareas" },
-            tagline: {
-                en: "Lightweight, high-capacity virtualized task manager with instant search and compact mode.",
-                es: "Gestor de tareas ligero y virtualizado de alta capacidad, con búsqueda instantánea y modo compacto."
+            "slug": "cybermanager",
+            "name": "CyberManager",
+            "tagline": {
+                "en": "See what slows your PC down and act on it without losing your place.",
+                "es": "Descubre qué ralentiza tu PC y actúa sin perder tu lugar.",
+                "de": "Sieh, was deinen PC langsam macht, und handle, ohne den Faden zu verlieren.",
+                "fr": "Voyez ce qui ralentit votre PC et agissez sans perdre le fil.",
+                "it": "Scopri cosa rallenta il tuo PC e intervieni senza perdere il filo.",
+                "pt": "Veja o que deixa seu PC lento e aja sem perder o fio."
             },
-            site: "https://cybergems.org/apps/cybermanager/",
-            repo: "https://github.com/CyberGems/CyberManager",
-            wiki: "https://github.com/CyberGems/CyberManager/wiki"
+            "site": "https://cybergems.org/apps/cybermanager/",
+            "repo": "https://github.com/CyberGems/CyberManager",
+            "wiki": "https://github.com/CyberGems/CyberManager/wiki"
         },
         {
-            slug: "cybernotes",
-            name: "CyberNotes",
-            short: { en: "Note Taking", es: "Notas" },
-            tagline: {
-                en: "Privacy-focused note-taking app with rich text, folders, tabs and floating notes.",
-                es: "App de notas centrada en la privacidad con texto enriquecido, carpetas, pestañas y notas flotantes."
+            "slug": "cybernotes",
+            "name": "CyberNotes",
+            "tagline": {
+                "en": "Catch ideas and keep rich, private notes on your PC, with folders, tabs and floating notes.",
+                "es": "Captura ideas y guarda notas ricas y privadas en tu PC, con carpetas, pestañas y notas flotantes.",
+                "de": "Ideen festhalten und reichhaltige, private Notizen auf dem PC: mit Ordnern, Tabs und schwebenden Notizen.",
+                "fr": "Capturez des idées et gardez des notes riches et privées sur votre PC, avec dossiers, onglets et notes flottantes.",
+                "it": "Cogli le idee e tieni note ricche e private sul tuo PC, con cartelle, schede e note flottanti.",
+                "pt": "Capture ideias e mantenha notas ricas e privadas no seu PC, com pastas, abas e notas flutuantes."
             },
-            site: "https://cybergems.org/apps/cybernotes/",
-            repo: "https://github.com/CyberGems/CyberNotes",
-            wiki: "https://github.com/CyberGems/CyberNotes/wiki"
+            "site": "https://cybergems.org/apps/cybernotes/",
+            "repo": "https://github.com/CyberGems/CyberNotes",
+            "wiki": "https://github.com/CyberGems/CyberNotes/wiki"
         },
         {
-            slug: "cyberpaste",
-            name: "CyberPaste",
-            short: { en: "Clipboard Manager", es: "Portapapeles" },
-            tagline: {
-                en: "Recall anything you have ever copied: text, code, images, files: 100% local.",
-                es: "Recupera todo lo que hayas copiado: texto, código, imágenes, archivos: 100% local."
+            "slug": "cyberpaste",
+            "name": "CyberPaste",
+            "tagline": {
+                "en": "Recall anything you copy — text, code, images or files — from a fully local clipboard history.",
+                "es": "Recupera todo lo que copias —texto, código, imágenes o archivos— desde un historial 100% local.",
+                "de": "Hol alles zurück, was du kopierst — Text, Code, Bilder oder Dateien — aus einem rein lokalen Zwischenablageverlauf.",
+                "fr": "Retrouvez tout ce que vous copiez — texte, code, images ou fichiers — dans un historique 100 % local.",
+                "it": "Ritrova tutto ciò che copi — testo, codice, immagini o file — da una cronologia 100% locale.",
+                "pt": "Recupere tudo o que você copia — texto, código, imagens ou arquivos — de um histórico 100% local."
             },
-            site: "https://cybergems.org/apps/cyberpaste/",
-            repo: "https://github.com/CyberGems/CyberPaste",
-            wiki: "https://github.com/CyberGems/CyberPaste/wiki"
+            "site": "https://cybergems.org/apps/cyberpaste/",
+            "repo": "https://github.com/CyberGems/CyberPaste",
+            "wiki": "https://github.com/CyberGems/CyberPaste/wiki"
         },
         {
-            slug: "cybersnap",
-            name: "CyberSnap",
-            short: { en: "Screen Capture", es: "Captura de pantalla" },
-            tagline: {
-                en: "Screen capture and annotation suite with vector tools, high-speed OCR, screen recording and color picker.",
-                es: "Suite de captura y anotación con herramientas vectoriales, OCR de alta velocidad, grabación de pantalla y selector de color."
+            "slug": "cybersnap",
+            "name": "CyberSnap",
+            "tagline": {
+                "en": "Capture, edit and share screenshots, recordings, OCR, QR codes and colors in one window.",
+                "es": "Captura, edita y comparte capturas, grabaciones, OCR, códigos QR y colores en una ventana.",
+                "de": "Screenshots, Aufnahmen, OCR, QR-Codes und Farben in einem Fenster aufnehmen, bearbeiten und teilen.",
+                "fr": "Capturez, modifiez et partagez captures, enregistrements, OCR, codes QR et couleurs dans une seule fenêtre.",
+                "it": "Cattura, modifica e condividi screenshot, registrazioni, OCR, codici QR e colori in un’unica finestra.",
+                "pt": "Capture, edite e compartilhe capturas, gravações, OCR, códigos QR e cores em uma só janela."
             },
-            site: "https://cybergems.org/apps/cybersnap/",
-            repo: "https://github.com/CyberGems/CyberSnap",
-            wiki: "https://github.com/CyberGems/CyberSnap/wiki"
+            "site": "https://cybergems.org/apps/cybersnap/",
+            "repo": "https://github.com/CyberGems/CyberSnap",
+            "wiki": "https://github.com/CyberGems/CyberSnap/wiki"
         },
         {
-            slug: "cybertray",
-            name: "CyberTray",
-            short: { en: "Shortcut Manager", es: "Accesos directos" },
-            tagline: {
-                en: "High-performance tray launcher with hotspots, system monitoring, process manager and PIN-protected file vault.",
-                es: "Lanzador en bandeja de alto rendimiento con zonas activas, monitor del sistema, gestor de procesos y bóveda con PIN."
+            "slug": "cybertray",
+            "name": "CyberTray",
+            "tagline": {
+                "en": "Keep favorite apps, files and links one gesture away without crowding your taskbar.",
+                "es": "Ten apps, archivos y enlaces favoritos a un gesto sin saturar la barra de tareas.",
+                "de": "Lieblings-Apps, Dateien und Links mit einer Geste erreichbar, ohne die Taskleiste zu füllen.",
+                "fr": "Gardez vos applications, fichiers et liens préférés à un geste, sans encombrer la barre des tâches.",
+                "it": "Tieni app, file e link preferiti a un gesto, senza affollare la barra delle applicazioni.",
+                "pt": "Mantenha apps, arquivos e links favoritos a um gesto, sem lotar a barra de tarefas."
             },
-            site: "https://cybergems.org/apps/cybertray/",
-            repo: "https://github.com/CyberGems/CyberTray",
-            wiki: "https://github.com/CyberGems/CyberTray/wiki"
+            "site": "https://cybergems.org/apps/cybertray/",
+            "repo": "https://github.com/CyberGems/CyberTray",
+            "wiki": "https://github.com/CyberGems/CyberTray/wiki"
         },
         {
-            slug: "cyberviewer",
-            name: "CyberViewer",
-            short: { en: "Image Viewer", es: "Visor de imágenes" },
-            tagline: {
-                en: "A fast, lightweight image viewer with the essential editing tools built in.",
-                es: "Un visor de imágenes rápido y ligero con las herramientas de edición esenciales integradas."
+            "slug": "cyberviewer",
+            "name": "CyberViewer",
+            "tagline": {
+                "en": "Browse images, video and audio in one fast window, with fixes that keep you there.",
+                "es": "Recorre imágenes, video y audio en una ventana rápida, con ajustes que no te hacen salir de ella.",
+                "de": "Bilder, Video und Audio in einem schnellen Fenster, mit Korrekturen, die dich dort bleiben lassen.",
+                "fr": "Parcourez images, vidéo et audio dans une fenêtre rapide, avec des corrections sans en sortir.",
+                "it": "Sfoglia immagini, video e audio in una finestra veloce, con correzioni che non ti fanno uscire.",
+                "pt": "Navegue por imagens, vídeo e áudio em uma janela rápida, com correções sem sair dela."
             },
-            site: "https://cybergems.org/apps/cyberviewer/",
-            repo: "https://github.com/CyberGems/CyberViewer",
-            wiki: "https://github.com/CyberGems/CyberViewer/wiki"
+            "site": "https://cybergems.org/apps/cyberviewer/",
+            "repo": "https://github.com/CyberGems/CyberViewer",
+            "wiki": "https://github.com/CyberGems/CyberViewer/wiki"
         },
         {
-            slug: "cyberwall",
-            name: "CyberWall",
-            short: { en: "Firewall", es: "Firewall" },
-            tagline: {
-                en: "A per-application firewall powered by the WFP kernel engine. Default deny, real-time prompts.",
-                es: "Un firewall por aplicación impulsado por el motor kernel WFP. Denegación por defecto, avisos en tiempo real."
+            "slug": "cyberwall",
+            "name": "CyberWall",
+            "tagline": {
+                "en": "Choose which apps can connect, review new connections and keep rules you trust.",
+                "es": "Elige qué apps pueden conectarse, revisa las conexiones nuevas y conserva las reglas que te convengan.",
+                "de": "Wähle, welche Apps verbinden dürfen, prüfe neue Verbindungen und behalte Regeln, denen du vertraust.",
+                "fr": "Choisissez quelles applications peuvent se connecter, examinez les nouvelles connexions et gardez des règles fiables.",
+                "it": "Scegli quali app possono connettersi, rivedi le nuove connessioni e mantieni le regole di cui ti fidi.",
+                "pt": "Escolha quais apps podem se conectar, revise as novas conexões e mantenha as regras em que você confia."
             },
-            site: "https://cybergems.org/apps/cyberwall/",
-            repo: "https://github.com/CyberGems/CyberWall",
-            wiki: "https://github.com/CyberGems/CyberWall/wiki"
+            "site": "https://cybergems.org/apps/cyberwall/",
+            "repo": "https://github.com/CyberGems/CyberWall",
+            "wiki": "https://github.com/CyberGems/CyberWall/wiki"
         }
     ]
 };
