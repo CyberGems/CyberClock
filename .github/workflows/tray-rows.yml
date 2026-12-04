@@ -61,9 +61,15 @@ jobs:
         env:
           WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --remote-debugging-port=9222
         run: |
-          # `npm` is a .cmd shim here, and Start-Process cannot launch a shim;
-          # cmd /c lets Windows resolve it.
-          Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','npm run dev' -NoNewWindow `
+          # `npm` is a .cmd shim here and Start-Process cannot launch a shim.
+          # Writing the command to a wrapper script and running that keeps the
+          # environment WebView2 needs, instead of trusting cmd /c to forward it.
+          Set-Content -Path start-dev.cmd -Encoding ascii -Value @'
+          @echo off
+          set WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222
+          npm run dev
+          '@
+          Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','start-dev.cmd' -NoNewWindow `
             -RedirectStandardOutput dev.log -RedirectStandardError dev.err
           $deadline = (Get-Date).AddMinutes(10)
           while ((Get-Date) -lt $deadline) {
