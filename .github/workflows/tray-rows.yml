@@ -1,0 +1,111 @@
+name: Tray rows
+
+# The suite rows in the tray popup and the About window are the only surface the
+# other guards cannot reach: they need the app running with a WebView2 target.
+#
+# This job starts the debug build, lets it create the popup through the
+# debug-only command, and reads the rows. It is Windows-only because WebView2 is,
+# and the app is Windows-only.
+#
+# A GitHub Windows runner has no interactive desktop. The app's tray popup needs
+# a real right click, which is exactly why the debug command exists; the two
+# windows this check opens are plain webviews, so they load without a desktop.
+# If a future change makes them depend on a visible shell, this job is the place
+# where that will surface, and a failure here is real.
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'src/**'
+      - 'scripts/check-tray-rows.mjs'
+      - 'src-tauri/**'
+      - '.github/workflows/tray-rows.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'scripts/check-tray-rows.mjs'
+      - 'src-tauri/**'
+      - '.github/workflows/tray-rows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tray-rows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The popup only exists in a debug build, and only that build exposes the
+      # command this check calls.
+      - name: Start the debug build with remote debugging
+        shell: pwsh
+        env:
+          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --remote-debugging-port=9222
+        run: |
+          Start-Process -FilePath 'npm' -ArgumentList 'run','dev' -NoNewWindow `
+            -RedirectStandardOutput dev.log -RedirectStandardError dev.err
+          $deadline = (Get-Date).AddMinutes(10)
+          while ((Get-Date) -lt $deadline) {
+            try {
+              $null = Invoke-WebRequest -Uri 'http://127.0.0.1:9222/json/list' -TimeoutSec 2 -ErrorAction Stop
+              Write-Host 'DevTools endpoint is up.'
+              break
+            } catch {
+              Start-Sleep -Seconds 5
+            }
+          }
+          if ((Get-Date) -ge $deadline) {
+            Write-Host '::error::The app never opened its DevTools endpoint.'
+            Get-Content dev.log -Tail 60 -ErrorAction SilentlyContinue
+            Get-Content dev.err -Tail 60 -ErrorAction SilentlyContinue
+            exit 1
+          }
+
+      - name: Find the dev server port
+        id: port
+        shell: pwsh
+        run: |
+          $targets = Invoke-RestMethod -Uri 'http://127.0.0.1:9222/json/list'
+          $mini = $targets | Where-Object { $_.url -match '/mini/index\.html$' } | Select-Object -First 1
+          if (-not $mini) {
+            Write-Host '::error::The mini clock window never appeared.'
+            exit 1
+          }
+          $origin = ([uri]$mini.url).GetLeftPart([System.UriPartial]::Authority)
+          "origin=$origin" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Dev server origin: $origin"
+
+      - name: Read the suite rows
+        shell: pwsh
+        run: node scripts/check-tray-rows.mjs --url "${{ steps.port.outputs.origin }}/tray/menu.html"
+
+      - name: Report failure logs
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-Content dev.log -Tail 80 -ErrorAction SilentlyContinue
+          Get-Content dev.err -Tail 80 -ErrorAction SilentlyContinue
+
+      - name: Stop the app
+        if: always()
+        shell: pwsh
+        run: Get-Process -Name cyberclock -ErrorAction SilentlyContinue | Stop-Process -Force
