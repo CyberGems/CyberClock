@@ -13,7 +13,8 @@
  *
  * Usage: node scripts/check-tray-rows.mjs [--port 9222]
  */
-import assert from 'node:assert/strict';
+import http from 'node:http';
+import https from 'node:https';
 
 const args = process.argv.slice(2);
 const portIndex = args.indexOf('--port');
@@ -29,12 +30,42 @@ const menuUrl = args[urlIndex + 1];
 /** The catalog languages every row must resolve. */
 const LANGUAGES = ['en', 'es', 'de', 'fr', 'it', 'pt'];
 
-async function endpoint(path, method = 'GET') {
-  const response = await fetch(`${base}${path}`, { method });
-  if (!response.ok) throw new Error(`${path} answered ${response.status}`);
-  const text = await response.text();
-  return text ? JSON.parse(text) : null;
+/**
+ * Small request helper over `node:http`.
+ *
+ * `fetch` keeps its sockets alive, and this script must exit on its own after
+ * printing the result; a keep-alive pool holds the process open for several
+ * seconds and made the check look hung. Each request opens and closes its own
+ * connection.
+ */
+function request(path, method = 'GET') {
+  return new Promise((resolve, reject) => {
+    const target = new URL(`${base}${path}`);
+    const client = target.protocol === 'https:' ? https : http;
+    const req = client.request(
+      { hostname: target.hostname, port: target.port, path: `${target.pathname}${target.search}`, method },
+      (res) => {
+        let body = '';
+        res.setEncoding('utf8');
+        res.on('data', (chunk) => {
+          body += chunk;
+        });
+        res.on('end', () => {
+          req.destroy();
+          if (!res.statusCode || res.statusCode < 200 || res.statusCode >= 300) {
+            reject(new Error(`${path} answered ${res.statusCode}`));
+            return;
+          }
+          resolve(body ? JSON.parse(body) : null);
+        });
+      },
+    );
+    req.on('error', reject);
+    req.setHeader('Connection', 'close');
+    req.end();
+  });
 }
+const endpoint = request;
 
 /** One CDP session over the page websocket. */
 class Session {
@@ -47,6 +78,7 @@ class Session {
       const pending = this.pending.get(message.id);
       if (!pending) return;
       this.pending.delete(message.id);
+      clearTimeout(pending.timer);
       if (message.error) pending.reject(new Error(message.error.message));
       else pending.resolve(message.result);
     });
@@ -56,12 +88,14 @@ class Session {
     const id = this.nextId++;
     this.socket.send(JSON.stringify({ id, method, params }));
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         if (!this.pending.has(id)) return;
         this.pending.delete(id);
         reject(new Error(`${method} timed out`));
       }, 15000);
+      // A pending call must not hold the process open after the check ends.
+      timer.unref?.();
+      this.pending.set(id, { resolve, reject, timer });
     });
   }
 
@@ -108,6 +142,79 @@ async function openMenuTarget(menuUrl) {
 }
 
 /**
+ * Attach to an app window that has the Tauri bridge, and use it to trigger the
+ * debug command. The tray target cannot call itself into existence.
+ */
+async function openAppWindow() {
+  const version = await endpoint('/json/version');
+  const targets = await endpoint('/json/list');
+  const app = targets.find(
+    (item) => item.type === 'page' && !String(item.url).includes('/tray/menu.html'),
+  );
+  if (!app) throw new Error('no app window is open to invoke the debug command from');
+  const session = await connect(app.webSocketDebuggerUrl);
+  await session.send('Runtime.enable');
+  return { session, targetId: app.id, browser: version.Browser };
+}
+
+/**
+ * Ask a debug build to build the real tray popup, then attach to it.
+ *
+ * A right click on the native icon is the only other way to create that window,
+ * and no script can produce one. The command exists under
+ * `#[cfg(debug_assertions)]`, so it is absent from a release binary; if it is
+ * missing this returns an error and the caller falls back openly.
+ */
+async function openNativeTrayMenu(session, expectedSuffix) {
+  const bridge = await session.evaluate(`typeof window.__TAURI__ === 'object' && !!window.__TAURI__.core`);
+  if (!bridge) {
+    return { error: 'this window has no Tauri bridge, so the debug command cannot be called' };
+  }
+  // `show_tray_menu_at` toggles: if a previous run left the popup open, calling
+  // it again would close it. Reset the state first so this always opens.
+  await session.evaluate(`(async () => {
+    try { await window.__TAURI__.core.invoke('hide_tray_menu'); } catch {}
+    return true;
+  })()`);
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  const invoked = await session.evaluate(`(async () => {
+    try {
+      await window.__TAURI__.core.invoke('debug_show_tray_menu', { anchorX: 0, anchorY: 0 });
+      return 'ok';
+    } catch (error) {
+      return String(error && error.message ? error.message : error);
+    }
+  })()`);
+  if (invoked !== 'ok') return { error: invoked };
+
+  // The window is created asynchronously and appears as its own target.
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    const targets = await endpoint('/json/list');
+    const match = targets.find(
+      (item) => item.type === 'page' && String(item.url).includes(expectedSuffix),
+    );
+    if (match) {
+      const menuSession = await connect(match.webSocketDebuggerUrl);
+      await menuSession.send('Runtime.enable');
+      // The window exists before its scripts run. Poll for the element instead
+      // of waiting on a `load` event that may already have fired before the
+      // session attached, which would hang forever.
+      for (let wait = 0; wait < 60; wait += 1) {
+        const ready = await menuSession.evaluate(
+          `!!document.getElementById('tray-suite-list') && !!window.ccI18n`,
+        );
+        if (ready) return { session: menuSession, targetId: match.id };
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+      menuSession.socket.close();
+      return { error: 'the tray popup never finished loading its menu scripts' };
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  return { error: `the tray popup never appeared; no target matching ${expectedSuffix}` };
+}
+
+/**
  * Read the suite rows once the page has filled them.
  *
  * `loadSuiteTrayItems` runs at script end, and a language switch re-renders, so
@@ -131,10 +238,42 @@ async function readRows(session) {
   })()`);
 }
 
-const { session, targetId, browser } = await openMenuTarget(menuUrl);
+/**
+ * Open the tray menu.
+ *
+ * Preferred: ask the running debug build to build the real popup from an
+ * already-open app window, so the check runs against the window the user sees.
+ * Fallback: load `menu.html` as its own page, which exercises the same markup and
+ * scripts but not the window creation. The mode used is printed, so a fallback
+ * is never mistaken for the real thing.
+ */
+const host = await openAppWindow();
+const native = await openNativeTrayMenu(host.session, '/tray/menu.html');
+
+let session;
+let targetId;
+let browser = host.browser;
+let mode = 'page';
+if (native.session) {
+  session = native.session;
+  targetId = native.targetId;
+  mode = 'native popup';
+} else {
+  console.log(`TRAY ROWS note: real popup unavailable (${native.error}); checking menu.html as a page`);
+  const page = await openMenuTarget(menuUrl);
+  session = page.session;
+  targetId = page.targetId;
+}
+
 let failures = 0;
 
 try {
+  if (mode === 'page' && native.error) {
+    // The page fallback is still worth running, but not silently.
+    console.log(`TRAY ROWS mode: page (${native.error})`);
+  } else {
+    console.log(`TRAY ROWS mode: ${mode}`);
+  }
   const first = await readRows(session);
   if (first.error) {
     console.error(`TRAY ROWS FAIL: ${first.error}`);
@@ -200,5 +339,18 @@ try {
   if (failures > 0) process.exitCode = 1;
 } finally {
   session.socket.close();
-  await fetch(`${base}/json/close/${targetId}`).catch(() => {});
+  // Hide the popup instead of closing its DevTools target: destroying the
+  // webview leaves `tray_menu` without a live window, so `tray_menu_ready`
+  // never fires again and every later run toggles a dead popup closed.
+  if (mode === 'native popup') {
+    await host.session
+      .evaluate(`(async () => {
+        try { await window.__TAURI__.core.invoke('hide_tray_menu'); } catch {}
+        return true;
+      })()`)
+      .catch(() => {});
+  } else {
+    await request(`/json/close/${targetId}`).catch(() => {});
+  }
+  host.session.socket.close();
 }
