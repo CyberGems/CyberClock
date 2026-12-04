@@ -345,6 +345,10 @@ old 5-skin themes migrate automatically to their heir tint.
 - Mini mode: background opacity, content opacity
 - Welcome greeting: optional display name shown beside the brand in Full Mode
 
+### 🌍 Help translate
+
+Found a wording issue or a better translation? Open a pull request against one language catalog in this repository. Change only the translated value, keep one language per pull request, and run the localization check before submitting. See the [translation guide](https://cybergems.org/translations/) or the [catalog path and check command](https://github.com/CyberGems/CyberClock/wiki/Languages-and-Localization).
+
 ---
 
 ## ⌨️ Keyboard Shortcuts
