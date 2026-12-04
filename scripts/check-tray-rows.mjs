@@ -144,16 +144,19 @@ async function openMenuTarget(menuUrl) {
 }
 
 /**
- * Attach to an app window that has the Tauri bridge, and use it to trigger the
- * debug command. The tray target cannot call itself into existence.
+ * Attach to the mini clock, which outlives every surface this check opens.
+ *
+ * It must not be "any page that is not the tray": with the About window open,
+ * picking that one made every later `hide_window('about')` close the very socket
+ * issuing the command, and the run hung on an unsettled promise.
  */
 async function openAppWindow() {
   const version = await endpoint('/json/version');
   const targets = await endpoint('/json/list');
   const app = targets.find(
-    (item) => item.type === 'page' && !String(item.url).includes('/tray/menu.html'),
+    (item) => item.type === 'page' && String(item.url).includes('/mini/index.html'),
   );
-  if (!app) throw new Error('no app window is open to invoke the debug command from');
+  if (!app) throw new Error('the mini clock window is not open; start the app first');
   const session = await connect(app.webSocketDebuggerUrl);
   await session.send('Runtime.enable');
   return { session, targetId: app.id, browser: version.Browser };
@@ -169,19 +172,23 @@ async function openAppWindow() {
  *
  * `message` is the invoke payload for the command, if the command takes one.
  */
-async function openAppSurface(session, { resetCommand, command, message, expectedSuffix, probe }) {
+async function openAppSurface(session, { resetCommand, resetMessage, command, message, expectedSuffix, probe }) {
   const bridge = await session.evaluate(`typeof window.__TAURI__ === 'object' && !!window.__TAURI__.core`);
   if (!bridge) {
     return { error: 'this window has no Tauri bridge, so the app command cannot be called' };
   }
   if (resetCommand) {
-    // The reset takes the same payload as the open, because both name a window.
+    // Close whatever else could take focus. The tray popup hides itself when it
+    // loses focus (that is the shipped behaviour), so an About window left open
+    // by the user would make the popup vanish a moment after it appears.
+    await hideThroughHost('about');
+    // The reset takes its own payload: `hide_tray_menu` takes none, while
+    // `hide_window` needs `{ name }`. Passing the open command's message here
+    // made every tray reset fail with a signature error and get swallowed.
     await session.evaluate(`(async () => {
-      try {
-        await window.__TAURI__.core.invoke(${JSON.stringify(resetCommand)}${
-          message ? `, ${JSON.stringify(message)}` : ''
-        });
-      } catch {}
+      try { await window.__TAURI__.core.invoke(${JSON.stringify(resetCommand)}${
+        resetMessage ? `, ${JSON.stringify(resetMessage)}` : ''
+      }); } catch {}
       return true;
     })()`);
     // Wait for the target to disappear. `open_window` on an already-open window
@@ -328,7 +335,9 @@ async function checkSurface({ host, label, open, fallbackUrl, expectedSuffix, pr
       } else {
         console.log(`${label} PASS (${first.count} rows)`);
         for (const row of first.rows) {
-          console.log(`  ${row.name}: ${first.kind === 'tray' ? row.label : row.tooltip}`);
+          // About's name is its aria-label, which already reads "Name: pitch",
+          // so printing the tooltip after it would repeat the pitch.
+          console.log(first.kind === 'tray' ? `  ${row.name}: ${row.label}` : `  ${row.name}`);
         }
       }
     }
@@ -396,16 +405,7 @@ async function checkSurface({ host, label, open, fallbackUrl, expectedSuffix, pr
     // being destroyed never acknowledges anything. A destroyed target is also
     // why the next run must recreate it, which is what `open_window` does.
     if (mode === 'native window') {
-      await host.session
-        .evaluate(`(async () => {
-          try {
-            await window.__TAURI__.core.invoke(${JSON.stringify(
-              label === 'ABOUT' ? 'hide_window' : 'hide_tray_menu'
-            )}${label === 'ABOUT' ? ", { name: 'about' }" : ''});
-          } catch {}
-          return true;
-        })()`)
-        .catch(() => {});
+      await hideThroughHost(label === 'ABOUT' ? 'about' : 'tray_menu');
     } else {
       await request(`/json/close/${targetId}`).catch(() => {});
     }
@@ -416,16 +416,36 @@ async function checkSurface({ host, label, open, fallbackUrl, expectedSuffix, pr
 
 const host = await openAppWindow();
 
+/**
+ * Hide a window the way a user would, from the app window.
+ *
+ * The timeout matters: `hide_window('about')` closes that webview, and if the
+ * target asked to close is the one holding the socket, the promise never
+ * settles. Catching it here keeps the check running and lets the wait below
+ * decide whether the window really went away.
+ */
+async function hideThroughHost(name) {
+  const invoke =
+    name === 'tray_menu'
+      ? `window.__TAURI__.core.invoke('hide_tray_menu')`
+      : `window.__TAURI__.core.invoke('hide_window', { name: ${JSON.stringify(name)} })`;
+  const evaluation = host.session
+    .evaluate(`(async () => {
+      try { await ${invoke}; } catch {}
+      return true;
+    })()`)
+    .catch(() => 'unsettled');
+  await Promise.race([
+    evaluation,
+    new Promise((resolve) => setTimeout(() => resolve('timeout'), 5000)),
+  ]);
+}
+
 // Start from a known state. A window left open by an earlier run (or by the
 // user) makes `open_window` show the existing one instead of creating a target,
 // which is the one case that made this check intermittent.
-await host.session
-  .evaluate(`(async () => {
-    try { await window.__TAURI__.core.invoke('hide_window', { name: 'about' }); } catch {}
-    try { await window.__TAURI__.core.invoke('hide_tray_menu'); } catch {}
-    return true;
-  })()`)
-  .catch(() => {});
+await hideThroughHost('about');
+await hideThroughHost('tray_menu');
 for (let wait = 0; wait < 20; wait += 1) {
   const targets = await endpoint('/json/list');
   const leftovers = targets.filter(
@@ -459,6 +479,7 @@ failures += await checkSurface({
   open: () =>
     openAppSurface(host.session, {
       resetCommand: 'hide_window',
+      resetMessage: { name: 'about' },
       command: 'open_window',
       message: { name: 'about' },
       expectedSuffix: '/about/index.html',
