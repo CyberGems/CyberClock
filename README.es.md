@@ -68,6 +68,8 @@ El tiempo en un escritorio suele llegar por partes: el reloj de la barra de tare
 
 - **Privacidad:** consulta [PRIVACY.es.md](PRIVACY.es.md). CyberClock no envía tus datos por su cuenta. Las únicas conexiones automáticas están listadas ahí y ninguna contiene datos personales.
 
+> 🌐 La interfaz admite varios idiomas. Consulta [Idiomas y localización](https://github.com/CyberGems/CyberClock/wiki/Languages-and-Localization-es) para ver la lista actual y cómo cambiarlos.
+
 ---
 
 ## 🖼️ Capturas

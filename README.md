@@ -68,6 +68,8 @@ Time on a desktop usually arrives in pieces: the clock in the taskbar, a separat
 
 - **Privacy:** see [PRIVACY.md](PRIVACY.md). CyberClock does not send your data anywhere by itself. The only automatic connections are listed there, and none of them carries personal data.
 
+> 🌐 The interface supports multiple languages. See [Languages and localization](https://github.com/CyberGems/CyberClock/wiki/Languages-and-Localization) for the current list and how to switch.
+
 ---
 
 ## 🖼️ Screenshots
