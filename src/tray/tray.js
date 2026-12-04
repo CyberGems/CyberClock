@@ -207,10 +207,7 @@
         renderClickThrough(state);
 
         setLbl("lbl-clickthrough", T("tray.clickThrough", "Click-through"));
-        setLbl("lbl-clickthrough-title", T("tray.clickThrough", "Click-through"));
         setLbl("lbl-new", T("tray.newMenu", "New..."));
-        setLbl("lbl-new-title", T("tray.newMenu", "New..."));
-        setLbl("lbl-suite-title", T("tray.suite", "More from CyberGems"));
         setLbl("lbl-back-new", T("tray.back", "Back"));
         setLbl("lbl-help", T("tray.help", "Help"));
         setLbl("lbl-star", T("github.star", "Star on GitHub"));
@@ -230,7 +227,6 @@
         setLbl("lbl-back-clickthrough", T("tray.back", "Back"));
         setLbl("lbl-ctp-all-on", T("tray.ctpAllOn", "Enable all"));
         setLbl("lbl-ctp-all-off", T("tray.ctpAllOff", "Disable all"));
-        setLbl("lbl-help-title", T("tray.help", "Help"));
         setLbl("lbl-suite-all", T("tray.suiteAll", "More details online..."));
         setLbl("lbl-pin-tip-title", T("tray.pinTip.title", "Keep CyberClock visible in the tray"));
         setLbl("lbl-pin-tip-got-it", T("tray.pinTip.gotIt", "Got it"));

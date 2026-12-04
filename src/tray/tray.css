@@ -492,6 +492,10 @@
         min-height: 36px;
         box-sizing: border-box;
     }
+    .tray-suite-header {
+        justify-content: flex-end;
+        padding: 9px 12px 6px;
+    }
     .tray-back-btn {
         display: inline-flex;
         align-items: center;
