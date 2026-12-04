@@ -13,7 +13,8 @@
     "i18n:check": "node scripts/check-i18n.mjs",
     "i18n:sync": "node scripts/sync-locales.mjs && node scripts/sync-suite-data.mjs",
     "installer-graphics": "node scripts/generate-installer-graphics.mjs",
-    "installer-header": "python scripts/generate-installer-art.py src-tauri/icons/icon.png src-tauri/nsis installerHeader --header"
+    "installer-header": "python scripts/generate-installer-art.py src-tauri/icons/icon.png src-tauri/nsis installerHeader --header",
+    "tray:check": "node scripts/check-tray-rows.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.0",
