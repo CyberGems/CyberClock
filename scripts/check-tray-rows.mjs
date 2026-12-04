@@ -26,6 +26,8 @@ if (urlIndex === -1) {
   process.exit(1);
 }
 const menuUrl = args[urlIndex + 1];
+/** The About page lives beside the menu on the same dev server. */
+const aboutUrl = new URL('about/index.html', menuUrl).href;
 
 /** The catalog languages every row must resolve. */
 const LANGUAGES = ['en', 'es', 'de', 'fr', 'it', 'pt'];
@@ -158,199 +160,314 @@ async function openAppWindow() {
 }
 
 /**
- * Ask a debug build to build the real tray popup, then attach to it.
+ * Open a window through the running app and attach to it.
  *
- * A right click on the native icon is the only other way to create that window,
- * and no script can produce one. The command exists under
- * `#[cfg(debug_assertions)]`, so it is absent from a release binary; if it is
- * missing this returns an error and the caller falls back openly.
+ * `resetCommand` runs first because the tray popup entry point toggles: a popup
+ * left open by an earlier run would be closed instead of opened. `probe` is the
+ * JavaScript condition that says the window finished loading; polling for it is
+ * safer than waiting on a `load` event that may have fired before attach.
+ *
+ * `message` is the invoke payload for the command, if the command takes one.
  */
-async function openNativeTrayMenu(session, expectedSuffix) {
+async function openAppSurface(session, { resetCommand, command, message, expectedSuffix, probe }) {
   const bridge = await session.evaluate(`typeof window.__TAURI__ === 'object' && !!window.__TAURI__.core`);
   if (!bridge) {
-    return { error: 'this window has no Tauri bridge, so the debug command cannot be called' };
+    return { error: 'this window has no Tauri bridge, so the app command cannot be called' };
   }
-  // `show_tray_menu_at` toggles: if a previous run left the popup open, calling
-  // it again would close it. Reset the state first so this always opens.
-  await session.evaluate(`(async () => {
-    try { await window.__TAURI__.core.invoke('hide_tray_menu'); } catch {}
-    return true;
-  })()`);
-  await new Promise((resolve) => setTimeout(resolve, 200));
-  const invoked = await session.evaluate(`(async () => {
-    try {
-      await window.__TAURI__.core.invoke('debug_show_tray_menu', { anchorX: 0, anchorY: 0 });
-      return 'ok';
-    } catch (error) {
-      return String(error && error.message ? error.message : error);
+  if (resetCommand) {
+    // The reset takes the same payload as the open, because both name a window.
+    await session.evaluate(`(async () => {
+      try {
+        await window.__TAURI__.core.invoke(${JSON.stringify(resetCommand)}${
+          message ? `, ${JSON.stringify(message)}` : ''
+        });
+      } catch {}
+      return true;
+    })()`);
+    // Wait for the target to disappear. `open_window` on an already-open window
+    // shows it without creating a DevTools target, so opening while the old one
+    // is still going away made this hang on some runs.
+    for (let wait = 0; wait < 20; wait += 1) {
+      const targets = await endpoint('/json/list');
+      const stillThere = targets.some(
+        (item) => item.type === 'page' && String(item.url).includes(expectedSuffix),
+      );
+      if (!stillThere) break;
+      await new Promise((resolve) => setTimeout(resolve, 250));
     }
-  })()`);
-  if (invoked !== 'ok') return { error: invoked };
-
-  // The window is created asynchronously and appears as its own target.
-  for (let attempt = 0; attempt < 40; attempt += 1) {
-    const targets = await endpoint('/json/list');
-    const match = targets.find(
-      (item) => item.type === 'page' && String(item.url).includes(expectedSuffix),
-    );
-    if (match) {
-      const menuSession = await connect(match.webSocketDebuggerUrl);
-      await menuSession.send('Runtime.enable');
-      // The window exists before its scripts run. Poll for the element instead
-      // of waiting on a `load` event that may already have fired before the
-      // session attached, which would hang forever.
-      for (let wait = 0; wait < 60; wait += 1) {
-        const ready = await menuSession.evaluate(
-          `!!document.getElementById('tray-suite-list') && !!window.ccI18n`,
-        );
-        if (ready) return { session: menuSession, targetId: match.id };
-        await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  const payload = message ? `, ${JSON.stringify(message)}` : '';
+  // `open_window` returns true when the window already exists, so a stale About
+  // from a previous run looks like success while no target ever appears. Retry
+  // the open when that happens, and give up with a real message.
+  for (let openAttempt = 0; openAttempt < 3; openAttempt += 1) {
+    const invoked = await session.evaluate(`(async () => {
+      try {
+        await window.__TAURI__.core.invoke(${JSON.stringify(command)}${payload});
+        return 'ok';
+      } catch (error) {
+        return String(error && error.message ? error.message : error);
       }
-      menuSession.socket.close();
-      return { error: 'the tray popup never finished loading its menu scripts' };
+    })()`);
+    if (invoked !== 'ok') return { error: invoked };
+
+    // The window is created asynchronously and appears as its own target.
+    for (let attempt = 0; attempt < 40; attempt += 1) {
+      const targets = await endpoint('/json/list');
+      const match = targets.find(
+        (item) => item.type === 'page' && String(item.url).includes(expectedSuffix),
+      );
+      if (match) {
+        const view = await connect(match.webSocketDebuggerUrl);
+        await view.send('Runtime.enable');
+        // The window exists before its scripts run. Poll for the element instead
+        // of waiting on a `load` event that may already have fired before the
+        // session attached, which would hang forever.
+        for (let wait = 0; wait < 60; wait += 1) {
+          const ready = await view.evaluate(probe);
+          if (ready) return { session: view, targetId: match.id };
+          await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+        view.socket.close();
+        return { error: 'the window never finished loading its suite scripts' };
+      }
+      await new Promise((resolve) => setTimeout(resolve, 250));
     }
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    // A stale window accepts `open_window` and shows itself without a new
+    // target. Hide it and try again before declaring failure.
+    await session.evaluate(`(async () => {
+      try { await window.__TAURI__.core.invoke('hide_window', { name: 'about' }); } catch {}
+      return true;
+    })()`);
+    await new Promise((resolve) => setTimeout(resolve, 500));
   }
-  return { error: `the tray popup never appeared; no target matching ${expectedSuffix}` };
+  return { error: `no target matching ${expectedSuffix} appeared after three opens` };
 }
 
 /**
- * Read the suite rows once the page has filled them.
+ * Read the suite rows from either surface.
  *
- * `loadSuiteTrayItems` runs at script end, and a language switch re-renders, so
- * the rows appear synchronously. The wait is for the catalog, which is a
- * separate classic script.
+ * The tray renders every sister app as a name plus a one-line label. About shows
+ * a random sample of five and puts the whole pitch in the button's tooltip and
+ * `aria-label`, so its rows carry no visible label by design. The shape is read
+ * from the markup, not assumed: a missing label is only a failure on the tray.
  */
 async function readRows(session) {
   return session.evaluate(`(() => {
-    const list = document.getElementById('tray-suite-list');
-    if (!list) return { error: 'no #tray-suite-list in the menu markup' };
-    const rows = [...list.querySelectorAll('.tray-suite-item')].map((btn) => {
+    const grid = document.getElementById('ab-suite-grid');
+    const list = grid || document.getElementById('tray-suite-list');
+    if (!list) return { error: 'no suite list in this window' };
+    const buttons = [...list.querySelectorAll(grid ? '.ab-suite-btn' : '.tray-suite-item')];
+    const rows = buttons.map((btn) => {
+      const slug = (btn.querySelector('img')?.getAttribute('src') || '').split('/').pop().replace('.png', '');
       const name = btn.querySelector('.tray-suite-name');
       const short = btn.querySelector('.tray-suite-short');
       return {
-        name: name ? name.textContent : '',
+        slug,
+        name: name ? name.textContent : (btn.getAttribute('aria-label') || ''),
         label: short ? short.textContent : '',
         hidden: short ? short.hidden : true,
+        tooltip: btn.getAttribute('data-tooltip') || '',
       };
     });
-    return { rows, count: rows.length };
+    return { rows, count: rows.length, kind: grid ? 'about' : 'tray' };
   })()`);
 }
 
 /**
- * Open the tray menu.
+ * Check one surface: the tray popup, and the About window.
  *
- * Preferred: ask the running debug build to build the real popup from an
- * already-open app window, so the check runs against the window the user sees.
- * Fallback: load `menu.html` as its own page, which exercises the same markup and
- * scripts but not the window creation. The mode used is printed, so a fallback
- * is never mistaken for the real thing.
+ * Both render the same suite rows from the same manifest. About builds them
+ * through `open_window`, which is a normal command, so it needs no debug gate.
+ * The tray popup needs one because a native right click is the only other way
+ * to create it. Fallback for either is loading its page; the mode is printed so
+ * a fallback is never mistaken for the real window.
  */
-const host = await openAppWindow();
-const native = await openNativeTrayMenu(host.session, '/tray/menu.html');
+async function checkSurface({ host, label, open, fallbackUrl, expectedSuffix, probe }) {
+  const opened = await open();
+  let session;
+  let targetId;
+  let mode = 'native window';
+  if (opened.session) {
+    session = opened.session;
+    targetId = opened.targetId;
+  } else {
+    console.log(`${label} note: real window unavailable (${opened.error}); checking it as a page`);
+    const page = await openMenuTarget(fallbackUrl);
+    session = page.session;
+    targetId = page.targetId;
+    mode = 'page';
+  }
+  console.log(`${label} mode: ${mode}`);
 
-let session;
-let targetId;
-let browser = host.browser;
-let mode = 'page';
-if (native.session) {
-  session = native.session;
-  targetId = native.targetId;
-  mode = 'native popup';
-} else {
-  console.log(`TRAY ROWS note: real popup unavailable (${native.error}); checking menu.html as a page`);
-  const page = await openMenuTarget(menuUrl);
-  session = page.session;
-  targetId = page.targetId;
+  let failed = 0;
+  try {
+    const first = await readRows(session);
+    if (first.error) {
+      console.error(`${label} FAIL: ${first.error}`);
+      failed += 1;
+    } else if (first.count === 0) {
+      console.error(`${label} FAIL: no suite rows were rendered`);
+      failed += 1;
+    } else {
+      // The tray shows a name and a one-line label per row. About shows a random
+      // sample of five with the pitch in a tooltip and no visible label, so only
+      // the tray is required to carry one.
+      const broken =
+        first.kind === 'tray'
+          ? first.rows.filter((row) => !row.label || row.hidden)
+          : first.rows.filter((row) => !row.tooltip || !row.name);
+      if (first.kind === 'about' && first.count !== 5) {
+        console.error(`${label} FAIL: About shows a sample of five, rendered ${first.count}`);
+        failed += 1;
+      }
+      if (broken.length > 0) {
+        console.error(`${label} FAIL: rows without ${first.kind === 'tray' ? 'a label' : 'a tooltip'}:`);
+        for (const row of broken) console.error(`  - ${row.slug || row.name || '(unnamed)'}`);
+        failed += 1;
+      } else {
+        console.log(`${label} PASS (${first.count} rows)`);
+        for (const row of first.rows) {
+          console.log(`  ${row.name}: ${first.kind === 'tray' ? row.label : row.tooltip}`);
+        }
+      }
+    }
+
+    // Each shipped language must produce a full set of text, none of it a raw
+    // key or an English fallback. The tray reads `suiteAppShort`; About reads the
+    // manifest tagline, and a missing one there falls back to English, which is
+    // what the six-language manifest exists to prevent.
+    for (const code of LANGUAGES) {
+      const result = await session.evaluate(`(() => {
+        window.ccI18n.setLang(${JSON.stringify(code)});
+        const grid = document.getElementById('ab-suite-grid');
+        const list = grid || document.getElementById('tray-suite-list');
+        const buttons = [...list.querySelectorAll(grid ? '.ab-suite-btn' : '.tray-suite-item')];
+        return buttons.map((btn) => {
+          const slug = (btn.querySelector('img')?.getAttribute('src') || '').split('/').pop().replace('.png', '');
+          if (grid) {
+            const app = window.CC_SUITE_DATA.apps.find((a) => a.slug === slug);
+            const pitch = app && app.tagline ? app.tagline[${JSON.stringify(code)}] : '';
+            return pitch || '';
+          }
+          return window.ccI18n.t('suiteAppShort.' + slug);
+        });
+      })()`);
+      const english = await session.evaluate(`(() => {
+        const grid = document.getElementById('ab-suite-grid');
+        if (!grid) return [];
+        return [...grid.querySelectorAll('.ab-suite-btn')].map((btn) => {
+          const slug = (btn.querySelector('img')?.getAttribute('src') || '').split('/').pop().replace('.png', '');
+          const app = window.CC_SUITE_DATA.apps.find((a) => a.slug === slug);
+          return app && app.tagline ? app.tagline.en : '';
+        });
+      })()`);
+      const bad = result.filter(
+        (value, index) =>
+          !value || value.startsWith('suiteAppShort.') || (code !== 'en' && value === english[index]),
+      );
+      if (bad.length > 0) {
+        console.error(`${label} FAIL ${code}: ${bad.length} row(s) missing, unresolved or English`);
+        failed += 1;
+      } else {
+        console.log(`${label} PASS ${code}: ${result.join(' | ')}`);
+      }
+    }
+
+    // Two languages must not collapse to the same words, or a missing catalog
+    // would still look fine.
+    const sample = await session.evaluate(`(() => {
+      const out = {};
+      for (const code of ${JSON.stringify(LANGUAGES)}) {
+        window.ccI18n.setLang(code);
+        out[code] = window.ccI18n.t('suiteAppShort.cyberviewer');
+      }
+      return out;
+    })()`);
+    if (new Set(Object.values(sample)).size !== LANGUAGES.length) {
+      console.error(`${label} FAIL: a language resolves to another language's label`);
+      failed += 1;
+    } else {
+      console.log(`${label} PASS distinct: ${Object.values(sample).join(' | ')}`);
+    }
+  } finally {
+    // Close the surface through the app window, before this session is torn
+    // down: `hide_window('about')` closes that webview, and a socket to a window
+    // being destroyed never acknowledges anything. A destroyed target is also
+    // why the next run must recreate it, which is what `open_window` does.
+    if (mode === 'native window') {
+      await host.session
+        .evaluate(`(async () => {
+          try {
+            await window.__TAURI__.core.invoke(${JSON.stringify(
+              label === 'ABOUT' ? 'hide_window' : 'hide_tray_menu'
+            )}${label === 'ABOUT' ? ", { name: 'about' }" : ''});
+          } catch {}
+          return true;
+        })()`)
+        .catch(() => {});
+    } else {
+      await request(`/json/close/${targetId}`).catch(() => {});
+    }
+    session.socket.close();
+  }
+  return failed;
+}
+
+const host = await openAppWindow();
+
+// Start from a known state. A window left open by an earlier run (or by the
+// user) makes `open_window` show the existing one instead of creating a target,
+// which is the one case that made this check intermittent.
+await host.session
+  .evaluate(`(async () => {
+    try { await window.__TAURI__.core.invoke('hide_window', { name: 'about' }); } catch {}
+    try { await window.__TAURI__.core.invoke('hide_tray_menu'); } catch {}
+    return true;
+  })()`)
+  .catch(() => {});
+for (let wait = 0; wait < 20; wait += 1) {
+  const targets = await endpoint('/json/list');
+  const leftovers = targets.filter(
+    (item) => item.type === 'page' && /\/about\/|\/tray\/menu\.html/.test(String(item.url)),
+  );
+  if (leftovers.length === 0) break;
+  await new Promise((resolve) => setTimeout(resolve, 250));
 }
 
 let failures = 0;
 
-try {
-  if (mode === 'page' && native.error) {
-    // The page fallback is still worth running, but not silently.
-    console.log(`TRAY ROWS mode: page (${native.error})`);
-  } else {
-    console.log(`TRAY ROWS mode: ${mode}`);
-  }
-  const first = await readRows(session);
-  if (first.error) {
-    console.error(`TRAY ROWS FAIL: ${first.error}`);
-    process.exitCode = 1;
-  } else if (first.count === 0) {
-    console.error('TRAY ROWS FAIL: the menu rendered no suite rows');
-    process.exitCode = 1;
-  } else {
-    const unlabeled = first.rows.filter((row) => !row.label || row.hidden);
-    if (unlabeled.length > 0) {
-      console.error('TRAY ROWS FAIL: rows without a label:');
-      for (const row of unlabeled) console.error(`  - ${row.name || '(unnamed)'}`);
-      process.exitCode = 1;
-    } else {
-      console.log(`TRAY ROWS PASS (${first.count} rows, ${browser})`);
-      for (const row of first.rows) console.log(`  ${row.name}: ${row.label}`);
-    }
-  }
+failures += await checkSurface({
+  host,
+  label: 'TRAY',
+  open: () =>
+    openAppSurface(host.session, {
+      resetCommand: 'hide_tray_menu',
+      command: 'debug_show_tray_menu',
+      message: { anchorX: 0, anchorY: 0 },
+      expectedSuffix: '/tray/menu.html',
+      probe: `!!document.getElementById('tray-suite-list') && !!window.ccI18n`,
+    }),
+  fallbackUrl: menuUrl,
+  expectedSuffix: '/tray/menu.html',
+  probe: `!!document.getElementById('tray-suite-list') && !!window.ccI18n`,
+});
 
-  // Each shipped language must produce a full set of labels, none of them the
-  // raw key, which is what a missing catalog entry renders as.
-  //
-  // The tray re-renders when the backend pushes a state event, and a bare target
-  // has no backend. `setLang` alone does not repaint the rows, so the label is
-  // resolved here the way `renderTraySuiteApps` does it, then compared with the
-  // rendered row: same catalog, same key, same fallback rule.
-  for (const code of LANGUAGES) {
-    const result = await session.evaluate(`(() => {
-      window.ccI18n.setLang(${JSON.stringify(code)});
-      const list = document.getElementById('tray-suite-list');
-      return [...list.querySelectorAll('.tray-suite-item')].map((btn) => {
-        const name = btn.querySelector('.tray-suite-name');
-        const slug = (btn.querySelector('img')?.getAttribute('src') || '').split('/').pop().replace('.png', '');
-        return { slug, name: name ? name.textContent : '', label: window.ccI18n.t('suiteAppShort.' + slug) };
-      });
-    })()`);
-    const bad = result.filter((row) => !row.label || row.label.startsWith('suiteAppShort.'));
-    if (bad.length > 0) {
-      console.error(`TRAY ROWS FAIL ${code}: ${bad.length} row(s) missing or unresolved`);
-      for (const row of bad) console.error(`  - ${row.slug}: ${row.label}`);
-      failures += 1;
-    } else {
-      console.log(`TRAY ROWS PASS ${code}: ${result.map((row) => row.label).join(' | ')}`);
-    }
-  }
-  // Two languages must not collapse to the same words, or a missing catalog
-  // would still look fine.
-  const sample = await session.evaluate(`(() => {
-    const out = {};
-    for (const code of ${JSON.stringify(LANGUAGES)}) {
-      window.ccI18n.setLang(code);
-      out[code] = window.ccI18n.t('suiteAppShort.cyberviewer');
-    }
-    return out;
-  })()`);
-  if (new Set(Object.values(sample)).size !== LANGUAGES.length) {
-    console.error('TRAY ROWS FAIL: a language resolves to another language\'s label');
-    console.error(`  ${JSON.stringify(sample)}`);
-    process.exitCode = 1;
-  } else {
-    console.log(`TRAY ROWS PASS distinct per language: ${Object.values(sample).join(' | ')}`);
-  }
-  if (failures > 0) process.exitCode = 1;
-} finally {
-  session.socket.close();
-  // Hide the popup instead of closing its DevTools target: destroying the
-  // webview leaves `tray_menu` without a live window, so `tray_menu_ready`
-  // never fires again and every later run toggles a dead popup closed.
-  if (mode === 'native popup') {
-    await host.session
-      .evaluate(`(async () => {
-        try { await window.__TAURI__.core.invoke('hide_tray_menu'); } catch {}
-        return true;
-      })()`)
-      .catch(() => {});
-  } else {
-    await request(`/json/close/${targetId}`).catch(() => {});
-  }
-  host.session.socket.close();
-}
+failures += await checkSurface({
+  host,
+  label: 'ABOUT',
+  open: () =>
+    openAppSurface(host.session, {
+      resetCommand: 'hide_window',
+      command: 'open_window',
+      message: { name: 'about' },
+      expectedSuffix: '/about/index.html',
+      probe: `!!document.getElementById('ab-suite-grid')?.children.length && !!window.ccI18n`,
+    }),
+  fallbackUrl: aboutUrl,
+  expectedSuffix: '/about/index.html',
+  probe: `!!document.getElementById('ab-suite-grid')?.children.length && !!window.ccI18n`,
+});
+
+host.session.socket.close();
+if (failures > 0) process.exitCode = 1;
