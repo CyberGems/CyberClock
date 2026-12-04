@@ -727,6 +727,21 @@ function checkInstaller() {
         }
     }
 
+    // A LangString added and never shown keeps six translations alive for text
+    // no user will read, and a rename looks like a new string instead of a
+    // broken reference. Every definition must be used somewhere outside its own
+    // definition lines.
+    const withoutDefinitions = source
+        .split("\n")
+        .filter((line) => !/^\s*LangString\s/.test(line))
+        .join("\n");
+    const definitions = new Set([...source.matchAll(/^\s*LangString\s+([A-Za-z_][\w]*)\s+\d+/gm)].map((m) => m[1]));
+    const references = new Set([...withoutDefinitions.matchAll(/\$\(([A-Za-z_][\w]*)\)/g)].map((m) => m[1]));
+    for (const name of definitions) {
+        if (references.has(name)) continue;
+        problem("Installer strings", `installer.nsh defines LangString ${name} but never shows it`);
+    }
+
     checkInstallerHooksCompile();
 }
 
