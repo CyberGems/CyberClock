@@ -281,13 +281,14 @@ CyberClock abre las ventanas auxiliares y los widgets flotantes bajo demanda. En
 
 | Ventana | Propósito | Tamaño |
 |---|---|---|
-| `main` | Aplicación completa (reloj, calendario, temporizador, cronómetro, relajación) | 1024×768 |
-| `mini` | Barra de reloj compacta | Dimensiones según la skin |
-| `menu` | Menú contextual del Modo Mini y los widgets | Se ajusta al contenido |
-| `tray_menu` | Menú de la bandeja del sistema | Se ajusta al contenido |
+| `main` | Aplicación completa (reloj, calendario, temporizador, cronómetro, relajación) | 1024×768 y se extiende al área de trabajo del monitor |
+| `mini` | Barra de reloj compacta | 260×48 base y luego la skin y el zoom elegidos |
+| `menu` | Menú contextual del Modo Mini y los widgets | 292 px de ancho, alto ajustado al contenido |
+| `tray_menu` | Menú de la bandeja del sistema | 290×460, se ensancha a 544 px al abrir su panel lateral |
 | `about` | Acerca de CyberClock | 570×457 al abrir |
 | `mini_tip` | Agenda, avisos de actualización y controles de alarma del Modo Mini | Se ajusta al contenido |
-| `float-*` | Widgets flotantes que se abren por separado | Depende del widget |
+| `tray_pin_tip` | Aviso de primer inicio para mantener visible el icono de la bandeja | 380 px de ancho, 220–460 px de alto |
+| `float-*` | Widgets flotantes que se abren por separado | Depende del widget y del zoom |
 
 La comunicación entre frontend y backend usa comandos de Tauri (`invoke()`) y eventos (`emit()`). Las actualizaciones de configuración se transmiten mediante el evento `settings:updated` en todas las ventanas.
 

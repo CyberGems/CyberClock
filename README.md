@@ -281,13 +281,14 @@ CyberClock opens its auxiliary windows and floating widgets on demand. In Mini M
 
 | Window | Purpose | Size |
 |---|---|---|
-| `main` | Full application (clock, calendar, timer, stopwatch, relax) | 1024×768 |
-| `mini` | Compact clock bar | Skin-specific dimensions |
-| `menu` | Mini Mode and widget context menu | Adjusted to content |
-| `tray_menu` | System tray popup | Adjusted to content |
+| `main` | Full application (clock, calendar, timer, stopwatch, relax) | 1024×768, stretches to the monitor work area |
+| `mini` | Compact clock bar | 260×48 base, then the selected skin and zoom |
+| `menu` | Mini Mode and widget context menu | 292 px wide, height fits the content |
+| `tray_menu` | System tray popup | 290×460, widens to 544 px when its flyout opens |
 | `about` | About CyberClock | 570×457 initially |
 | `mini_tip` | Mini Mode agenda, update notices, and alarm controls | Adjusted to content |
-| `float-*` | Floating widgets opened independently | Varies by widget |
+| `tray_pin_tip` | First-run hint for keeping the tray icon visible | 380 px wide, 220–460 px tall |
+| `float-*` | Floating widgets opened independently | Varies by widget and zoom |
 
 Communication between frontend and backend uses Tauri commands (`invoke()`) and events (`emit()`). Settings updates broadcast via `settings:updated` event across all windows.
 
