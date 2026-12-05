@@ -98,10 +98,16 @@ jobs:
           }
           if ((Get-Date) -ge $deadline) {
             Write-Host '::error::The app never opened its DevTools endpoint.'
+            Write-Host 'What the app logged about the variable that opens the port:'
+            Select-String -Path dev.log -Pattern 'debug: WebView2' |
+              ForEach-Object { Write-Host "  $($_.Line)" }
             $browsers = Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" -ErrorAction SilentlyContinue
             if ($browsers) {
               Write-Host "msedgewebview2 processes: $($browsers.Count)"
-              $browsers | ForEach-Object { Write-Host "  $($_.ProcessId): $($_.CommandLine)" }
+              $browsers | ForEach-Object {
+                $flag = if ($_.CommandLine -match 'remote-debugging-port') { 'HAS PORT' } else { 'no port' }
+                Write-Host "  $($_.ProcessId) [$flag]"
+              }
             } else {
               Write-Host 'No msedgewebview2 process exists: the runtime never started.'
             }
