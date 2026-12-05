@@ -618,15 +618,14 @@
     "settings.backup.autoDefaultDir": "App-Datenordner (Standard)",
     "settings.backup.autoCreated": "Backup erstellt",
     "settings.backup.autoRestored": "Backup wiederhergestellt",
-    "settings.backup.backupsDesc": "Exportiere oder stelle alle Wecker, Notizen, Timer und Einstellungen im JSON-Standardformat wieder her.",
-    "settings.backup.soundsNotIncluded": "Eigene Alarmton-Dateien sind in diesem JSON nicht enthalten. Wenn du eigenes Audio nutzt, kopiere den Ordner alarm-sounds aus dem App-Datenordner.",
+    "settings.backup.backupsDesc": "Exportiere oder stelle alle Alarme, Notizen, Timer und Einstellungen wieder her. Die Zip-Datei enthält auch deine eigenen Alarmtöne.",
     "settings.backup.exportTitle": "Backup exportieren",
-    "settings.backup.exportDesc": "Erstellt eine herunterladbare JSON-Datei mit der gesamten aktuellen Konfiguration und allen Notizen.",
+    "settings.backup.exportDesc": "Erstellt eine herunterladbare .zip mit allen Einstellungen, Notizen und eigenen Alarmtönen.",
     "settings.backup.exportBtn": "Exportieren",
     "settings.backup.exportSuccessTitle": "Export abgeschlossen",
-    "settings.backup.exportSuccessMsg": "Konfiguration erfolgreich exportiert.",
+    "settings.backup.exportSuccessMsg": "Einstellungen erfolgreich exportiert.",
     "settings.backup.importTitle": "Backup importieren",
-    "settings.backup.importDesc": "Einstellungen und Notizen aus einer früheren JSON-Backupdatei wiederherstellen.",
+    "settings.backup.importDesc": "Stellt Einstellungen, Notizen und eigene Töne aus einer .zip oder einer älteren JSON-Datei wieder her.",
     "settings.backup.importBtn": "Importieren",
     "settings.backup.importConfirmTitle": "Backup importieren?",
     "settings.backup.importConfirmMsg": "Beim Importieren eines Backups werden deine aktuellen Einstellungen durch den Inhalt des Backups ersetzt. Möchtest du fortfahren?",
@@ -1068,5 +1067,7 @@
     "settings.search.clear": "Suche löschen",
     "settings.search.none": "Keine passenden Einstellungen gefunden.",
     "settings.search.count_one": "{count} Einstellung gefunden",
-    "settings.search.count_other": "{count} Einstellungen gefunden"
+    "settings.search.count_other": "{count} Einstellungen gefunden",
+    "settings.backup.importedSounds_one": "{count} eigener Ton wiederhergestellt",
+    "settings.backup.importedSounds_other": "{count} eigene Töne wiederhergestellt"
 }

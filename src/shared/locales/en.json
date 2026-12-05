@@ -618,15 +618,14 @@
     "settings.backup.autoDefaultDir": "App data folder (default)",
     "settings.backup.autoCreated": "Backup created",
     "settings.backup.autoRestored": "Backup restored",
-    "settings.backup.backupsDesc": "Export or restore all your alarms, notes, timers and preferences in standard JSON format.",
-    "settings.backup.soundsNotIncluded": "Custom alarm sound files are not included in this JSON. Copy the alarm-sounds folder from the app data folder if you use your own audio.",
+    "settings.backup.backupsDesc": "Export or restore all your alarms, notes, timers and preferences. The zip also carries your custom alarm sounds.",
     "settings.backup.exportTitle": "Export backup",
-    "settings.backup.exportDesc": "Create a downloadable JSON file with all current configuration and notes.",
+    "settings.backup.exportDesc": "Create a downloadable .zip with all current configuration, notes and custom alarm sounds.",
     "settings.backup.exportBtn": "Export",
     "settings.backup.exportSuccessTitle": "Export complete",
-    "settings.backup.exportSuccessMsg": "Configuration successfully exported.",
+    "settings.backup.exportSuccessMsg": "Configuration exported successfully.",
     "settings.backup.importTitle": "Import backup",
-    "settings.backup.importDesc": "Restore settings and notes from a previous JSON backup file.",
+    "settings.backup.importDesc": "Restore settings, notes and custom sounds from a .zip backup or an older JSON file.",
     "settings.backup.importBtn": "Import",
     "settings.backup.importConfirmTitle": "Import backup?",
     "settings.backup.importConfirmMsg": "Importing a backup will replace your current settings with the backup contents. Do you want to continue?",
@@ -1068,5 +1067,7 @@
     "settings.search.clear": "Clear search",
     "settings.search.none": "No matching settings.",
     "settings.search.count_one": "{count} setting found",
-    "settings.search.count_other": "{count} settings found"
+    "settings.search.count_other": "{count} settings found",
+    "settings.backup.importedSounds_one": "{count} custom sound restored",
+    "settings.backup.importedSounds_other": "{count} custom sounds restored"
 }

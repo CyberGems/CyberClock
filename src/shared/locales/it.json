@@ -618,15 +618,14 @@
     "settings.backup.autoDefaultDir": "Cartella dati dell'app (predefinita)",
     "settings.backup.autoCreated": "Backup creato",
     "settings.backup.autoRestored": "Backup ripristinato",
-    "settings.backup.backupsDesc": "Esporta o ripristina tutte le sveglie, le note, i timer e le preferenze in formato JSON standard.",
-    "settings.backup.soundsNotIncluded": "I file audio personalizzati per le sveglie non sono inclusi in questo JSON. Se usi audio tuo, copia la cartella alarm-sounds dalla cartella dati dell’app.",
+    "settings.backup.backupsDesc": "Esporta o ripristina sveglie, note, timer e preferenze. Lo zip contiene anche i tuoi suoni personalizzati.",
     "settings.backup.exportTitle": "Esporta backup",
-    "settings.backup.exportDesc": "Crea un file JSON scaricabile con tutta la configurazione attuale e le note.",
+    "settings.backup.exportDesc": "Crea uno .zip scaricabile con tutte le impostazioni, le note e i suoni personalizzati.",
     "settings.backup.exportBtn": "Esporta",
     "settings.backup.exportSuccessTitle": "Esportazione completata",
     "settings.backup.exportSuccessMsg": "Configurazione esportata correttamente.",
     "settings.backup.importTitle": "Importa backup",
-    "settings.backup.importDesc": "Ripristina impostazioni e note da un file di backup JSON precedente.",
+    "settings.backup.importDesc": "Ripristina impostazioni, note e suoni da uno .zip o da un vecchio file JSON.",
     "settings.backup.importBtn": "Importa",
     "settings.backup.importConfirmTitle": "Importare il backup?",
     "settings.backup.importConfirmMsg": "Importare un backup sostituirà le impostazioni attuali con il contenuto del backup. Vuoi continuare?",
@@ -1076,5 +1075,7 @@
     "settings.search.clear": "Cancella ricerca",
     "settings.search.none": "Nessuna impostazione corrispondente.",
     "settings.search.count_one": "{count} impostazione trovata",
-    "settings.search.count_other": "{count} impostazioni trovate"
+    "settings.search.count_other": "{count} impostazioni trovate",
+    "settings.backup.importedSounds_one": "{count} suono personalizzato ripristinato",
+    "settings.backup.importedSounds_other": "{count} suoni personalizzati ripristinati"
 }
