@@ -36,6 +36,9 @@ chrono = "0.4"
 tokio = { version = "1", features = ["time"] }
 tauri-plugin-notification = "2"
 tauri-plugin-global-shortcut = "2"
+# Backup export/import. The updater already pulls this crate, so nothing new
+# enters the tree; deflate-only keeps the feature set small.
+zip = { version = "9", default-features = false, features = ["deflate"] }
 
 # Microsoft Store distribution build: disables all self-update logic at
 # compile time (Store policy requires updates to come from the Store).

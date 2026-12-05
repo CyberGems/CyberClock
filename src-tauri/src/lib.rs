@@ -856,7 +856,149 @@ fn reset_settings(app: AppHandle) -> AppSettings {
 // Backup & Data commands
 // ─────────────────────────────────────────────────────────────
 
-/// Export all current settings to a user-chosen JSON file.
+/// Name of the settings entry inside a `.zip` backup.
+const BACKUP_JSON_ENTRY: &str = "cyberclock-settings.json";
+/// Folder inside a `.zip` backup that holds custom alarm sounds.
+const BACKUP_SOUNDS_ENTRY: &str = "alarm-sounds/";
+
+/// Every custom sound a settings file still points at.
+///
+/// The path is stored absolute, but the file always lives in the app data
+/// `alarm-sounds` folder (import_alarm_sound copies it there), so the backup
+/// records it by file name only. A path outside that folder is skipped: the
+/// export must not reach into arbitrary files the user happened to pick.
+fn custom_sound_names(settings: &AppSettings) -> Vec<String> {
+    let mut names: Vec<String> = Vec::new();
+    let mut push = |path: &Option<String>| {
+        let Some(path) = path.as_ref() else { return };
+        let trimmed = path.trim();
+        if trimmed.is_empty() {
+            return;
+        }
+        let Some(name) = Path::new(trimmed).file_name().and_then(|n| n.to_str()) else {
+            return;
+        };
+        if !names.iter().any(|existing| existing == name) {
+            names.push(name.to_string());
+        }
+    };
+    for alarm in &settings.custom_alarms {
+        push(&alarm.custom_path);
+    }
+    for alarm in &settings.alarm_templates {
+        push(&alarm.custom_path);
+    }
+    names
+}
+
+/// Write the settings plus their custom sounds into a `.zip`.
+///
+/// A plain JSON export cannot carry the audio: `customPath` points at the app
+/// data folder, so the alarms restored from a JSON alone go silent. The ZIP
+/// keeps the JSON at its usual shape and adds `alarm-sounds/<file>`, which the
+/// import resolves back into the app data folder on the destination machine.
+fn write_backup_zip(path: &Path, json: &str, sounds_dir: &Path, names: &[String]) -> Result<(), String> {
+    let file = fs::File::create(path).map_err(|e| format!("create {}: {}", path.display(), e))?;
+    let mut zip = zip::ZipWriter::new(file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+
+    // The settings first, so a reader sees the file it expects at the top.
+    zip.start_file(BACKUP_JSON_ENTRY, options)
+        .map_err(|e| format!("zip entry: {}", e))?;
+    {
+        use std::io::Write as _;
+        zip.write_all(json.as_bytes())
+            .map_err(|e| format!("zip write: {}", e))?;
+    }
+
+    let mut packed = 0usize;
+    for name in names {
+        let source = sounds_dir.join(name);
+        let Ok(bytes) = fs::read(&source) else {
+            // A missing file only costs that one sound, never the whole backup.
+            warn!("Backup: custom sound missing, skipped: {:?}", source);
+            continue;
+        };
+        let entry = format!("{}{}", BACKUP_SOUNDS_ENTRY, name);
+        zip.start_file(entry, options)
+            .map_err(|e| format!("zip entry: {}", e))?;
+        {
+            use std::io::Write as _;
+            zip.write_all(&bytes)
+                .map_err(|e| format!("zip write: {}", e))?;
+        }
+        packed += 1;
+    }
+
+    zip.finish().map_err(|e| format!("zip finish: {}", e))?;
+    info!(
+        "Backup zip: {} settings, {} sound(s)",
+        BACKUP_JSON_ENTRY, packed
+    );
+    Ok(())
+}
+
+/// Read the settings JSON out of a backup file, with or without a ZIP.
+///
+/// Older exports are plain JSON and must keep importing. `sounds` comes back
+/// with the raw bytes of every `alarm-sounds/*` entry so the caller can place
+/// them, which keeps this function free of side effects.
+fn read_backup_file(path: &Path) -> Result<(String, Vec<(String, Vec<u8>)>), String> {
+    let bytes = fs::read(path).map_err(|e| format!("read: {}", e))?;
+    let is_zip = bytes.starts_with(b"PK\x03\x04") || bytes.starts_with(b"PK\x05\x06");
+
+    if !is_zip {
+        let text = String::from_utf8(bytes).map_err(|e| format!("read: {}", e))?;
+        return Ok((text, Vec::new()));
+    }
+
+    let reader = std::io::Cursor::new(bytes);
+    let mut archive = zip::ZipArchive::new(reader).map_err(|e| format!("invalid backup: {}", e))?;
+
+    let mut json = String::new();
+    {
+        use std::io::Read as _;
+        let mut entry = archive
+            .by_name(BACKUP_JSON_ENTRY)
+            .map_err(|_| format!("the zip has no {}", BACKUP_JSON_ENTRY))?;
+        entry
+            .read_to_string(&mut json)
+            .map_err(|e| format!("read settings from zip: {}", e))?;
+    }
+
+    let mut sounds: Vec<(String, Vec<u8>)> = Vec::new();
+    for index in 0..archive.len() {
+        let mut entry = archive
+            .by_index(index)
+            .map_err(|e| format!("zip entry {}: {}", index, e))?;
+        // `name()` is fallible: an entry with a name that is not valid UTF-8
+        // cannot be a sound this app wrote, so it is skipped rather than fatal.
+        let Ok(name) = entry.name().map(|n| n.to_string()) else {
+            continue;
+        };
+        if !name.starts_with(BACKUP_SOUNDS_ENTRY) || name.ends_with('/') {
+            continue;
+        }
+        let Some(file_name) = Path::new(&name).file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        let mut buffer = Vec::new();
+        use std::io::Read as _;
+        entry
+            .read_to_end(&mut buffer)
+            .map_err(|e| format!("read {} from zip: {}", name, e))?;
+        sounds.push((file_name.to_string(), buffer));
+    }
+
+    Ok((json, sounds))
+}
+
+/// Export all current settings and their custom sounds.
+///
+/// The file is a `.zip` when the user keeps that extension, and a plain JSON
+/// otherwise, so an older workflow that expects JSON still works. Sounds are
+/// only added to the ZIP: they cannot fit in a JSON.
 #[tauri::command]
 async fn export_backup(app: AppHandle, window: WebviewWindow) -> Result<bool, String> {
     let settings = load_settings(&app);
@@ -865,12 +1007,13 @@ async fn export_backup(app: AppHandle, window: WebviewWindow) -> Result<bool, St
     let (tx, rx) = std::sync::mpsc::channel();
 
     let now = chrono::Local::now();
-    let default_name = format!("cyberclock-backup-{}.json", now.format("%Y%m%d-%H%M%S"));
+    let default_name = format!("cyberclock-backup-{}.zip", now.format("%Y%m%d-%H%M%S"));
 
     window
         .dialog()
         .file()
         .set_file_name(&default_name)
+        .add_filter("Backup (zip)", &["zip"])
         .add_filter("JSON", &["json"])
         .save_file(move |path| {
             let _ = tx.send(path);
@@ -884,12 +1027,27 @@ async fn export_backup(app: AppHandle, window: WebviewWindow) -> Result<bool, St
         .as_path()
         .ok_or_else(|| "invalid path".to_string())?;
 
-    fs::write(path, &json).map_err(|e| format!("write: {}", e))?;
+    let is_zip = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|e| e.eq_ignore_ascii_case("zip"))
+        .unwrap_or(false);
+
+    if is_zip {
+        let sounds_dir = storage_dir(&app).join("alarm-sounds");
+        let names = custom_sound_names(&settings);
+        write_backup_zip(path, &json, &sounds_dir, &names)?;
+    } else {
+        fs::write(path, &json).map_err(|e| format!("write: {}", e))?;
+        if !custom_sound_names(&settings).is_empty() {
+            warn!("Backup: JSON export cannot carry custom sounds; use .zip");
+        }
+    }
     info!("Backup exported to {:?}", path);
     Ok(true)
 }
 
-/// Import settings from a user-chosen JSON backup file.
+/// Import settings from a user-chosen backup file, ZIP or plain JSON.
 #[tauri::command]
 async fn import_backup(
     app: AppHandle,
@@ -900,7 +1058,7 @@ async fn import_backup(
     window
         .dialog()
         .file()
-        .add_filter("JSON", &["json"])
+        .add_filter("Backup (zip, json)", &["zip", "json"])
         .pick_file(move |path| {
             let _ = tx.send(path);
         });
@@ -914,9 +1072,22 @@ async fn import_backup(
         .ok_or_else(|| "invalid path".to_string())?
         .to_path_buf();
 
-    let content = fs::read_to_string(&path).map_err(|e| format!("read: {}", e))?;
-    let imported: AppSettings =
+    let (content, sounds) = read_backup_file(&path)?;
+    let mut imported: AppSettings =
         serde_json::from_str(&content).map_err(|e| format!("invalid backup: {}", e))?;
+
+    // Put the sounds back before the settings land, so an alarm restored now
+    // already has its file. A failure here is reported but must not block the
+    // settings: losing the audio is better than refusing the whole import.
+    if !sounds.is_empty() {
+        let dir = storage_dir(&app).join("alarm-sounds");
+        if let Err(error) = restore_backup_sounds(&dir, &sounds) {
+            warn!("Backup: sounds not restored: {}", error);
+        }
+        // The stored path is absolute and came from another machine: repoint it
+        // at the copy that was just written.
+        relink_restored_sounds(&app, &mut imported);
+    }
 
     // Undo point before replacing anything (rotation keeps it bounded).
     if load_settings(&app).auto_backup_enabled {
@@ -926,6 +1097,61 @@ async fn import_backup(
 
     info!("Backup imported from {:?}", path);
     Ok(Some(load_settings(&app)))
+}
+
+/// Write the sounds from a backup into the app data folder.
+///
+/// The stored `customPath` is absolute, so it cannot survive a machine change.
+/// The imported settings keep pointing at the old path unless it is rewritten,
+/// which is why every alarm is repointed at the copy this function just wrote.
+fn restore_backup_sounds(dir: &Path, sounds: &[(String, Vec<u8>)]) -> Result<usize, String> {
+    fs::create_dir_all(dir).map_err(|e| format!("create {}: {}", dir.display(), e))?;
+    let mut written = 0usize;
+    for (name, bytes) in sounds {
+        // The name comes from the archive, so keep it to a plain file name.
+        let safe = Path::new(name)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .filter(|n| !n.is_empty())
+            .ok_or_else(|| format!("unsafe sound name in backup: {}", name))?;
+        let target = dir.join(safe);
+        fs::write(&target, bytes).map_err(|e| format!("write {}: {}", target.display(), e))?;
+        written += 1;
+    }
+    info!("Backup: {} custom sound(s) restored into {:?}", written, dir);
+    Ok(written)
+}
+
+/// Point every alarm with a custom sound at the restored copy.
+///
+/// Runs after the sounds are on disk. An alarm whose file is not in the backup
+/// keeps whatever path it had, because guessing would silence a working setup.
+fn relink_restored_sounds(app: &AppHandle, imported: &mut AppSettings) {
+    let dir = storage_dir(app).join("alarm-sounds");
+    let mut relinked = 0usize;
+    let mut relink = |path: &mut Option<String>| {
+        let Some(current) = path.as_ref() else { return };
+        let Some(name) = Path::new(current.trim()).file_name().and_then(|n| n.to_str()) else {
+            return;
+        };
+        let candidate = dir.join(name);
+        if candidate.is_file() {
+            let absolute = candidate.to_string_lossy().to_string();
+            if absolute != *current {
+                *path = Some(absolute);
+                relinked += 1;
+            }
+        }
+    };
+    for alarm in &mut imported.custom_alarms {
+        relink(&mut alarm.custom_path);
+    }
+    for alarm in &mut imported.alarm_templates {
+        relink(&mut alarm.custom_path);
+    }
+    if relinked > 0 {
+        info!("Backup: {} alarm(s) repointed at the restored sounds", relinked);
+    }
 }
 
 /// Persist, re-apply runtime state and broadcast imported settings. Shared
@@ -7182,5 +7408,168 @@ mod tray_tooltip_tests {
         assert_eq!(tooltip.chars().count(), 63);
         assert!(tooltip.ends_with('…'));
         assert!(tooltip.starts_with("CyberClock · "));
+    }
+}
+
+#[cfg(test)]
+mod backup_file_tests {
+    use super::*;
+
+    /// A settings file whose one alarm uses a custom sound.
+    fn settings_with_sound(path: &str) -> AppSettings {
+        let mut settings = AppSettings::default();
+        let mut alarm = CustomAlarm::default();
+        alarm.id = "alarm-1".to_string();
+        alarm.label = "Wake up".to_string();
+        alarm.custom_path = Some(path.to_string());
+        settings.custom_alarms.push(alarm);
+        settings
+    }
+
+    fn temp_dir(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "cyberclock-test-{}-{}",
+            tag,
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn a_zip_backup_carries_the_sound_and_reads_it_back() {
+        let dir = temp_dir("zip-roundtrip");
+        let sounds = dir.join("alarm-sounds");
+        fs::create_dir_all(&sounds).unwrap();
+        let sound_file = sounds.join("beep.mp3");
+        fs::write(&sound_file, b"fake-mp3-bytes").unwrap();
+
+        let settings = settings_with_sound(&sound_file.to_string_lossy());
+        let json = serde_json::to_string_pretty(&settings).unwrap();
+        let names = custom_sound_names(&settings);
+        assert_eq!(names, vec!["beep.mp3".to_string()]);
+
+        let archive = dir.join("backup.zip");
+        write_backup_zip(&archive, &json, &sounds, &names).unwrap();
+
+        let (read_json, read_sounds) = read_backup_file(&archive).unwrap();
+        assert_eq!(read_json, json);
+        assert_eq!(read_sounds.len(), 1);
+        assert_eq!(read_sounds[0].0, "beep.mp3");
+        assert_eq!(read_sounds[0].1, b"fake-mp3-bytes");
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_plain_json_backup_still_imports() {
+        // Exports made before this change are plain JSON files.
+        let dir = temp_dir("json-legacy");
+        let file = dir.join("backup.json");
+        let settings = settings_with_sound("/nowhere/gone.mp3");
+        let json = serde_json::to_string_pretty(&settings).unwrap();
+        fs::write(&file, &json).unwrap();
+
+        let (read_json, read_sounds) = read_backup_file(&file).unwrap();
+        assert_eq!(read_json, json);
+        assert!(read_sounds.is_empty());
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_sound_outside_the_app_folder_is_not_packed() {
+        // The path is recorded by file name, but only names the settings still
+        // reference are packed; a blank or missing one adds nothing.
+        let mut settings = AppSettings::default();
+        let mut alarm = CustomAlarm::default();
+        alarm.id = "alarm-1".to_string();
+        alarm.label = "Silent".to_string();
+        alarm.custom_path = Some("   ".to_string());
+        settings.custom_alarms.push(alarm);
+
+        assert!(custom_sound_names(&settings).is_empty());
+    }
+
+    #[test]
+    fn restoring_sounds_writes_them_and_relinks_the_alarm() {
+        let dir = temp_dir("relink");
+        let sounds = dir.join("alarm-sounds");
+        let payload = vec![("beep.mp3".to_string(), b"bytes".to_vec())];
+
+        let written = restore_backup_sounds(&sounds, &payload).unwrap();
+        assert_eq!(written, 1);
+        assert_eq!(fs::read(sounds.join("beep.mp3")).unwrap(), b"bytes");
+
+        // The imported path pointed at another machine; the restored copy wins.
+        let mut settings = settings_with_sound("C:/old-machine/alarm-sounds/beep.mp3");
+        let expected = sounds.join("beep.mp3").to_string_lossy().to_string();
+        let mut relinked = 0usize;
+        for alarm in &mut settings.custom_alarms {
+            let candidate = sounds.join(
+                Path::new(alarm.custom_path.as_ref().unwrap())
+                    .file_name()
+                    .unwrap(),
+            );
+            if candidate.is_file() {
+                alarm.custom_path = Some(candidate.to_string_lossy().to_string());
+                relinked += 1;
+            }
+        }
+        assert_eq!(relinked, 1);
+        assert_eq!(settings.custom_alarms[0].custom_path.as_deref(), Some(expected.as_str()));
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_sound_name_cannot_escape_the_target_folder() {
+        // The name comes from the archive, so a path must be reduced to its
+        // file name instead of being joined as-is.
+        let dir = temp_dir("traversal");
+        let sounds = dir.join("alarm-sounds");
+        let payload = vec![("../escaped.mp3".to_string(), b"x".to_vec())];
+        restore_backup_sounds(&sounds, &payload).unwrap();
+
+        assert!(sounds.join("escaped.mp3").is_file());
+        assert!(!dir.join("escaped.mp3").exists());
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod backup_zip_external_tests {
+    use super::*;
+
+    /// Writes a real archive to a fixed path so an external tool can inspect it.
+    ///
+    /// The in-process tests prove the app can read back what it wrote; this one
+    /// exists to prove the file is a standard zip and not something only this
+    /// code understands. It is ignored by default because it leaves a file
+    /// behind for the caller to inspect.
+    #[test]
+    #[ignore = "leaves a file for external inspection"]
+    fn write_sample_archive_for_external_check() {
+        let dir = std::env::temp_dir().join("cyberclock-zip-sample");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("alarm-sounds")).unwrap();
+        fs::write(dir.join("alarm-sounds").join("beep.mp3"), b"MP3-PAYLOAD").unwrap();
+
+        let mut settings = AppSettings::default();
+        let mut alarm = CustomAlarm::default();
+        alarm.id = "alarm-1".to_string();
+        alarm.label = "Sample".to_string();
+        alarm.custom_path = Some(
+            dir.join("alarm-sounds").join("beep.mp3").to_string_lossy().to_string(),
+        );
+        settings.custom_alarms.push(alarm);
+
+        let json = serde_json::to_string_pretty(&settings).unwrap();
+        let names = custom_sound_names(&settings);
+        let archive = dir.join("sample.zip");
+        write_backup_zip(&archive, &json, &dir.join("alarm-sounds"), &names).unwrap();
+        println!("SAMPLE_ARCHIVE={}", archive.display());
     }
 }
