@@ -1072,5 +1072,6 @@
     "settings.backup.importedSounds_other": "{count} custom sounds restored",
     "settings.backup.badgeZip": "with sounds",
     "settings.backup.badgeJson": "settings only",
-    "settings.backup.autoLatest": "Last backup: {when}"
+    "settings.backup.autoLatest": "Last backup: {when}",
+    "closeModal.recommended": "Recommended"
 }

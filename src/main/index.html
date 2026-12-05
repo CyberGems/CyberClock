@@ -2548,7 +2548,7 @@
         </div>
         <!-- ═══ FIRST CLOSE CONFIRMATION MODAL ═════════════════════════ -->
         <div class="first-close-overlay" id="first-close-overlay" hidden>
-            <div class="first-close-modal" role="dialog" aria-modal="true" aria-labelledby="first-close-title">
+            <div class="first-close-modal" role="dialog" aria-modal="true" aria-labelledby="first-close-title" tabindex="-1">
                 <div class="first-close-header">
                     <h2 id="first-close-title" data-i18n="closeModal.title">Cerrar ventana</h2>
                     <button type="button" class="wmbtn close" id="btn-first-close-cancel" data-tooltip="Cancelar (Esc)" data-tooltip-dir="left" data-i18n-attr="data-tooltip:closeModal.cancelTip, aria-label:closeModal.cancelTip">
@@ -2576,6 +2576,7 @@
                                 <span class="first-close-card-title" data-i18n="closeModal.minimize">Minimizar a la bandeja</span>
                                 <span class="first-close-card-sub" data-i18n="closeModal.trayDesc">Oculta esta ventana en segundo plano</span>
                             </div>
+                            <span class="first-close-recommended" data-i18n="closeModal.recommended">Recomendado</span>
                             <span class="modal-key-badge">↵</span>
                         </button>
                         <button type="button" class="first-close-card is-quit" id="btn-first-close-quit">

@@ -1074,7 +1074,8 @@ window.ccLocales = {
         "settings.backup.importedSounds_other": "{count} custom sounds restored",
         "settings.backup.badgeZip": "with sounds",
         "settings.backup.badgeJson": "settings only",
-        "settings.backup.autoLatest": "Last backup: {when}"
+        "settings.backup.autoLatest": "Last backup: {when}",
+        "closeModal.recommended": "Recommended"
     },
     "es": {
         "suiteAppShort.cyberclock": "Reloj de escritorio",
@@ -2158,7 +2159,8 @@ window.ccLocales = {
         "settings.backup.importedSounds_other": "{count} sonidos personalizados restaurados",
         "settings.backup.badgeZip": "con sonidos",
         "settings.backup.badgeJson": "solo ajustes",
-        "settings.backup.autoLatest": "Última copia: {when}"
+        "settings.backup.autoLatest": "Última copia: {when}",
+        "closeModal.recommended": "Recomendado"
     },
     "de": {
         "suiteAppShort.cyberclock": "Schreibtischuhr",
@@ -3234,7 +3236,8 @@ window.ccLocales = {
         "settings.backup.importedSounds_other": "{count} eigene Töne wiederhergestellt",
         "settings.backup.badgeZip": "mit Tönen",
         "settings.backup.badgeJson": "nur Einstellungen",
-        "settings.backup.autoLatest": "Letzte Kopie: {when}"
+        "settings.backup.autoLatest": "Letzte Kopie: {when}",
+        "closeModal.recommended": "Empfohlen"
     },
     "fr": {
         "suiteAppShort.cyberclock": "Horloge de bureau",
@@ -4318,7 +4321,8 @@ window.ccLocales = {
         "settings.backup.importedSounds_other": "{count} sonneries personnalisées restaurées",
         "settings.backup.badgeZip": "avec sonneries",
         "settings.backup.badgeJson": "réglages seuls",
-        "settings.backup.autoLatest": "Dernière copie : {when}"
+        "settings.backup.autoLatest": "Dernière copie : {when}",
+        "closeModal.recommended": "Recommandé"
     },
     "it": {
         "suiteAppShort.cyberclock": "Orologio da scrivania",
@@ -5402,7 +5406,8 @@ window.ccLocales = {
         "settings.backup.importedSounds_other": "{count} suoni personalizzati ripristinati",
         "settings.backup.badgeZip": "con suoni",
         "settings.backup.badgeJson": "solo impostazioni",
-        "settings.backup.autoLatest": "Ultima copia: {when}"
+        "settings.backup.autoLatest": "Ultima copia: {when}",
+        "closeModal.recommended": "Consigliato"
     },
     "pt": {
         "suiteAppShort.cyberclock": "Relógio de mesa",
@@ -6486,6 +6491,7 @@ window.ccLocales = {
         "settings.backup.importedSounds_other": "{count} sons personalizados restaurados",
         "settings.backup.badgeZip": "com sons",
         "settings.backup.badgeJson": "apenas ajustes",
-        "settings.backup.autoLatest": "Última cópia: {when}"
+        "settings.backup.autoLatest": "Última cópia: {when}",
+        "closeModal.recommended": "Recomendado"
     }
 };

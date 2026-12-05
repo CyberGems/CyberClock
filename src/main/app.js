@@ -9316,6 +9316,7 @@
     }
     // ── First-Close Confirmation Modal & Close Action ─────────
     const firstCloseOverlay = document.getElementById("first-close-overlay");
+    const firstCloseModal = document.querySelector(".first-close-modal");
     const firstCloseRememberChk = document.getElementById("first-close-remember-chk");
     const btnFirstCloseQuit = document.getElementById("btn-first-close-quit");
     const btnFirstCloseTray = document.getElementById("btn-first-close-tray");
@@ -9368,6 +9369,12 @@
         if (!firstCloseOverlay) return;
         if (firstCloseRememberChk) firstCloseRememberChk.checked = false;
         firstCloseOverlay.hidden = false;
+        // Give the dialog a keyboard position without focusing a card: Space and
+        // M stay global shortcuts here, and a focused button would swallow them
+        // (Space activates the button, M is ignored by the key handler).
+        requestAnimationFrame(() => {
+            if (firstCloseModal) firstCloseModal.focus();
+        });
     }
 
     function closeFirstCloseModal() {

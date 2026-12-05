@@ -1080,5 +1080,6 @@
     "settings.backup.importedSounds_other": "{count} sons personalizados restaurados",
     "settings.backup.badgeZip": "com sons",
     "settings.backup.badgeJson": "apenas ajustes",
-    "settings.backup.autoLatest": "Última cópia: {when}"
+    "settings.backup.autoLatest": "Última cópia: {when}",
+    "closeModal.recommended": "Recomendado"
 }

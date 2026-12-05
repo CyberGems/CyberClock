@@ -8029,6 +8029,11 @@
         gap: 16px;
         animation: cal-pop-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     }
+    /* The dialog itself takes focus when it opens, so it must not draw a ring
+       around the whole panel; the cards keep their own focus-visible style. */
+    .first-close-modal:focus {
+        outline: none;
+    }
     .first-close-header {
         display: flex;
         align-items: center;
@@ -8135,6 +8140,32 @@
         color: var(--accent-a);
         border: 1px solid rgba(var(--rgb-accent), 0.28);
     }
+    /* The Enter key chooses this card, so it is marked as the default instead
+       of looking identical to the other two. The mark uses the accent token
+       that paints the dialog frame, so it follows the user's tint. */
+    .first-close-card.is-tray {
+        border-color: rgba(var(--rgb-accent), 0.42);
+        background: rgba(var(--rgb-accent), 0.05);
+    }
+    .first-close-recommended {
+        font-family: var(--font-ui);
+        font-size: 10px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: var(--accent-a);
+        border: 1px solid rgba(var(--rgb-accent), 0.42);
+        border-radius: 4px;
+        padding: 1px 6px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    /* Keyboard focus has to be visible on a card whose own background is
+       barely tinted, or tabbing through the three options shows no position. */
+    .first-close-card:focus-visible {
+        outline: 1px solid var(--border-active);
+        outline-offset: 2px;
+        box-shadow: var(--glow-sm);
+    }
     .first-close-card.is-mini:hover {
         background: rgba(var(--rgb-accent), 0.08);
         border-color: rgba(var(--rgb-accent), 0.55);
@@ -8155,20 +8186,20 @@
 
     /* Minimize to Tray Card */
     .first-close-card.is-tray .first-close-card-ico {
-        background: rgba(56, 189, 248, 0.12);
-        color: #38bdf8;
-        border: 1px solid rgba(56, 189, 248, 0.28);
+        background: rgba(var(--rgb-accent), 0.12);
+        color: var(--accent-a);
+        border: 1px solid rgba(var(--rgb-accent), 0.28);
     }
     .first-close-card.is-tray:hover {
-        background: rgba(56, 189, 248, 0.08);
-        border-color: rgba(56, 189, 248, 0.55);
-        box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+        background: rgba(var(--rgb-accent), 0.08);
+        border-color: var(--border-active);
+        box-shadow: 0 0 16px rgba(var(--rgb-accent), 0.22);
         transform: translateY(-1px);
     }
     .first-close-card.is-tray:hover .first-close-card-ico {
-        background: rgba(56, 189, 248, 0.24);
+        background: rgba(var(--rgb-accent), 0.24);
         color: #ffffff;
-        box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+        box-shadow: 0 0 12px rgba(var(--rgb-accent), 0.4);
     }
     .first-close-card.is-tray:hover .first-close-card-title {
         color: #ffffff;

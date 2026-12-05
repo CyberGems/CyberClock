@@ -1080,5 +1080,6 @@
     "settings.backup.importedSounds_other": "{count} sonneries personnalisées restaurées",
     "settings.backup.badgeZip": "avec sonneries",
     "settings.backup.badgeJson": "réglages seuls",
-    "settings.backup.autoLatest": "Dernière copie : {when}"
+    "settings.backup.autoLatest": "Dernière copie : {when}",
+    "closeModal.recommended": "Recommandé"
 }
