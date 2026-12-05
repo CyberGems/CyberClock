@@ -98,7 +98,7 @@ La mayoría de las apps de reloj te muestran la hora y nada más. CyberClock tra
 | Relájate y concéntrate | 6 paisajes sonoros ambientales grabados con mezcla de capas |
 | Escucha la hora | Reloj parlante opcional con voces de Windows, tres estilos de anuncio, horas de silencio y lectura de alarmas |
 | Ahorra espacio en pantalla | Modo Mini: barra de reloj compacta siempre visible con 20 skins únicas |
-| No pierdas tus alarmas | Copias JSON automáticas en cada inicio y antes de cada restauración, con carpeta propia y retención rotativa |
+| No pierdas tus alarmas | Copias automáticas rotativas en cada inicio y antes de cada restauración, con tus sonidos de alarma personalizados, carpeta propia y retención |
 | Hazlo tuyo | 10 tintes de acento, escala de tamaño de texto, controles de transparencia, multi-monitor |
 
 ---

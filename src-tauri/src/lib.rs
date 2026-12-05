@@ -1190,21 +1190,43 @@ fn auto_backup_dir(app: &AppHandle) -> PathBuf {
 
 /// Write a timestamped snapshot of the current settings, then prune the
 /// rotation down to the configured keep count.
+///
+/// A `.zip` when the install has custom alarm sounds and a plain `.json`
+/// otherwise: a snapshot that cannot be restored without extra files is not a
+/// backup, and an install that never imported a sound gains nothing from a
+/// container. Old `.json` snapshots stay listed and restorable.
 fn create_auto_backup(app: &AppHandle) -> Result<String, String> {
     let dir = auto_backup_dir(app);
     fs::create_dir_all(&dir).map_err(|e| format!("create backup dir: {}", e))?;
     let settings = load_settings(app);
     let json = serde_json::to_string_pretty(&settings).map_err(|e| format!("serialize: {}", e))?;
-    let name = format!(
-        "{}{}.json",
-        AUTO_BACKUP_PREFIX,
-        chrono::Local::now().format("%Y%m%d-%H%M%S")
-    );
-    // Same-minute retriggers overwrite the older snapshot; the state is
-    // fresher, so nothing of value is lost.
-    fs::write(dir.join(&name), &json).map_err(|e| format!("write backup: {}", e))?;
+    let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S").to_string();
+
+    let sound_names = custom_sound_names(&settings);
+    let sounds_dir = storage_dir(app).join("alarm-sounds");
+    // Names come from the settings; drop the ones whose file is gone so the
+    // snapshot never claims audio it cannot restore.
+    let present: Vec<String> = sound_names
+        .into_iter()
+        .filter(|name| sounds_dir.join(name).is_file())
+        .collect();
+
+    let (name, path) = if present.is_empty() {
+        let name = format!("{}{}.json", AUTO_BACKUP_PREFIX, stamp);
+        let path = dir.join(&name);
+        // Same-minute retriggers overwrite the older snapshot; the state is
+        // fresher, so nothing of value is lost.
+        fs::write(&path, &json).map_err(|e| format!("write backup: {}", e))?;
+        (name, path)
+    } else {
+        let name = format!("{}{}.zip", AUTO_BACKUP_PREFIX, stamp);
+        let path = dir.join(&name);
+        write_backup_zip(&path, &json, &sounds_dir, &present)?;
+        (name, path)
+    };
+
     prune_auto_backups(app, &dir)?;
-    info!("Auto backup written: {:?}", dir.join(&name));
+    info!("Auto backup written: {:?}", path);
     Ok(name)
 }
 
@@ -1214,22 +1236,35 @@ fn prune_auto_backups(app: &AppHandle, dir: &Path) -> Result<(), String> {
         Ok(rd) => rd
             .filter_map(|e| e.ok())
             .map(|e| e.path())
-            .filter(|p| {
-                p.extension().and_then(|x| x.to_str()) == Some("json")
-                    && p.file_name()
-                        .and_then(|n| n.to_str())
-                        .map(|n| n.starts_with(AUTO_BACKUP_PREFIX))
-                        .unwrap_or(false)
-            })
+            .filter(|p| is_auto_backup_path(p))
             .collect(),
         Err(_) => return Ok(()), // nothing to prune yet
     };
-    entries.sort(); // timestamped names sort chronologically
+    // Timestamped names sort chronologically; the extension is the same for a
+    // given minute, so the mixed set still orders by time.
+    entries.sort();
     while entries.len() > keep {
         let oldest = entries.remove(0);
         let _ = fs::remove_file(&oldest);
     }
     Ok(())
+}
+
+/// True for a file this app wrote as an automatic snapshot.
+///
+/// Both extensions are accepted: snapshots were `.json` before custom sounds
+/// were bundled, and those still need to be listed, pruned and restored.
+fn is_auto_backup_path(path: &Path) -> bool {
+    let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+        return false;
+    };
+    if !name.starts_with(AUTO_BACKUP_PREFIX) {
+        return false;
+    }
+    matches!(
+        path.extension().and_then(|e| e.to_str()),
+        Some("json") | Some("zip")
+    )
 }
 
 /// Create a rotating snapshot on demand ("Back up now").
@@ -1249,9 +1284,12 @@ fn list_auto_backups(app: AppHandle) -> Result<Vec<serde_json::Value>, String> {
     };
     for entry in rd.filter_map(|e| e.ok()) {
         let path = entry.path();
+        if !is_auto_backup_path(&path) {
+            continue;
+        }
         let name = match path.file_name().and_then(|n| n.to_str()) {
-            Some(n) if n.starts_with(AUTO_BACKUP_PREFIX) => n.to_string(),
-            _ => continue,
+            Some(n) => n.to_string(),
+            None => continue,
         };
         let size = entry.metadata().map(|m| m.len()).unwrap_or(0);
         out.push(serde_json::json!({ "name": name, "size": size }));
@@ -1265,22 +1303,36 @@ fn list_auto_backups(app: AppHandle) -> Result<Vec<serde_json::Value>, String> {
 /// current state is taken first, so a bad restore can itself be undone.
 #[tauri::command]
 async fn restore_auto_backup(app: AppHandle, name: String) -> Result<AppSettings, String> {
-    // Strict name check: prefix + timestamp + .json, no path parts.
-    let valid = name.starts_with(AUTO_BACKUP_PREFIX)
-        && name.ends_with(".json")
-        && name.len() == AUTO_BACKUP_PREFIX.len() + "YYYYMMDD-HHMMSS".len() + 5
-        && !name.contains('/')
-        && !name.contains('\\')
-        && name[AUTO_BACKUP_PREFIX.len()..name.len() - 5]
-            .chars()
-            .all(|c| c.is_ascii_digit() || c == '-');
-    if !valid {
+    // Strict name check: prefix + timestamp + extension, no path parts. The
+    // extension may be .json (older snapshots) or .zip (with custom sounds).
+    let stem_ok = |ext: &str| {
+        name.starts_with(AUTO_BACKUP_PREFIX)
+            && name.ends_with(ext)
+            && name.len() == AUTO_BACKUP_PREFIX.len() + "YYYYMMDD-HHMMSS".len() + ext.len()
+            && !name.contains('/')
+            && !name.contains('\\')
+            && name[AUTO_BACKUP_PREFIX.len()..name.len() - ext.len()]
+                .chars()
+                .all(|c| c.is_ascii_digit() || c == '-')
+    };
+    if !stem_ok(".json") && !stem_ok(".zip") {
         return Err("invalid backup name".into());
     }
     let path = auto_backup_dir(&app).join(&name);
-    let content = fs::read_to_string(&path).map_err(|e| format!("read: {}", e))?;
-    let imported: AppSettings =
+
+    let (content, sounds) = read_backup_file(&path)?;
+    let mut imported: AppSettings =
         serde_json::from_str(&content).map_err(|e| format!("invalid backup: {}", e))?;
+
+    // Same order as the manual import: files on disk first, then repoint the
+    // alarms at them.
+    if !sounds.is_empty() {
+        let dir = storage_dir(&app).join("alarm-sounds");
+        if let Err(error) = restore_backup_sounds(&dir, &sounds) {
+            warn!("Auto backup: sounds not restored: {}", error);
+        }
+        relink_restored_sounds(&app, &mut imported);
+    }
 
     // Undo point before replacing anything.
     if load_settings(&app).auto_backup_enabled {
@@ -7521,6 +7573,16 @@ mod backup_file_tests {
         assert_eq!(settings.custom_alarms[0].custom_path.as_deref(), Some(expected.as_str()));
 
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn snapshot_names_are_recognised_in_both_formats() {
+        assert!(is_auto_backup_path(Path::new("cyberclock-backup-20261205-010203.json")));
+        assert!(is_auto_backup_path(Path::new("cyberclock-backup-20261205-010203.zip")));
+        // Anything else in the folder is not ours to list or delete.
+        assert!(!is_auto_backup_path(Path::new("cyberclock-backup-20261205-010203.txt")));
+        assert!(!is_auto_backup_path(Path::new("notes.json")));
+        assert!(!is_auto_backup_path(Path::new("cyberclock-backup-20261205-010203")));
     }
 
     #[test]

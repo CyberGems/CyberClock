@@ -98,7 +98,7 @@ Most clock apps show you the time and nothing more. CyberClock transforms your d
 | Relax and focus | 6 recorded ambient soundscapes with seamless layering |
 | Hear the time | Optional talking clock with Windows voices, three announcement styles, quiet hours and alarm read-aloud |
 | Save screen space | Mini Mode — compact always-on-top clock bar with 20 unique skins |
-| Never lose your alarms | Automatic JSON snapshots on every launch and before each restore, with a custom folder and rotating retention |
+| Never lose your alarms | Automatic rotating snapshots on every launch and before each restore, carrying your custom alarm sounds too, with a custom folder and retention |
 | Make it yours | 10 accent tints, text size scale, transparency controls, multi-monitor |
 
 ---

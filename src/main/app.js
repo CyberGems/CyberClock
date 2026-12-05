@@ -8760,7 +8760,12 @@
     const AUTO_BACKUP_PREFIX = "cyberclock-backup-";
     function autoBackupFriendlyName(name) {
         // "cyberclock-backup-YYYYMMDD-HHMMSS.json" → "YYYY-MM-DD HH:MM"
-        const stem = name.slice(AUTO_BACKUP_PREFIX.length, name.length - 5);
+        // Snapshots carrying custom sounds end in ".zip", so the extension
+        // length is read rather than assumed to be the five characters of
+        // ".json": the wrong cut showed the raw file name for those.
+        const dot = name.lastIndexOf(".");
+        if (dot <= AUTO_BACKUP_PREFIX.length) return name;
+        const stem = name.slice(AUTO_BACKUP_PREFIX.length, dot);
         if (stem.length !== 15) return name;
         return `${stem.slice(0, 4)}-${stem.slice(4, 6)}-${stem.slice(6, 8)} ${stem.slice(9, 11)}:${stem.slice(11, 13)}`;
     }
