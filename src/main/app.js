@@ -8817,6 +8817,19 @@
         } catch (err) {
             console.error("List auto backups failed:", err);
         }
+        // The list is newest-first, so the head of it is the newest copy.
+        // Shown above the rows so it is readable without scanning the list.
+        const latest = document.getElementById("s-auto-backup-latest");
+        if (latest) {
+            if (items.length) {
+                latest.textContent = window.ccI18n.t("settings.backup.autoLatest", {
+                    when: autoBackupFriendlyName(items[0].name),
+                });
+                latest.hidden = false;
+            } else {
+                latest.hidden = true;
+            }
+        }
         wrap.replaceChildren();
         if (!items.length) {
             const empty = document.createElement("small");

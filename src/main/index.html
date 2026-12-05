@@ -594,8 +594,7 @@
                                 <div class="alarm-editor-head">
                                     <div>
                                         <div class="alarms-kicker"><span data-ico="bell"></span> <span data-i18n="alarms.notice.title">Alarm</span></div>
-                                        <h2 id="alarm-confirm-title" data-i18n="alarms.delete.title">Delete alarm?</h2>
-                                    </div>
+                                        <h2 id="alarm-confirm-title" class="alarm-confirm-title"><span class="confirm-ico" id="alarm-confirm-ico" data-ico="trash" aria-hidden="true"></span><span data-i18n="alarms.delete.title">Delete alarm?</span></h2>                                    </div>
                                     <button class="wmbtn close" id="alarm-confirm-close" type="button" data-i18n-attr="aria-label:common.closeEsc">
                                         <span data-ico="x"></span>
                                     </button>
@@ -2254,6 +2253,7 @@
                         <div class="s-sec">
                             <div class="s-sec-t" data-i18n="settings.backup.autoTitle">Automatic Backups</div>
                             <div class="s-sec-d" data-i18n="settings.backup.autoDesc" style="margin-bottom: 14px;">A snapshot of your settings is taken on every launch and before each restore, keeping only the most recent copies.</div>
+                            <div class="s-sec-d" id="s-auto-backup-latest" hidden style="color: var(--text-md); margin-bottom: 14px;"></div>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="gem"></span>
                                 <div class="s-lbl">

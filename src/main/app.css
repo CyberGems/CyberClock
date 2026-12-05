@@ -4257,6 +4257,12 @@
     .alarm-editor.alarm-confirm {
         width: min(440px, 100%);
     }
+    /* The icon sits inline with the title text, not in a badge of its own. */
+    .alarm-confirm-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
     .alarm-confirm-msg {
         margin: 0;
         color: var(--text-md);

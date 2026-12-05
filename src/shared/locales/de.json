@@ -1071,5 +1071,6 @@
     "settings.backup.importedSounds_one": "{count} eigener Ton wiederhergestellt",
     "settings.backup.importedSounds_other": "{count} eigene Töne wiederhergestellt",
     "settings.backup.badgeZip": "mit Tönen",
-    "settings.backup.badgeJson": "nur Einstellungen"
+    "settings.backup.badgeJson": "nur Einstellungen",
+    "settings.backup.autoLatest": "Letzte Kopie: {when}"
 }
