@@ -619,6 +619,7 @@
     "settings.backup.autoCreated": "Backup creato",
     "settings.backup.autoRestored": "Backup ripristinato",
     "settings.backup.backupsDesc": "Esporta o ripristina tutte le sveglie, le note, i timer e le preferenze in formato JSON standard.",
+    "settings.backup.soundsNotIncluded": "I file audio personalizzati per le sveglie non sono inclusi in questo JSON. Se usi audio tuo, copia la cartella alarm-sounds dalla cartella dati dell’app.",
     "settings.backup.exportTitle": "Esporta backup",
     "settings.backup.exportDesc": "Crea un file JSON scaricabile con tutta la configurazione attuale e le note.",
     "settings.backup.exportBtn": "Esporta",

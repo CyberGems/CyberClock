@@ -619,6 +619,7 @@
     "settings.backup.autoCreated": "Backup erstellt",
     "settings.backup.autoRestored": "Backup wiederhergestellt",
     "settings.backup.backupsDesc": "Exportiere oder stelle alle Wecker, Notizen, Timer und Einstellungen im JSON-Standardformat wieder her.",
+    "settings.backup.soundsNotIncluded": "Eigene Alarmton-Dateien sind in diesem JSON nicht enthalten. Wenn du eigenes Audio nutzt, kopiere den Ordner alarm-sounds aus dem App-Datenordner.",
     "settings.backup.exportTitle": "Backup exportieren",
     "settings.backup.exportDesc": "Erstellt eine herunterladbare JSON-Datei mit der gesamten aktuellen Konfiguration und allen Notizen.",
     "settings.backup.exportBtn": "Exportieren",

@@ -619,6 +619,7 @@
     "settings.backup.autoCreated": "Backup created",
     "settings.backup.autoRestored": "Backup restored",
     "settings.backup.backupsDesc": "Export or restore all your alarms, notes, timers and preferences in standard JSON format.",
+    "settings.backup.soundsNotIncluded": "Custom alarm sound files are not included in this JSON. Copy the alarm-sounds folder from the app data folder if you use your own audio.",
     "settings.backup.exportTitle": "Export backup",
     "settings.backup.exportDesc": "Create a downloadable JSON file with all current configuration and notes.",
     "settings.backup.exportBtn": "Export",
