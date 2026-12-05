@@ -1711,6 +1711,20 @@
         color: var(--accent-a);
         text-shadow: var(--glow-sm);
     }
+    /* Confirmation icon: stroke only, no plate, no box. It takes the neutral
+       text colour rather than the accent, so the state reads from the glyph
+       and not from a coloured badge. */
+    .confirm-ico {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-hi);
+        opacity: 0.85;
+    }
+    .confirm-ico .cc-ico {
+        width: 18px;
+        height: 18px;
+    }
     .note-body {
         padding: 18px 18px 10px;
     }

@@ -5732,21 +5732,54 @@
     let eventDeleteKey = null;
     let confirmCustomCallback = null;
 
+    /**
+     * Put the confirmation icon in the header.
+     *
+     * The icons are stroke-only SVGs that inherit `currentColor`, so the
+     * neutral colour lives in CSS and no artwork carries its own tint. The
+     * header holds one slot, so a modal never shows two icons.
+     *
+     * `replaceIcons` consumes `data-ico`: it removes the attribute after
+     * cloning the glyph. That is why the chosen name is also kept in
+     * `data-confirm-icon`, which survives and lets a check read it back.
+     */
+    function setConfirmIcon(name) {
+        const slot = document.getElementById("confirm-ico");
+        if (!slot) return;
+        slot.dataset.confirmIcon = name;
+        slot.dataset.ico = name;
+        // `replaceIcons` walks [data-ico]; it has to run again after the
+        // attribute changes, or the previous glyph stays in place.
+        slot.replaceChildren();
+        if (window.ccIcons && window.ccIcons.replaceIcons) {
+            window.ccIcons.replaceIcons(slot.parentElement || document);
+        }
+    }
+
     function showConfirmModal(key) {
         eventDeleteKey = key;
         confirmCustomCallback = null;
         document.getElementById("confirm-title-lbl").textContent = window.ccI18n.t("calendar.confirmDeleteTitle");
         document.getElementById("confirm-msg-lbl").textContent = window.ccI18n.t("calendar.confirmDeleteMsg");
         document.getElementById("confirm-ok").textContent = window.ccI18n.t("calendar.delete");
+        setConfirmIcon("trash");
         document.getElementById("confirm-overlay").classList.add("open");
     }
 
-    function openCustomConfirm({ title, msg, okText, onOk }) {
+    /**
+     * Confirm dialog for anything outside the calendar.
+     *
+     * `icon` is one of the sprite names in icons.js: a check for a completed
+     * action, an alert for a failure, a trash can for a destructive one, and
+     * the plain info mark when the caller does not say.
+     */
+    function openCustomConfirm({ title, msg, okText, onOk, icon = "info" }) {
         eventDeleteKey = null;
         confirmCustomCallback = onOk;
         document.getElementById("confirm-title-lbl").textContent = title;
         document.getElementById("confirm-msg-lbl").textContent = msg;
         document.getElementById("confirm-ok").textContent = okText;
+        setConfirmIcon(icon);
         document.getElementById("confirm-overlay").classList.add("open");
     }
 
@@ -8676,6 +8709,7 @@
         sBtnReset.addEventListener("click", () => {
             openCustomConfirm({
                 title: window.ccI18n.t("settings.general.resetConfirmTitle"),
+                icon: "alert",
                 msg: window.ccI18n.t("settings.general.resetConfirmMsg"),
                 okText: window.ccI18n.t("settings.general.resetBtn"),
                 onOk: async () => {
@@ -8697,6 +8731,7 @@
                 if (saved) {
                     openCustomConfirm({
                         title: window.ccI18n.t("settings.backup.exportSuccessTitle"),
+                        icon: "check",
                         msg: window.ccI18n.t("settings.backup.exportSuccessMsg"),
                         okText: "OK",
                         onOk: () => {},
@@ -8716,6 +8751,7 @@
         sBtnImport.addEventListener("click", () => {
             openCustomConfirm({
                 title: window.ccI18n.t("settings.backup.importConfirmTitle"),
+                icon: "download",
                 msg: window.ccI18n.t("settings.backup.importConfirmMsg"),
                 okText: window.ccI18n.t("settings.backup.importBtn"),
                 onOk: async () => {
@@ -8727,6 +8763,7 @@
                             renderCalendar();
                             openCustomConfirm({
                                 title: window.ccI18n.t("settings.backup.importSuccessTitle"),
+                                icon: "check",
                                 msg: window.ccI18n.t("settings.backup.importSuccessMsg"),
                                 okText: "OK",
                                 onOk: () => {},
@@ -8736,6 +8773,7 @@
                         console.error("Import failed:", err);
                         openCustomConfirm({
                             title: window.ccI18n.t("settings.backup.importErrorTitle"),
+                            icon: "alert",
                             msg: window.ccI18n.t("settings.backup.importErrorMsg"),
                             okText: "OK",
                             onOk: () => {},
@@ -8809,6 +8847,7 @@
     function restoreAutoBackupEntry(name) {
         openCustomConfirm({
             title: window.ccI18n.t("settings.backup.autoRestoreConfirmTitle"),
+            icon: "rotate-ccw",
             msg: window.ccI18n.t("settings.backup.autoRestoreConfirmMsg"),
             okText: window.ccI18n.t("settings.backup.autoRestore"),
             onOk: async () => {
@@ -8824,6 +8863,7 @@
                     console.error("Restore failed:", err);
                     openCustomConfirm({
                         title: window.ccI18n.t("settings.backup.importErrorTitle"),
+                        icon: "alert",
                         msg: window.ccI18n.t("settings.backup.importErrorMsg"),
                         okText: "OK",
                         onOk: () => {},
