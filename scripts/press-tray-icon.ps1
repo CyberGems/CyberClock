@@ -1,16 +1,20 @@
 # Press CyberClock's tray icon by posting the message Explorer posts.
 #
-# A native right click is the only thing that creates the tray popup, and UI
-# Automation on the notification-area toolbar is unreliable: the shell realizes
-# its icons lazily and one enumeration often comes back without the icon. The
-# `tray-icon` crate (behind Tauri's tray) owns a hidden `tray_icon_app` window
-# instead, and turns WM_USER_TRAYICON (6002) + WM_RBUTTONUP (0x0205) into
-# `TrayIconEvent::Click { button: Right, button_state: Up }` — the same event the
-# real click produces. Posting that message drives the shipped handler without
-# depending on the toolbar's accessibility tree.
+# A native click is the only thing that creates the tray popup (right button) or
+# reveals the clock (left button), and UI Automation on the notification-area
+# toolbar is unreliable: the shell realizes its icons lazily and one enumeration
+# often comes back without the icon. The `tray-icon` crate (behind Tauri's tray)
+# owns a hidden `tray_icon_app` window instead, and turns WM_USER_TRAYICON (6002)
+# + WM_LBUTTONUP / WM_RBUTTONUP into `TrayIconEvent::Click { button, Up }` — the
+# same event the real click produces. Posting that message drives the shipped
+# handler without depending on the toolbar's accessibility tree.
 #
-# Usage: pwsh -NoProfile -File scripts/press-tray-icon.ps1 [-ProcessName cyberclock]
-param([string]$ProcessName = 'cyberclock')
+# Usage: pwsh -NoProfile -File scripts/press-tray-icon.ps1 [-Button Left|Right] [-ProcessName cyberclock]
+param(
+  [ValidateSet('Left', 'Right')]
+  [string]$Button = 'Right',
+  [string]$ProcessName = 'cyberclock'
+)
 
 Add-Type @'
 using System;
@@ -51,9 +55,10 @@ $windows = [CyberClockTray]::TrayWindows([uint32]$process.Id)
 if ($windows.Count -eq 0) { throw "no tray_icon_app window belongs to $ProcessName (pid $($process.Id))" }
 
 $WM_USER_TRAYICON = 6002
-$WM_RBUTTONUP = 0x0205
+# The MouseButtonState::Up events are the ones the shipped handlers match.
+$buttonMessage = if ($Button -eq 'Left') { 0x0202 } else { 0x0205 }
 foreach ($hwnd in $windows) {
-  $posted = [CyberClockTray]::PostMessage($hwnd, $WM_USER_TRAYICON, [IntPtr]::Zero, [IntPtr]$WM_RBUTTONUP)
+  $posted = [CyberClockTray]::PostMessage($hwnd, $WM_USER_TRAYICON, [IntPtr]::Zero, [IntPtr]$buttonMessage)
   if (-not $posted) { throw "PostMessage failed for window $hwnd" }
 }
-"pressed tray icon of $ProcessName (pid $($process.Id), $($windows.Count) window(s))"
+"pressed $($Button.ToLower()) tray icon of $ProcessName (pid $($process.Id), $($windows.Count) window(s))"

@@ -77,11 +77,21 @@ const pressScript = `${here}press-tray-icon.ps1`;
  * `windowsHide` matters: a visible console window takes focus, and the popup
  * hides itself as soon as it loses focus.
  */
-function pressTrayIcon() {
+function pressTrayIcon(button = 'Right') {
+  const pressArgs = [
+    '-NoProfile',
+    '-NonInteractive',
+    '-ExecutionPolicy',
+    'Bypass',
+    '-File',
+    pressScript,
+    '-Button',
+    button,
+  ];
   return new Promise((resolve, reject) => {
     execFile(
       'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', pressScript],
+      pressArgs,
       { windowsHide: true, timeout: 20000 },
       (error, stdout, stderr) => {
         if (error) {
@@ -473,6 +483,130 @@ async function checkSurface({ host, label, open, fallbackUrl, expectedSuffix, pr
   return failed;
 }
 
+/**
+ * Poll for a target whose URL contains `suffix`. Returns it, or null on timeout.
+ */
+async function waitForTarget(suffix, attempts = 40) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const targets = await endpoint('/json/list');
+    const match = targets.find(
+      (item) => item.type === 'page' && String(item.url).includes(suffix),
+    );
+    if (match) return match;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  return null;
+}
+
+/**
+ * Arm a flag on an offscreen class before a distraction event.
+ *
+ * The popup cannot tell us it was dismissed through visibility: WebView2 keeps
+ * reporting `visible` for a window hidden with `ShowWindow`. What it does report
+ * is the app's own event. `tray-menu-hide` makes the page add `is-offscreen` to
+ * the stage and card, so a MutationObserver installed before the press witnesses
+ * the dismissal even if the class is already gone by the time we poll.
+ */
+async function armOffscreenObserver(suffix, selector) {
+  const match = await waitForTarget(suffix);
+  if (!match) return null;
+  const view = await connect(match.webSocketDebuggerUrl);
+  await view.send('Runtime.enable');
+  await view.evaluate(`(() => {
+    const target = document.querySelector(${JSON.stringify(selector)});
+    if (!target) return false;
+    window.__offscreenSeen = target.classList.contains('is-offscreen');
+    window.__offscreenObserver?.disconnect();
+    window.__offscreenObserver = new MutationObserver(() => {
+      if (target.classList.contains('is-offscreen')) window.__offscreenSeen = true;
+    });
+    window.__offscreenObserver.observe(target, { attributes: true, attributeFilter: ['class'] });
+    return true;
+  })()`);
+  return {
+    read: () => view.evaluate('window.__offscreenSeen === true'),
+    reset: () => view.evaluate(`(() => {
+      window.__offscreenObserver?.disconnect();
+      return true;
+    })()`),
+    close: () => view.socket.close(),
+  };
+}
+
+/**
+ * Check what the icon itself does, not what either window renders.
+ *
+ * Two behaviours live only in the tray callbacks and cannot be read from markup:
+ * a second right click dismisses the popup instead of opening it again, and a
+ * left click reveals the clock. `reveal_clock` emits `mini:locate`, which adds
+ * `locate-flash` to the mini shell for 1.2 s; a MutationObserver installed before
+ * the press records it even when the flash is over by the time this polls.
+ */
+async function checkIconBehaviour() {
+  let failed = 0;
+
+  // Toggle: `show_tray_menu_at` treats a click while the popup is visible as a
+  // dismissal, so the same gesture that opened it must hide it again.
+  await hideThroughHost('tray_menu');
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  await pressTrayIcon('Right');
+  const opened = await waitForTarget('/tray/menu.html');
+  if (!opened) {
+    console.error('ICON FAIL: the first right click did not open the popup');
+    return 1;
+  }
+  const offscreen = await armOffscreenObserver('/tray/menu.html', '#tray-stage');
+  await pressTrayIcon('Right');
+  let dismissed = false;
+  for (let attempt = 0; attempt < 40 && !dismissed; attempt += 1) {
+    dismissed = await offscreen.read();
+    if (!dismissed) await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  await offscreen.reset();
+  offscreen.close();
+  if (!dismissed) {
+    console.error('ICON FAIL: a second right click left the popup on screen');
+    failed += 1;
+  } else {
+    console.log('ICON PASS toggle: a second right click dismisses the popup');
+  }
+
+  // Left click: the handler hides the popup and reveals the clock.
+  const armed = await host.session.evaluate(`(() => {
+    const shell = document.getElementById('shell');
+    if (!shell) return false;
+    window.__trayLocateSeen = false;
+    window.__trayLocateObserver?.disconnect();
+    window.__trayLocateObserver = new MutationObserver(() => {
+      if (shell.classList.contains('locate-flash')) window.__trayLocateSeen = true;
+    });
+    window.__trayLocateObserver.observe(shell, { attributes: true, attributeFilter: ['class'] });
+    return true;
+  })()`);
+  if (!armed) {
+    console.error('ICON FAIL: the mini clock has no #shell to observe');
+    return failed + 1;
+  }
+  await pressTrayIcon('Left');
+  let seen = false;
+  for (let attempt = 0; attempt < 30 && !seen; attempt += 1) {
+    seen = await host.session.evaluate('window.__trayLocateSeen === true');
+    if (!seen) await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+  if (!seen) {
+    console.error('ICON FAIL: a left click did not reveal the clock (no mini:locate)');
+    failed += 1;
+  } else {
+    console.log('ICON PASS left click: the clock was revealed');
+  }
+
+  await host.session.evaluate(`(() => {
+    window.__trayLocateObserver?.disconnect();
+    return true;
+  })()`);
+  return failed;
+}
+
 const host = await openAppWindow();
 
 // Without --url, derive the dev server origin from the mini clock's own address:
@@ -564,6 +698,10 @@ failures += await checkSurface({
   expectedSuffix: '/about/index.html',
   probe: `!!document.getElementById('ab-suite-grid')?.children.length && !!window.ccI18n`,
 });
+
+// The icon's own behaviour, once the two surfaces have been read: both presses
+// here move the clock and the popup, which would disturb those checks.
+failures += await checkIconBehaviour();
 
 host.session.socket.close();
 if (failures > 0) process.exitCode = 1;
