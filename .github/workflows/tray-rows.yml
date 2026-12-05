@@ -4,26 +4,29 @@ name: Tray rows
 # other guards cannot reach: they need the app running with a WebView2 DevTools
 # target.
 #
-# STATUS: not wired to push or pull requests yet. It was tried three times on
-# windows-latest and failed every time: the app starts (the log reaches
-# "CyberClock v1.17.0 started") but the DevTools endpoint never answers, even
-# after setting WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS inside the launcher script.
-# That points at the hosted runner rather than at the check, so it runs on
-# workflow_dispatch only until someone can confirm it against a runner that
-# exposes the port. Do not add it back to push/PR before a green run exists:
-# a permanently red job teaches people to ignore the checks.
+# STATUS: not wired to push or pull requests. Four hosted runs failed the same
+# way, and the last one pinned down why:
 #
-# The one useful result a hosted run can still give is the cause, and the run
-# below prints it instead of guessing: whether a WebView2 runtime is installed,
-# which browser arguments the process actually received, and whether any
-# msedgewebview2 process exists at all. A self-hosted Windows runner skips the
-# whole question: set `runs-on` to that label once it is registered (there is no
-# self-hosted runner on the repository today).
+#   - The WebView2 runtime is installed on the runner (158.0.4370.45).
+#   - The app receives the variable: a debug build logs
+#     `debug: WebView2 browser arguments "--remote-debugging-port=9222"`.
+#   - Six msedgewebview2 processes run, and none of them has the port in its
+#     command line.
 #
-# The check itself is verified locally: five consecutive runs against the mini
-# clock, with the About window already open, all printed
+# So the hosted image starts the browser without the arguments its own process
+# environment asks for. That is a property of the runner, not of the app or of
+# the check, and nothing in this repository can change it.
+#
+# The fix is a self-hosted Windows runner, where the same build is verified
+# locally. Register one and point `runs-on` at its label; there is none on the
+# repository today (`gh api repos/:owner/:repo/actions/runners` returns 0), so
+# this stays on workflow_dispatch and must not go back to push/PR before a green
+# run exists: a permanently red job teaches people to ignore the checks.
+#
+# The check itself is verified locally: repeated runs against the mini clock,
+# with the About window already open, print
 # "TRAY mode: native window via icon press" and "ABOUT mode: native window" and
-# passed.
+# pass.
 on:
   workflow_dispatch:
 

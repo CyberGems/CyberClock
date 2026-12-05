@@ -6863,7 +6863,9 @@ pub fn run() {
             // and whether the variable reached this process at all is the one
             // fact its CI job cannot see from the outside. Logged first, before
             // this setup creates a window, so the line explains the browser
-            // rather than trailing it.
+            // rather than trailing it. The hosted CI runner installs WebView2,
+            // passes this variable through, and still starts the browser without
+            // the port, which is why that job needs a self-hosted runner.
             #[cfg(debug_assertions)]
             match std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS") {
                 Ok(value) if value.contains("remote-debugging-port") => {
