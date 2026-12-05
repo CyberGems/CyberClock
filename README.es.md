@@ -285,7 +285,7 @@ CyberClock abre las ventanas auxiliares y los widgets flotantes bajo demanda. En
 | `mini` | Barra de reloj compacta | Dimensiones según la skin |
 | `menu` | Menú contextual del Modo Mini y los widgets | Se ajusta al contenido |
 | `tray_menu` | Menú de la bandeja del sistema | Se ajusta al contenido |
-| `about` | Acerca de CyberClock | 740×535 al abrir |
+| `about` | Acerca de CyberClock | 570×457 al abrir |
 | `mini_tip` | Agenda, avisos de actualización y controles de alarma del Modo Mini | Se ajusta al contenido |
 | `float-*` | Widgets flotantes que se abren por separado | Depende del widget |
 

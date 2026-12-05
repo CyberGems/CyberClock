@@ -285,7 +285,7 @@ CyberClock opens its auxiliary windows and floating widgets on demand. In Mini M
 | `mini` | Compact clock bar | Skin-specific dimensions |
 | `menu` | Mini Mode and widget context menu | Adjusted to content |
 | `tray_menu` | System tray popup | Adjusted to content |
-| `about` | About CyberClock | 740×535 initially |
+| `about` | About CyberClock | 570×457 initially |
 | `mini_tip` | Mini Mode agenda, update notices, and alarm controls | Adjusted to content |
 | `float-*` | Floating widgets opened independently | Varies by widget |
 
