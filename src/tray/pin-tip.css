@@ -61,7 +61,7 @@ body {
 
 .title {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.25;
   color: var(--text-hi);
@@ -97,8 +97,8 @@ body {
 
 .body-text {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 12.5px;
+  line-height: 18px;
   color: var(--text-md);
 }
 
@@ -148,9 +148,9 @@ body {
 }
 
 .check-box {
-  width: 15px;
-  height: 15px;
-  border-radius: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(255, 255, 255, 0.04);
   display: grid;
@@ -183,8 +183,13 @@ body {
 }
 
 .check-label {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-md);
+  transition: color 0.15s ease;
+}
+
+.check-row:hover .check-label {
+  color: var(--text-hi);
 }
 
 .actions {
@@ -199,7 +204,7 @@ body {
   padding: 0 12px;
   border-radius: 8px;
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
@@ -216,15 +221,14 @@ body {
 }
 
 .btn-primary {
-  background: rgba(var(--rgb-accent), 0.22);
-  border: 1px solid rgba(var(--rgb-accent), 0.52);
-  color: var(--text-hi);
+  background: var(--accent-a);
+  border: 1px solid var(--accent-a);
+  color: var(--bg-00);
   font-weight: 700;
 }
 
 .btn-primary:hover {
-  background: rgba(var(--rgb-accent), 0.32);
-  border-color: var(--accent-a);
+  filter: brightness(1.06);
 }
 
 /* --- Tray pin drag demonstration --- */

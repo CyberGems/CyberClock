@@ -897,7 +897,7 @@
     "tray.suiteAll": "Más detalles online...",
     "tray.pinTip.title": "Mantén CyberClock visible en la bandeja",
     "tray.pinTip.body": "Windows puede ocultar los iconos nuevos de la bandeja detrás del menú de desbordamiento (^). Arrastra CyberClock a la barra de tareas o fíjalo en la Configuración de Windows.",
-    "tray.pinTip.dontShow": "No volver a mostrar",
+    "tray.pinTip.dontShow": "No mostrar más",
     "tray.pinTip.gotIt": "Entendido",
     "tray.pinTip.openSettings": "Abrir Configuración de Windows",
     "tray.pinTip.close": "Cerrar",
