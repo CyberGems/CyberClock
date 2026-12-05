@@ -16,8 +16,13 @@
 # does not talk to any service. Point it at a Google Drive, Dropbox or OneDrive
 # folder and the client handles the upload.
 #
+# With -Zip the snapshot is packed into a single archive instead of a folder,
+# which is what you want for a manual copy: one file to drag to a USB stick or
+# upload by hand.
+#
 # Usage:
 #   pwsh -NoProfile -File scripts/backup-to-cloud.ps1 -Destination "C:\ruta\sincronizada\CyberClock"
+#   pwsh -NoProfile -File scripts/backup-to-cloud.ps1 -Destination ... -Zip
 #   pwsh -NoProfile -File scripts/backup-to-cloud.ps1 -Destination ... -WhatIf
 param(
   [Parameter(Mandatory = $true)]
@@ -25,6 +30,8 @@ param(
   # Keep this many dated snapshots. Older ones are removed after a new copy
   # lands, so a failed copy never deletes the last good one.
   [int]$Keep = 14,
+  # Pack each snapshot into one .zip instead of leaving a folder behind.
+  [switch]$Zip,
   [switch]$WhatIf
 )
 
@@ -103,9 +110,24 @@ if ($soundFiles.Count -gt 0) {
   Write-Host ("Verified        : {0} sound file(s)" -f $soundFiles.Count)
 }
 
-# Rotate only after the new snapshot is verified. The dated folders sort by
-# name, which is the same order as their timestamp.
-$snapshots = Get-ChildItem -Path $Destination -Directory -Filter 'snapshot-*' |
+# With -Zip, pack the verified folder and drop it, so the destination holds one
+# self-contained file per run. The archive replaces the folder only after it was
+# written without error.
+if ($Zip) {
+  $archive = "$snapshot.zip"
+  if (Test-Path $archive) { Remove-Item -Path $archive -Force }
+  Compress-Archive -Path (Join-Path $snapshot '*') -DestinationPath $archive -CompressionLevel Optimal
+  if (-not (Test-Path $archive)) { throw "The archive was not created: $archive" }
+  # Re-read the archive's own bytes: a zero-length or tiny file is a failed pack.
+  $archiveBytes = (Get-Item $archive).Length
+  if ($archiveBytes -lt 100) { throw "The archive looks empty: $archive ($archiveBytes bytes)" }
+  Remove-Item -Path $snapshot -Recurse -Force
+  Write-Host ("Archive         : {0} ({1} bytes)" -f $archive, $archiveBytes)
+}
+
+# Rotate only after the new snapshot is verified. Dated names sort the same way
+# as their timestamp, so the newest stay.
+$snapshots = Get-ChildItem -Path $Destination -Filter 'snapshot-*' |
   Sort-Object Name -Descending
 if ($snapshots.Count -gt $Keep) {
   $stale = $snapshots | Select-Object -Skip $Keep
