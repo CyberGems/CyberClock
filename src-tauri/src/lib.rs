@@ -2206,7 +2206,11 @@ async fn show_about_window(app: &AppHandle) -> bool {
             Ok(s) if s.width > 100 && s.height > 100 => {
                 (s.width as f64 / cur_scale, s.height as f64 / cur_scale)
             }
-            _ => (740.0, 535.0),
+            // Matches `width`/`height` for the About window in tauri.conf.json.
+            // Keep both in step: this is the fallback when the window has not
+            // been measured yet, and a mismatch makes the first open flash at
+            // the old size before centering.
+            _ => (570.0, 457.0),
         };
         let size = tauri::PhysicalSize {
             width: (logical_w * target_scale).round() as u32,
