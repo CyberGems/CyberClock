@@ -2405,7 +2405,7 @@
         
         <!-- ═══ DELETION CONFIRMATION MODAL ═══════════════════════════ -->
         <div class="note-overlay" id="confirm-overlay">
-            <div class="note-modal" style="width: 360px;">
+            <div class="note-modal" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title-lbl" tabindex="-1" style="width: 360px;">
                 <div class="note-head">
                     <span class="confirm-ico" id="confirm-ico" data-ico="info" aria-hidden="true"></span>
                     <span class="note-date" id="confirm-title-lbl" data-i18n="calendar.confirmDeleteTitle">Confirm Deletion</span>
@@ -2667,7 +2667,7 @@
 
         <!-- ═══ FIRST-RUN ONBOARDING MODAL ═════════════════════════════ -->
         <div class="onb-overlay" id="onb-overlay" hidden>
-            <div class="onb-modal" role="dialog" aria-modal="true" aria-labelledby="onb-step1-title">
+            <div class="onb-modal" id="onb-modal" role="dialog" aria-modal="true" aria-labelledby="onb-step1-title" tabindex="-1">
                 <div class="onb-head">
                     <div class="onb-brand">
                         <img src="../assets/images/icon.png" alt="" draggable="false" />

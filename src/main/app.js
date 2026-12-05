@@ -1966,6 +1966,12 @@
         syncOnboardingControls();
         setOnboardingStep(0);
         overlay.hidden = false;
+        // Every onboarding step is a set of choices, so the keyboard starts on
+        // the dialog and Tab reaches them, instead of the focus staying on the
+        // window body behind the overlay.
+        requestAnimationFrame(() => {
+            document.getElementById("onb-modal")?.focus();
+        });
     }
 
     function closeOnboarding() {
@@ -5756,6 +5762,21 @@
         }
     }
 
+    /**
+     * Show the confirmation modal and put the keyboard on it.
+     *
+     * The dialog takes focus instead of the OK button: the button would also
+     * fire on Space, while the dialog leaves Space inert and requires an
+     * explicit Enter or click to run the action.
+     */
+    function revealConfirmModal() {
+        const overlay = document.getElementById("confirm-overlay");
+        overlay.classList.add("open");
+        requestAnimationFrame(() => {
+            document.getElementById("confirm-modal")?.focus();
+        });
+    }
+
     function showConfirmModal(key) {
         eventDeleteKey = key;
         confirmCustomCallback = null;
@@ -5763,7 +5784,7 @@
         document.getElementById("confirm-msg-lbl").textContent = window.ccI18n.t("calendar.confirmDeleteMsg");
         document.getElementById("confirm-ok").textContent = window.ccI18n.t("calendar.delete");
         setConfirmIcon("trash");
-        document.getElementById("confirm-overlay").classList.add("open");
+        revealConfirmModal();
     }
 
     /**
@@ -5780,7 +5801,7 @@
         document.getElementById("confirm-msg-lbl").textContent = msg;
         document.getElementById("confirm-ok").textContent = okText;
         setConfirmIcon(icon);
-        document.getElementById("confirm-overlay").classList.add("open");
+        revealConfirmModal();
     }
 
     function closeConfirmModal() {
@@ -5806,6 +5827,22 @@
     document.getElementById("confirm-close").addEventListener("click", closeConfirmModal);
     document.getElementById("confirm-overlay").addEventListener("click", (e) => {
         if (e.target === e.currentTarget) closeConfirmModal();
+    });
+    // The dialog had no keyboard path: Escape did nothing and Enter never
+    // reached the OK button. Both now work, matching the alarm confirmation
+    // dialog. Focus starts on the dialog itself rather than on OK, so Space
+    // cannot fire the action and only an explicit Enter or click does.
+    document.addEventListener("keydown", (e) => {
+        const overlay = document.getElementById("confirm-overlay");
+        if (!overlay.classList.contains("open") || e.defaultPrevented || e.isComposing) return;
+        if (e.target.closest?.("select:open")) return;
+        if (e.key === "Escape") {
+            e.preventDefault();
+            closeConfirmModal();
+        } else if (e.key === "Enter") {
+            e.preventDefault();
+            document.getElementById("confirm-ok").click();
+        }
     });
 
     // ── Dashboard: Agenda (upcoming notes) + Today stats ──────────

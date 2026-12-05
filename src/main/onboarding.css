@@ -29,6 +29,12 @@
     color: var(--text-hi);
 }
 
+/* The dialog receives focus on open, so it must not outline the whole panel;
+   its buttons keep their own focus ring. */
+.onb-modal:focus {
+    outline: none;
+}
+
 .onb-head {
     display: flex;
     align-items: center;
