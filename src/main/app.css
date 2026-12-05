@@ -1270,6 +1270,13 @@
         opacity: 0.45;
         pointer-events: none;
     }
+    /* Keyboard focus: the same accent language as a selected day, drawn
+       outside the cell so it never fights the today or sel styles. */
+    .cal-day:focus-visible {
+        outline: 1px solid var(--border-active);
+        outline-offset: 1px;
+        box-shadow: var(--glow-xs);
+    }
     .cal-day.today {
         /* The raised key: top-lit gradient face, a white-lit top edge,
            a real drop shadow lifting it off the engraved field, plus the

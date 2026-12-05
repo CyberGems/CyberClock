@@ -5502,6 +5502,11 @@
                 const cell = document.createElement("div");
                 cell.className = "cal-day";
                 cell.textContent = d;
+                // Days must be reachable and operable from the keyboard: a div
+                // with only a click handler cannot be focused, and the README
+                // documented Enter/Space on a focused day that never worked.
+                cell.setAttribute("role", "button");
+                cell.tabIndex = 0;
                 const key = isoKey(y, m, d);
                 if (
                     y === today.getFullYear() &&
@@ -5522,6 +5527,24 @@
                     cell.classList.add("sel");
                     selDate = key;
                     openNoteModal(cy, cm, cd);
+                });
+                // Enter and Space behave like the click, which is what the
+                // README always claimed. Arrow keys move between days so the
+                // grid is usable without the mouse; Escape leaves the grid.
+                cell.addEventListener("keydown", (event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        cell.click();
+                        return;
+                    }
+                    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+                    if (!step) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const days = Array.from(cell.parentElement.querySelectorAll(".cal-day:not(.om)"));
+                    const target = days[days.indexOf(cell) + step];
+                    if (target) target.focus();
                 });
                 cell.addEventListener("contextmenu", (e) => {
                     e.preventDefault();
