@@ -79,8 +79,9 @@ jobs:
             exit 1
           }
 
-      - name: Find the dev server port
-        id: port
+      # The check derives the dev server origin from the mini clock target; this
+      # step only fails early with a clear message if that window never opened.
+      - name: Wait for the mini clock window
         shell: pwsh
         run: |
           $targets = Invoke-RestMethod -Uri 'http://127.0.0.1:9222/json/list'
@@ -89,13 +90,10 @@ jobs:
             Write-Host '::error::The mini clock window never appeared.'
             exit 1
           }
-          $origin = ([uri]$mini.url).GetLeftPart([System.UriPartial]::Authority)
-          "origin=$origin" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          Write-Host "Dev server origin: $origin"
 
       - name: Read the suite rows
         shell: pwsh
-        run: node scripts/check-tray-rows.mjs --url "${{ steps.port.outputs.origin }}/tray/menu.html"
+        run: node scripts/check-tray-rows.mjs
 
       - name: Report failure logs
         if: failure()

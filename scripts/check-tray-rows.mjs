@@ -1,18 +1,23 @@
 /**
  * Read the real tray menu rows through the DevTools protocol.
  *
- * The custom tray menu only exists after a right click on the native tray icon,
- * which no script can produce. Its window is created on demand from
- * `src/tray/menu.html`, so this loads that exact page in a fresh target, runs its
- * own scripts, and reads `#tray-suite-list`. That is the same markup, the same
- * catalog and the same `renderTraySuiteApps`, with only the IPC that positions
- * the popup missing.
+ * The tray popup is a native window created on demand by the right-click
+ * handler. This opens it the way a user does, posting the same message Explorer
+ * posts to the icon's owner window, and reads `#tray-suite-list` from the
+ * resulting target. When that is unavailable it falls back to the debug-only
+ * command, which calls the same `show_tray_menu_at` function but skips the icon
+ * event.
  *
  * Requires the app to be running with `--remote-debugging-port=9222`, which is
  * what `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` supplies in development.
  *
- * Usage: node scripts/check-tray-rows.mjs [--port 9222]
+ * Usage: node scripts/check-tray-rows.mjs [--url <menu.html url>] [--port 9222]
+ *
+ * `--url` is optional: without it the dev server origin is read from the running
+ * mini clock, which is where the real popup loads its page from anyway.
  */
+import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import http from 'node:http';
 import https from 'node:https';
 
@@ -21,13 +26,7 @@ const portIndex = args.indexOf('--port');
 const port = portIndex === -1 ? 9222 : Number(args[portIndex + 1]);
 const base = `http://127.0.0.1:${port}`;
 const urlIndex = args.indexOf('--url');
-if (urlIndex === -1) {
-  console.error('usage: node scripts/check-tray-rows.mjs --url <menu.html url> [--port 9222]');
-  process.exit(1);
-}
-const menuUrl = args[urlIndex + 1];
-/** The About page lives beside the menu on the same dev server. */
-const aboutUrl = new URL('about/index.html', menuUrl).href;
+const menuUrlArg = urlIndex === -1 ? null : args[urlIndex + 1];
 
 /** The catalog languages every row must resolve. */
 const LANGUAGES = ['en', 'es', 'de', 'fr', 'it', 'pt'];
@@ -68,6 +67,32 @@ function request(path, method = 'GET') {
   });
 }
 const endpoint = request;
+
+const here = fileURLToPath(new URL('.', import.meta.url));
+const pressScript = `${here}press-tray-icon.ps1`;
+
+/**
+ * Press the tray icon the way Explorer does, from Windows PowerShell.
+ *
+ * `windowsHide` matters: a visible console window takes focus, and the popup
+ * hides itself as soon as it loses focus.
+ */
+function pressTrayIcon() {
+  return new Promise((resolve, reject) => {
+    execFile(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', pressScript],
+      { windowsHide: true, timeout: 20000 },
+      (error, stdout, stderr) => {
+        if (error) {
+          reject(new Error((stderr || stdout || error.message).trim()));
+          return;
+        }
+        resolve(stdout.trim());
+      },
+    );
+  });
+}
 
 /** One CDP session over the page websocket. */
 class Session {
@@ -159,7 +184,7 @@ async function openAppWindow() {
   if (!app) throw new Error('the mini clock window is not open; start the app first');
   const session = await connect(app.webSocketDebuggerUrl);
   await session.send('Runtime.enable');
-  return { session, targetId: app.id, browser: version.Browser };
+  return { session, targetId: app.id, browser: version.Browser, url: app.url };
 }
 
 /**
@@ -252,6 +277,40 @@ async function openAppSurface(session, { resetCommand, resetMessage, command, me
 }
 
 /**
+ * Open the popup by pressing the icon, then attach to the window it created.
+ *
+ * This is the shipped path: `TrayIconEvent::Click { Right, Up }` → the handler in
+ * `lib.rs` → `show_tray_menu_at`. The message is posted by
+ * `scripts/press-tray-icon.ps1`, which targets the `tray_icon_app` window that the
+ * tray library owns, so no notification-area enumeration is involved.
+ */
+async function openTrayThroughIcon({ expectedSuffix, probe }) {
+  // The handler toggles: a popup left visible would be dismissed, not opened.
+  await hideThroughHost('tray_menu');
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  await pressTrayIcon();
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    const targets = await endpoint('/json/list');
+    const match = targets.find(
+      (item) => item.type === 'page' && String(item.url).includes(expectedSuffix),
+    );
+    if (match) {
+      const view = await connect(match.webSocketDebuggerUrl);
+      await view.send('Runtime.enable');
+      for (let wait = 0; wait < 60; wait += 1) {
+        const ready = await view.evaluate(probe);
+        if (ready) return { session: view, targetId: match.id, via: 'icon press' };
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+      view.socket.close();
+      return { error: 'the popup opened but never finished loading its suite scripts' };
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  return { error: 'the icon press did not create a tray_menu window' };
+}
+
+/**
  * Read the suite rows from either surface.
  *
  * The tray renders every sister app as a name plus a one-line label. About shows
@@ -294,7 +353,8 @@ async function checkSurface({ host, label, open, fallbackUrl, expectedSuffix, pr
   const opened = await open();
   let session;
   let targetId;
-  let mode = 'native window';
+  const native = Boolean(opened.session);
+  const mode = opened.via ? `native window via ${opened.via}` : 'native window';
   if (opened.session) {
     session = opened.session;
     targetId = opened.targetId;
@@ -303,9 +363,8 @@ async function checkSurface({ host, label, open, fallbackUrl, expectedSuffix, pr
     const page = await openMenuTarget(fallbackUrl);
     session = page.session;
     targetId = page.targetId;
-    mode = 'page';
   }
-  console.log(`${label} mode: ${mode}`);
+  console.log(`${label} mode: ${native ? mode : 'page'}`);
 
   let failed = 0;
   try {
@@ -404,7 +463,7 @@ async function checkSurface({ host, label, open, fallbackUrl, expectedSuffix, pr
     // down: `hide_window('about')` closes that webview, and a socket to a window
     // being destroyed never acknowledges anything. A destroyed target is also
     // why the next run must recreate it, which is what `open_window` does.
-    if (mode === 'native window') {
+    if (native) {
       await hideThroughHost(label === 'ABOUT' ? 'about' : 'tray_menu');
     } else {
       await request(`/json/close/${targetId}`).catch(() => {});
@@ -415,6 +474,13 @@ async function checkSurface({ host, label, open, fallbackUrl, expectedSuffix, pr
 }
 
 const host = await openAppWindow();
+
+// Without --url, derive the dev server origin from the mini clock's own address:
+// the popup and the About page are served from the same root, so a run needs no
+// knowledge of the Vite port.
+const origin = new URL(host.url).origin;
+const menuUrl = menuUrlArg ?? `${origin}/tray/menu.html`;
+const aboutUrl = `${origin}/about/index.html`;
 
 /**
  * Hide a window the way a user would, from the app window.
@@ -460,14 +526,23 @@ let failures = 0;
 failures += await checkSurface({
   host,
   label: 'TRAY',
-  open: () =>
-    openAppSurface(host.session, {
+  open: async () => {
+    // The icon press is the real path. Fall back to the debug command only when
+    // it cannot work here; the printed mode tells the two runs apart.
+    const pressed = await openTrayThroughIcon({
+      expectedSuffix: '/tray/menu.html',
+      probe: `!!document.getElementById('tray-suite-list') && !!window.ccI18n`,
+    });
+    if (pressed.session) return pressed;
+    console.log(`TRAY note: icon press unavailable (${pressed.error}); using the debug command`);
+    return openAppSurface(host.session, {
       resetCommand: 'hide_tray_menu',
       command: 'debug_show_tray_menu',
       message: { anchorX: 0, anchorY: 0 },
       expectedSuffix: '/tray/menu.html',
       probe: `!!document.getElementById('tray-suite-list') && !!window.ccI18n`,
-    }),
+    });
+  },
   fallbackUrl: menuUrl,
   expectedSuffix: '/tray/menu.html',
   probe: `!!document.getElementById('tray-suite-list') && !!window.ccI18n`,
