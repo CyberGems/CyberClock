@@ -1071,7 +1071,9 @@ window.ccLocales = {
         "settings.search.count_one": "{count} setting found",
         "settings.search.count_other": "{count} settings found",
         "settings.backup.importedSounds_one": "{count} custom sound restored",
-        "settings.backup.importedSounds_other": "{count} custom sounds restored"
+        "settings.backup.importedSounds_other": "{count} custom sounds restored",
+        "settings.backup.badgeZip": "with sounds",
+        "settings.backup.badgeJson": "settings only"
     },
     "es": {
         "suiteAppShort.cyberclock": "Reloj de escritorio",
@@ -2152,7 +2154,9 @@ window.ccLocales = {
         "settings.search.count_one": "{count} ajuste encontrado",
         "settings.search.count_other": "{count} ajustes encontrados",
         "settings.backup.importedSounds_one": "{count} sonido personalizado restaurado",
-        "settings.backup.importedSounds_other": "{count} sonidos personalizados restaurados"
+        "settings.backup.importedSounds_other": "{count} sonidos personalizados restaurados",
+        "settings.backup.badgeZip": "con sonidos",
+        "settings.backup.badgeJson": "solo ajustes"
     },
     "de": {
         "suiteAppShort.cyberclock": "Schreibtischuhr",
@@ -3225,7 +3229,9 @@ window.ccLocales = {
         "settings.search.count_one": "{count} Einstellung gefunden",
         "settings.search.count_other": "{count} Einstellungen gefunden",
         "settings.backup.importedSounds_one": "{count} eigener Ton wiederhergestellt",
-        "settings.backup.importedSounds_other": "{count} eigene Töne wiederhergestellt"
+        "settings.backup.importedSounds_other": "{count} eigene Töne wiederhergestellt",
+        "settings.backup.badgeZip": "mit Tönen",
+        "settings.backup.badgeJson": "nur Einstellungen"
     },
     "fr": {
         "suiteAppShort.cyberclock": "Horloge de bureau",
@@ -4306,7 +4312,9 @@ window.ccLocales = {
         "settings.search.count_one": "{count} réglage trouvé",
         "settings.search.count_other": "{count} réglages trouvés",
         "settings.backup.importedSounds_one": "{count} sonnerie personnalisée restaurée",
-        "settings.backup.importedSounds_other": "{count} sonneries personnalisées restaurées"
+        "settings.backup.importedSounds_other": "{count} sonneries personnalisées restaurées",
+        "settings.backup.badgeZip": "avec sonneries",
+        "settings.backup.badgeJson": "réglages seuls"
     },
     "it": {
         "suiteAppShort.cyberclock": "Orologio da scrivania",
@@ -5387,7 +5395,9 @@ window.ccLocales = {
         "settings.search.count_one": "{count} impostazione trovata",
         "settings.search.count_other": "{count} impostazioni trovate",
         "settings.backup.importedSounds_one": "{count} suono personalizzato ripristinato",
-        "settings.backup.importedSounds_other": "{count} suoni personalizzati ripristinati"
+        "settings.backup.importedSounds_other": "{count} suoni personalizzati ripristinati",
+        "settings.backup.badgeZip": "con suoni",
+        "settings.backup.badgeJson": "solo impostazioni"
     },
     "pt": {
         "suiteAppShort.cyberclock": "Relógio de mesa",
@@ -6468,6 +6478,8 @@ window.ccLocales = {
         "settings.search.count_one": "{count} configuração encontrada",
         "settings.search.count_other": "{count} configurações encontradas",
         "settings.backup.importedSounds_one": "{count} som personalizado restaurado",
-        "settings.backup.importedSounds_other": "{count} sons personalizados restaurados"
+        "settings.backup.importedSounds_other": "{count} sons personalizados restaurados",
+        "settings.backup.badgeZip": "com sons",
+        "settings.backup.badgeJson": "apenas ajustes"
     }
 };

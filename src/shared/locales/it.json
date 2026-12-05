@@ -1077,5 +1077,7 @@
     "settings.search.count_one": "{count} impostazione trovata",
     "settings.search.count_other": "{count} impostazioni trovate",
     "settings.backup.importedSounds_one": "{count} suono personalizzato ripristinato",
-    "settings.backup.importedSounds_other": "{count} suoni personalizzati ripristinati"
+    "settings.backup.importedSounds_other": "{count} suoni personalizzati ripristinati",
+    "settings.backup.badgeZip": "con suoni",
+    "settings.backup.badgeJson": "solo impostazioni"
 }

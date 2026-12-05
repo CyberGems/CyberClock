@@ -1077,5 +1077,7 @@
     "settings.search.count_one": "{count} réglage trouvé",
     "settings.search.count_other": "{count} réglages trouvés",
     "settings.backup.importedSounds_one": "{count} sonnerie personnalisée restaurée",
-    "settings.backup.importedSounds_other": "{count} sonneries personnalisées restaurées"
+    "settings.backup.importedSounds_other": "{count} sonneries personnalisées restaurées",
+    "settings.backup.badgeZip": "avec sonneries",
+    "settings.backup.badgeJson": "réglages seuls"
 }

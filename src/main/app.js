@@ -8834,12 +8834,27 @@
                 "font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-md);flex:1;";
             const kb = Math.max(1, Math.round((it.size || 0) / 1024));
             nm.textContent = `${autoBackupFriendlyName(it.name)}  ·  ${kb} KB`;
+            row.append(nm);
+            // Two snapshots from the same minute can differ in what they carry:
+            // the .zip holds the custom alarm sounds, the .json does not. Say
+            // which is which instead of leaving it to the extension.
+            const carriesSounds = /\.zip$/i.test(it.name);
+            const badge = document.createElement("span");
+            badge.style.cssText =
+                "font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.4px;" +
+                "padding:1px 6px;border-radius:4px;white-space:nowrap;" +
+                (carriesSounds
+                    ? "color:var(--accent-a);border:1px solid var(--border-active);"
+                    : "color:var(--text-lo);border:1px solid var(--border);");
+            badge.textContent = window.ccI18n.t(
+                carriesSounds ? "settings.backup.badgeZip" : "settings.backup.badgeJson",
+            );
             const btn = document.createElement("button");
             btn.className = "s-abtn";
             btn.type = "button";
             btn.textContent = restoreText;
             btn.addEventListener("click", () => restoreAutoBackupEntry(it.name));
-            row.append(nm, btn);
+            row.append(badge, btn);
             wrap.appendChild(row);
         });
     }

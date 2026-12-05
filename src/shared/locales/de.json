@@ -1069,5 +1069,7 @@
     "settings.search.count_one": "{count} Einstellung gefunden",
     "settings.search.count_other": "{count} Einstellungen gefunden",
     "settings.backup.importedSounds_one": "{count} eigener Ton wiederhergestellt",
-    "settings.backup.importedSounds_other": "{count} eigene Töne wiederhergestellt"
+    "settings.backup.importedSounds_other": "{count} eigene Töne wiederhergestellt",
+    "settings.backup.badgeZip": "mit Tönen",
+    "settings.backup.badgeJson": "nur Einstellungen"
 }
