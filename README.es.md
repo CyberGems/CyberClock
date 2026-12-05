@@ -174,7 +174,7 @@ La mayoría de las apps de reloj te muestran la hora y nada más. CyberClock tra
 - **Inicio automático con Windows:** inicio basado en el registro, ofrecido como opción en el propio instalador y sincronizado con el interruptor de Configuración (la app reconcilia ambos en cada arranque)
 - **Avisos de actualización:** búsqueda opcional al iniciar. Un aviso flotante muestra una vista previa de las notas bilingües y permite iniciar, cancelar o completar la actualización cuando quieras.
 - **Seis idiomas de interfaz:** inglés, español, alemán, francés, italiano y portugués de Brasil, con la lista de idiomas en un único registro y un guard de localización en CI
-- **Respaldo y Datos:** exporta o importa alarmas, notas, temporizadores y preferencias como JSON; copias automáticas rotatorias en cada inicio y antes de cada restauración, con carpeta propia y número de copias a conservar; restaura cualquier copia (antes se guarda una instantánea de seguridad), abre la carpeta de datos local o restablece los valores de fábrica desde una pestaña dedicada
+- **Respaldo y Datos:** exporta un único `.zip` con la configuración, las alarmas, las notas, los temporizadores y tus sonidos de alarma personalizados, e impórtalo de vuelta (las exportaciones JSON antiguas se siguen importando); copias automáticas rotatorias en cada inicio y antes de cada restauración, con carpeta propia y número de copias a conservar; restaura cualquier copia (antes se guarda una instantánea de seguridad), abre la carpeta de datos local o restablece los valores de fábrica desde una pestaña dedicada
 - **Ventana Acerca de accesible:** Acerca de estándar de la suite con enlaces, opciones de donación, apps destacadas de la suite, búsqueda de actualizaciones y entrada "Acerca de..." en todos los menús contextuales de widgets flotantes y Modo Mini. Cada uno de esos menús abre con el nombre del widget y CyberClock
 - **Bienvenida personalizada:** un nombre para mostrar opcional añade un saludo según la hora junto a la marca CyberClock cuando se abre el modo completo
 
@@ -229,7 +229,7 @@ CyberClock se abre en la vista completa del reloj; el icono de la bandeja lo man
 2. Cuando suene, toma un descanso de 5 minutos. Repite tres o cuatro veces antes de uno más largo.
 3. Haz clic derecho en el icono de la bandeja y elige **Nuevo Temporizador** para dejar la cuenta regresiva flotando sobre otras apps.
 
-Los ajustes, las notas, las alarmas y los temporizadores se guardan en tu PC y se pueden exportar como JSON. Cambia o desactiva el atajo global en **Configuración > General > Mostrar u ocultar el reloj**; el reloj mini no tiene atajos fijos y usa su menú contextual.
+Los ajustes, las notas, las alarmas y los temporizadores se guardan en tu PC y se pueden exportar en un único `.zip` que incluye además tus sonidos de alarma personalizados. Cambia o desactiva el atajo global en **Configuración > General > Mostrar u ocultar el reloj**; el reloj mini no tiene atajos fijos y usa su menú contextual.
 
 Consulta [¿Cómo se usa CyberClock?](https://github.com/CyberGems/CyberClock/wiki/How-Do-You-Use-es) para ver ejemplos cotidianos y las guías completas.
 
