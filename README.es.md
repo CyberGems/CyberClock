@@ -355,11 +355,12 @@ los antiguos temas de 5 skins migran automáticamente a su tinte heredero.
 | Atajo | Acción |
 |---|---|
 | `Alt+Shift+C` (predeterminado, global) | Muestra u oculta el reloj en su modo actual |
-| `Intro` o `Espacio` | Abre el día del calendario enfocado |
-| `Ctrl+Intro` (editor de notas) | Guarda la nota del día abierta |
-| `Espacio` (vista Relajación) | Reproduce o pausa el paisaje sonoro |
+| `Intro` (editor de notas) | Guarda la nota del día abierta; `Mayús+Intro` inserta un salto de línea |
+| `Espacio` (vista Relajación) | Reproduce o pausa el paisaje sonoro, salvo que el foco esté en un botón o campo |
+| `Ctrl+Intro` (tarjeta de pista de Relax) | Reproduce o añade ese paisaje sonoro |
 | `Ctrl+F` (Configuración) | Enfoca Buscar ajustes |
-| `Escape` | Limpia una búsqueda de ajustes activa; de lo contrario, cierra Configuración, los diálogos y los editores |
+| `Intro` o `Flecha abajo` (búsqueda de ajustes) | Abre el primer resultado o recorre la lista |
+| `Escape` | Limpia una búsqueda de ajustes que tenga texto; si no, cierra Configuración, los diálogos y los editores |
 
 Cambia o desactiva el atajo global en **Configuración > General > Mostrar u ocultar el reloj**. El reloj mini no tiene atajos fijos: todo está disponible desde su menú contextual y desde el menú de la bandeja. Referencia completa: [Atajos de teclado](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts-es).
 

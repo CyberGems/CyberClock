@@ -357,11 +357,12 @@ Found a wording issue or a better translation? Open a pull request against one l
 | Shortcut | Action |
 |---|---|
 | `Alt+Shift+C` (default, global) | Show / hide the clock in its current mode |
-| `Enter` or `Space` | Open the focused calendar day |
-| `Ctrl+Enter` (note editor) | Save the open day note |
-| `Space` (Relax view) | Play / pause the soundscape |
+| `Enter` (note editor) | Save the open day note; `Shift+Enter` inserts a line break |
+| `Space` (Relax view) | Play / pause the soundscape, unless focus is in a button or field |
+| `Ctrl+Enter` (Relax track card) | Play or add that soundscape |
 | `Ctrl+F` (Settings) | Focus Search settings |
-| `Escape` | Clear an active settings search, otherwise close the settings panel, dialogs and editors |
+| `Enter` or `Arrow Down` (Settings search) | Open the first result or move through the list |
+| `Escape` | Clear a settings search that has text, otherwise close the settings panel, dialogs and editors |
 
 Change or disable the global hotkey in **Settings > General > Show / Hide Clock**. The mini clock has no fixed shortcuts; everything is available from its right-click menu and the tray menu. Full reference: [Keyboard Shortcuts](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts).
 
