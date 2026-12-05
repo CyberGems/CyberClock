@@ -6823,21 +6823,6 @@ fn show_initial_window(app: &AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    // Debug builds only. The tray check needs WebView2's DevTools port, and the
-    // one fact its CI job could never see from the outside is whether the
-    // variable reached this process at all. Log it before any window exists, so
-    // the line predates the browser it is meant to explain.
-    #[cfg(debug_assertions)]
-    match std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS") {
-        Ok(value) if value.contains("remote-debugging-port") => {
-            log::info!("debug: WebView2 browser arguments {:?}", value)
-        }
-        Ok(value) => log::warn!(
-            "debug: WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS is set without a debugging port: {:?}",
-            value
-        ),
-        Err(_) => log::warn!("debug: WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS is not set"),
-    }
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             // Focus existing window when second instance is launched
@@ -6874,6 +6859,22 @@ pub fn run() {
         .manage(AlarmState::default())
         .manage(UpdaterState::default())
         .setup(|app| {
+            // Debug builds only. The tray check needs WebView2's DevTools port,
+            // and whether the variable reached this process at all is the one
+            // fact its CI job cannot see from the outside. Logged first, before
+            // this setup creates a window, so the line explains the browser
+            // rather than trailing it.
+            #[cfg(debug_assertions)]
+            match std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS") {
+                Ok(value) if value.contains("remote-debugging-port") => {
+                    info!("debug: WebView2 browser arguments {:?}", value)
+                }
+                Ok(value) => warn!(
+                    "debug: WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS is set without a debugging port: {:?}",
+                    value
+                ),
+                Err(_) => warn!("debug: WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS is not set"),
+            }
             // Setup tray icon
             setup_tray(app.handle())?;
 
