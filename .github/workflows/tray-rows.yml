@@ -13,9 +13,17 @@ name: Tray rows
 # exposes the port. Do not add it back to push/PR before a green run exists:
 # a permanently red job teaches people to ignore the checks.
 #
+# The one useful result a hosted run can still give is the cause, and the run
+# below prints it instead of guessing: whether a WebView2 runtime is installed,
+# which browser arguments the process actually received, and whether any
+# msedgewebview2 process exists at all. A self-hosted Windows runner skips the
+# whole question: set `runs-on` to that label once it is registered (there is no
+# self-hosted runner on the repository today).
+#
 # The check itself is verified locally: five consecutive runs against the mini
 # clock, with the About window already open, all printed
-# "TRAY mode: native window" and "ABOUT mode: native window" and passed.
+# "TRAY mode: native window via icon press" and "ABOUT mode: native window" and
+# passed.
 on:
   workflow_dispatch:
 
@@ -47,6 +55,22 @@ jobs:
 
       # The popup only exists in a debug build, and only that build exposes the
       # command this check calls.
+      - name: Post the runtime facts
+        shell: pwsh
+        run: |
+          # The hosted image keeps WebView2 somewhere under Program Files; a
+          # missing runtime would explain a dev server with no browser process,
+          # so record what is actually installed before blaming the check.
+          $keys = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}',
+                  'HKLM:\SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          foreach ($key in $keys) {
+            $item = Get-ItemProperty -Path $key -ErrorAction SilentlyContinue
+            if ($item) { Write-Host "WebView2 runtime $($item.pv) at $key" }
+          }
+          Get-ChildItem 'C:\Program Files (x86)\Microsoft\EdgeWebView\Application' -ErrorAction SilentlyContinue |
+            ForEach-Object { Write-Host "WebView2 folder: $($_.Name)" }
+          Write-Host "Session: $env:SESSIONNAME"
+
       - name: Start the debug build with remote debugging
         shell: pwsh
         env:
@@ -74,6 +98,13 @@ jobs:
           }
           if ((Get-Date) -ge $deadline) {
             Write-Host '::error::The app never opened its DevTools endpoint.'
+            $browsers = Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" -ErrorAction SilentlyContinue
+            if ($browsers) {
+              Write-Host "msedgewebview2 processes: $($browsers.Count)"
+              $browsers | ForEach-Object { Write-Host "  $($_.ProcessId): $($_.CommandLine)" }
+            } else {
+              Write-Host 'No msedgewebview2 process exists: the runtime never started.'
+            }
             Get-Content dev.log -Tail 60 -ErrorAction SilentlyContinue
             Get-Content dev.err -Tail 60 -ErrorAction SilentlyContinue
             exit 1
