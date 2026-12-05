@@ -15,7 +15,8 @@
     "installer-graphics": "node scripts/generate-installer-graphics.mjs",
     "installer-header": "python scripts/generate-installer-art.py src-tauri/icons/icon.png src-tauri/nsis installerHeader --header",
     "tray:check": "node scripts/check-tray-rows.mjs",
-    "tray:check:local": "pwsh -NoProfile -File scripts/run-tray-check.ps1"
+    "tray:check:local": "pwsh -NoProfile -File scripts/run-tray-check.ps1",
+    "backup:cloud": "pwsh -NoProfile -File scripts/backup-to-cloud.ps1"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.0",
