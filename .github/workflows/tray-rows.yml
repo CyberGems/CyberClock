@@ -18,15 +18,19 @@ name: Tray rows
 # the check, and nothing in this repository can change it.
 #
 # The fix is a self-hosted Windows runner, where the same build is verified
-# locally. Register one and point `runs-on` at its label; there is none on the
-# repository today (`gh api repos/:owner/:repo/actions/runners` returns 0), so
-# this stays on workflow_dispatch and must not go back to push/PR before a green
-# run exists: a permanently red job teaches people to ignore the checks.
+# locally. Register it, then define the repository variable TRAY_ROWS_RUNNER
+# with its label; the job below reads that variable and falls back to
+# windows-latest, which is known to fail, when it is unset.
+#
+# There is no self-hosted runner on the repository today
+# (`gh api repos/:owner/:repo/actions/runners` returns 0), so this stays on
+# workflow_dispatch and must not go back to push/PR before a green run exists:
+# a permanently red job teaches people to ignore the checks.
 #
 # The check itself is verified locally: repeated runs against the mini clock,
 # with the About window already open, print
-# "TRAY mode: native window via icon press" and "ABOUT mode: native window" and
-# pass.
+# "TRAY mode: native window via icon press", "ABOUT mode: native window",
+# "ICON PASS toggle" and "ICON PASS left click", and pass.
 on:
   workflow_dispatch:
 
@@ -35,7 +39,12 @@ permissions:
 
 jobs:
   tray-rows:
-    runs-on: windows-latest
+    # A self-hosted runner needs an interactive desktop session: the tray and its
+    # WebView2 both live there, and the hosted image starts the browser without
+    # the debugging port for reasons outside this repository. To use one, define
+    # the repository variable TRAY_ROWS_RUNNER with its label; without it the job
+    # keeps targeting windows-latest, which is known to fail.
+    runs-on: ${{ vars.TRAY_ROWS_RUNNER || 'windows-latest' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
