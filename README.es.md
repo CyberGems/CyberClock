@@ -355,6 +355,7 @@ los antiguos temas de 5 skins migran automáticamente a su tinte heredero.
 | Atajo | Acción |
 |---|---|
 | `Alt+Shift+C` (predeterminado, global) | Muestra u oculta el reloj en su modo actual |
+| `Intro` o `Espacio` (día del calendario) | Abre el día enfocado; las flechas se mueven entre días |
 | `Intro` (editor de notas) | Guarda la nota del día abierta; `Mayús+Intro` inserta un salto de línea |
 | `Espacio` (vista Relajación) | Reproduce o pausa el paisaje sonoro, salvo que el foco esté en un botón o campo |
 | `Ctrl+Intro` (tarjeta de pista de Relax) | Reproduce o añade ese paisaje sonoro |
