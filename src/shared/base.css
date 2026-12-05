@@ -114,9 +114,9 @@ body {
   box-shadow: var(--glow-xs);
 }
 .titlebar .wm-btn.close:hover {
-  color: #ff4466;
-  border-color: #ff4466;
-  box-shadow: 0 0 8px rgba(255,68,102,0.6);
+  color: var(--danger-a);
+  border-color: var(--danger-a);
+  box-shadow: 0 0 8px rgba(var(--rgb-danger), 0.6);
 }
 
 /* ── Neon Button ────────────────────────────────────────── */
@@ -158,10 +158,10 @@ body {
   border-color: var(--border-active);
 }
 .btn.danger {
-  border-color: rgba(255,68,68,0.5);
-  color: #ff4444;
+  border-color: rgba(var(--rgb-danger), 0.5);
+  color: var(--danger-a);
 }
-.btn.danger:hover { box-shadow: 0 0 12px rgba(255,68,68,0.5); }
+.btn.danger:hover { box-shadow: 0 0 12px rgba(var(--rgb-danger), 0.5); }
 
 /* Large action button */
 .btn-xl {

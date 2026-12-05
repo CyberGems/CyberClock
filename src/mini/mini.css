@@ -2327,14 +2327,14 @@
     }
     .mini-tip-edit-btn.delete {
         padding: 4px 8px;
-        background: rgba(239, 68, 68, 0.15);
-        border-color: rgba(239, 68, 68, 0.35);
-        color: #f87171;
+        background: rgba(var(--rgb-danger), 0.15);
+        border-color: rgba(var(--rgb-danger), 0.35);
+        color: var(--danger-text);
         font-size: 12px;
     }
     .mini-tip-edit-btn.delete:hover {
-        background: rgba(239, 68, 68, 0.3);
-        border-color: #ef4444;
+        background: rgba(var(--rgb-danger), 0.3);
+        border-color: var(--danger-a);
     }
     .mini-tip[data-design="4"] .mini-tip-textarea {
         background: rgba(255, 255, 255, 0.6);

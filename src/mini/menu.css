@@ -330,6 +330,13 @@
     #cc-grad-menu .g1 {
         stop-color: var(--accent-c);
     }
+    /* Danger stays fixed, independent of the tint. */
+    #cc-grad-danger .dg0 {
+        stop-color: var(--danger-text);
+    }
+    #cc-grad-danger .dg1 {
+        stop-color: var(--danger-a);
+    }
     .ctx-item .label {
         flex: 1;
     }
@@ -361,8 +368,8 @@
         transition: background 0.15s ease, box-shadow 0.15s ease;
     }
     .ctx-item.muted .audio-dot {
-        background: #ef4444;
-        box-shadow: 0 0 6px rgba(239, 68, 68, 0.6);
+        background: var(--danger-a);
+        box-shadow: 0 0 6px rgba(var(--rgb-danger), 0.6);
     }
     .ctx-item.muted .ico .cc-ico {
         stroke: url(#cc-grad-danger);
@@ -397,8 +404,8 @@
     .ctx-item.danger .ico .cc-ico,
     .ctx-item.danger .ico .cc-ico-fx {
         stroke: url(#cc-grad-danger);
-        color: #ff5577;
-        filter: drop-shadow(0 0 3px rgba(255, 68, 102, 0.55));
+        color: var(--danger-a);
+        filter: drop-shadow(0 0 3px rgba(var(--rgb-danger), 0.55));
     }
     .ctx-item.danger:hover .cc-ico,
     .ctx-item.danger:hover .cc-ico-fx {

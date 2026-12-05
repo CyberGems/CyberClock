@@ -349,13 +349,13 @@
     .tbar-more-item.close-item:hover,
     .tbar-more-item.close-item:focus,
     .tbar-more-item.close-item:focus-visible {
-        background: rgba(255, 68, 102, 0.18);
+        background: rgba(var(--rgb-danger), 0.18);
         color: var(--text-hi);
         outline: none;
     }
     .tbar-more-item.close-item .cc-ico {
-        color: #ff4466;
-        filter: drop-shadow(0 0 5px rgba(255, 61, 102, 0.6));
+        color: var(--danger-a);
+        filter: drop-shadow(0 0 5px rgba(var(--rgb-danger), 0.6));
     }
     .tbar-more-item .ico {
         display: inline-flex;
@@ -367,11 +367,12 @@
         opacity: 0.85;
     }
     /* Donate keeps its red heart as the only accent; the label reads
-       neutral like every other item. */
+       neutral like every other item. This is the heart's own red, not a
+       destructive cue, so it stays out of the danger family. */
     .tbar-more-item.donate-item:hover,
     .tbar-more-item.donate-item:focus,
     .tbar-more-item.donate-item:focus-visible {
-        background: rgba(255, 68, 102, 0.16);
+        background: rgba(255, 61, 102, 0.16);
         color: var(--text-hi);
         outline: none;
     }
@@ -611,6 +612,10 @@
     /* Gradient stops follow the active theme */
     #cc-grad-main .g0 { stop-color: var(--accent-a); }
     #cc-grad-main .g1 { stop-color: var(--accent-c); }
+    /* Danger gradient stops read the fixed danger triplet, so the icon never
+       drifts with the accent tint. */
+    #cc-grad-danger .dg0 { stop-color: var(--danger-text); }
+    #cc-grad-danger .dg1 { stop-color: var(--danger-a); }
 
     /* Base: duotone stroke + neon glow */
     .cc-ico {
@@ -669,14 +674,14 @@
     }
     /* Destructive commands retain their existing danger treatment. */
     .cc-ico.danger {
-        filter: drop-shadow(0 0 3px rgba(255, 68, 102, 0.45));
+        filter: drop-shadow(0 0 3px rgba(var(--rgb-danger), 0.45));
     }
     .s-fclr .cc-ico { filter: none; }
     .s-fclr .cc-ico [stroke] { stroke: currentColor !important; }
     .s-fclr:hover .cc-ico {
         transform: scale(1.15);
-        filter: drop-shadow(0 0 6px rgba(255, 68, 102, 0.8))
-                drop-shadow(0 0 12px rgba(255, 68, 102, 0.35));
+        filter: drop-shadow(0 0 6px rgba(var(--rgb-danger), 0.8))
+                drop-shadow(0 0 12px rgba(var(--rgb-danger), 0.35));
     }
     .s-fclr:hover .cc-ico path[stroke],
     .s-fclr:hover .cc-ico circle[stroke] {
@@ -1796,8 +1801,8 @@
         text-shadow: 0 0 6px rgba(255, 170, 51, 0.4);
     }
     .note-char-counter.limit {
-        color: #ff4466;
-        text-shadow: 0 0 6px rgba(255, 68, 102, 0.5);
+        color: var(--danger-a);
+        text-shadow: 0 0 6px rgba(var(--rgb-danger), 0.5);
     }
     .note-spacer {
         flex: 1;
@@ -1847,15 +1852,15 @@
         transform: translateY(-1px);
     }
     .note-btn.danger {
-        background: rgba(255, 68, 68, 0.08);
-        border-color: rgba(255, 68, 68, 0.35);
-        color: #ff6688;
+        background: rgba(var(--rgb-danger), 0.08);
+        border-color: rgba(var(--rgb-danger), 0.35);
+        color: var(--danger-text);
     }
     .note-btn.danger:hover {
-        background: rgba(255, 68, 68, 0.2);
-        color: #ff4466;
-        border-color: #ff4466;
-        box-shadow: 0 0 14px rgba(255, 68, 68, 0.35);
+        background: rgba(var(--rgb-danger), 0.2);
+        color: var(--danger-a);
+        border-color: var(--danger-a);
+        box-shadow: 0 0 14px rgba(var(--rgb-danger), 0.35);
         transform: translateY(-1px);
     }
     .note-btn:disabled,
@@ -1895,9 +1900,9 @@
         color: var(--accent-a);
     }
     .note-btn.danger .btn-kbd {
-        background: rgba(255, 68, 68, 0.16);
-        border-color: rgba(255, 102, 136, 0.45);
-        color: #ff8aa2;
+        background: rgba(var(--rgb-danger), 0.16);
+        border-color: rgba(var(--rgb-danger), 0.45);
+        color: var(--danger-text);
     }
 
     /* ════════════════════════════════════════════════════
@@ -1972,7 +1977,7 @@
         text-shadow:
             0 -1px 1px rgba(0, 0, 0, 0.7),
             0 1px 0 rgba(255, 255, 255, 0.08),
-            0 0 10px rgba(255, 68, 68, 0.35);
+            0 0 10px rgba(var(--rgb-danger), 0.35);
     }
     .t-seg-wrap {
         display: flex;
@@ -2025,13 +2030,13 @@
         }
     }
     .t-display.warn .t-seg {
-        color: #ff4444;
+        color: var(--danger-a);
         text-shadow:
-            0 0 24px #ff4444,
-            0 0 48px rgba(255, 68, 68, 0.4);
+            0 0 24px var(--danger-a),
+            0 0 48px rgba(var(--rgb-danger), 0.4);
     }
     .t-display.warn .t-colon {
-        color: #ff4444;
+        color: var(--danger-a);
     }
     /* Untouched rest state: all-zero digits that were never started read
        as placeholder — dimmed color, no glow, quiet borders. */
@@ -2097,7 +2102,7 @@
     }
     .t-display.warn .t-ms,
     .t-display.warn .t-dot {
-        color: #ff4444;
+        color: var(--danger-a);
     }
 
     .t-prog-wrap {
@@ -2323,11 +2328,11 @@
         pointer-events: none;
     }
     .abtn.red {
-        border-color: rgba(255, 68, 68, 0.45);
-        color: #ff4444;
+        border-color: rgba(var(--rgb-danger), 0.45);
+        color: var(--danger-a);
     }
     .abtn.red:hover {
-        box-shadow: 0 0 14px rgba(255, 68, 68, 0.4);
+        box-shadow: 0 0 14px rgba(var(--rgb-danger), 0.4);
     }
     /* Quiet secondary action (shuffle): same shape, no fill weight */
     .abtn.ghost {
@@ -3107,23 +3112,23 @@
         content: none;
     }
     .r-mute-btn-indicator {
-        color: #ff5577 !important;
-        border-color: rgba(255, 85, 119, 0.45) !important;
-        background: rgba(255, 85, 119, 0.12) !important;
+        color: var(--danger-a) !important;
+        border-color: rgba(var(--rgb-danger), 0.45) !important;
+        background: rgba(var(--rgb-danger), 0.12) !important;
         animation: r-mute-pulse 2s ease-in-out infinite;
     }
     .r-mute-btn-indicator:hover {
         color: #fff !important;
-        background: rgba(255, 85, 119, 0.28) !important;
-        border-color: rgba(255, 85, 119, 0.8) !important;
-        box-shadow: 0 0 12px rgba(255, 85, 119, 0.45) !important;
+        background: rgba(var(--rgb-danger), 0.28) !important;
+        border-color: rgba(var(--rgb-danger), 0.8) !important;
+        box-shadow: 0 0 12px rgba(var(--rgb-danger), 0.45) !important;
     }
     @keyframes r-mute-pulse {
         0%, 100% {
-            box-shadow: 0 0 4px rgba(255, 85, 119, 0.25);
+            box-shadow: 0 0 4px rgba(var(--rgb-danger), 0.25);
         }
         50% {
-            box-shadow: 0 0 12px rgba(255, 85, 119, 0.55);
+            box-shadow: 0 0 12px rgba(var(--rgb-danger), 0.55);
         }
     }
     .r-cta-wrap.is-disabled {
@@ -4172,9 +4177,9 @@
     .alarm-card-action.danger:hover,
     .alarm-icon-btn.danger:hover,
     .alarm-file-clear:hover {
-        color: #ff6680;
-        background: rgba(255, 70, 100, 0.1);
-        border-color: rgba(255, 70, 100, 0.25);
+        color: var(--danger-a);
+        background: rgba(var(--rgb-danger), 0.1);
+        border-color: rgba(var(--rgb-danger), 0.25);
     }
     .alarm-icon-btn .cc-ico,
     .alarm-card-action .cc-ico,
@@ -7208,14 +7213,14 @@
         transform: translateY(0);
     }
     .s-abtn.danger {
-        background: rgba(239, 68, 68, 0.08);
-        border: 1px solid rgba(239, 68, 68, 0.35);
-        color: #f87171;
+        background: var(--danger-dim);
+        border: 1px solid var(--danger-border);
+        color: var(--danger-a);
     }
     .s-abtn.danger:hover {
-        background: rgba(239, 68, 68, 0.18);
-        border-color: #ef4444;
-        box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+        background: rgba(var(--rgb-danger), 0.18);
+        border-color: var(--danger-a);
+        box-shadow: var(--danger-glow);
         color: #ffffff;
     }
     .s-flbl {
@@ -7233,8 +7238,8 @@
         font-size: calc(12px * var(--ui-scale));
     }
     .s-fclr:hover {
-        color: #f87171;
-        text-shadow: 0 0 6px rgba(239, 68, 68, 0.8);
+        color: var(--danger-text);
+        text-shadow: 0 0 6px rgba(var(--rgb-danger), 0.8);
     }
     .mini-zoom-options {
         display: flex;
@@ -7689,16 +7694,16 @@
         color: rgba(255, 100, 100, 0.9);
     }
     .ctx-item.danger:hover {
-        background: rgba(255, 68, 68, 0.12);
+        background: rgba(var(--rgb-danger), 0.12);
     }
     .ctx-item.danger .ico .cc-ico-fx {
         stroke: url(#cc-grad-danger);
-        filter: drop-shadow(0 0 3px rgba(255, 68, 102, 0.55));
+        filter: drop-shadow(0 0 3px rgba(var(--rgb-danger), 0.55));
     }
     .ctx-item.danger .ico .cc-ico {
         stroke: url(#cc-grad-danger);
-        color: #ff5577;
-        filter: drop-shadow(0 0 3px rgba(255, 68, 102, 0.55));
+        color: var(--danger-a);
+        filter: drop-shadow(0 0 3px rgba(var(--rgb-danger), 0.55));
     }
     .ctx-item.disabled {
         opacity: 0.36;
@@ -7780,8 +7785,8 @@
     }
     .agenda-del-btn:hover {
         opacity: 1 !important;
-        color: #ff4466;
-        background-color: rgba(255, 68, 102, 0.1);
+        color: var(--danger-a);
+        background-color: rgba(var(--rgb-danger), 0.1);
     }
     .agenda-del-btn .cc-ico {
         width: 12px;
@@ -8070,11 +8075,11 @@
         width: 19px;
         height: 19px;
         border-radius: 4px;
-        background: rgba(239, 68, 68, 0.16);
-        border: 1px solid rgba(239, 68, 68, 0.45);
-        color: #ef4444;
+        background: rgba(var(--rgb-danger), 0.16);
+        border: 1px solid rgba(var(--rgb-danger), 0.45);
+        color: var(--danger-a);
         font-size: 10px;
-        box-shadow: 0 0 6px rgba(239, 68, 68, 0.25);
+        box-shadow: 0 0 6px rgba(var(--rgb-danger), 0.25);
         vertical-align: middle;
     }
     .first-close-cards {
@@ -8210,20 +8215,20 @@
 
     /* Exit Card */
     .first-close-card.is-quit .first-close-card-ico {
-        background: rgba(239, 68, 68, 0.10);
-        color: #f87171;
-        border: 1px solid rgba(239, 68, 68, 0.28);
+        background: rgba(var(--rgb-danger), 0.10);
+        color: var(--danger-text);
+        border: 1px solid rgba(var(--rgb-danger), 0.28);
     }
     .first-close-card.is-quit:hover {
-        background: rgba(239, 68, 68, 0.08);
-        border-color: rgba(239, 68, 68, 0.55);
-        box-shadow: 0 0 16px rgba(239, 68, 68, 0.22);
+        background: rgba(var(--rgb-danger), 0.08);
+        border-color: rgba(var(--rgb-danger), 0.55);
+        box-shadow: 0 0 16px rgba(var(--rgb-danger), 0.22);
         transform: translateY(-1px);
     }
     .first-close-card.is-quit:hover .first-close-card-ico {
-        background: rgba(239, 68, 68, 0.24);
+        background: rgba(var(--rgb-danger), 0.24);
         color: #ffffff;
-        box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+        box-shadow: 0 0 12px rgba(var(--rgb-danger), 0.4);
     }
     .first-close-card.is-quit:hover .first-close-card-title {
         color: #ffffff;

@@ -294,24 +294,24 @@ button {
 }
 
 .btn-mute-indicator {
-    color: #ff5577 !important;
-    background: rgba(255, 85, 119, 0.12) !important;
-    box-shadow: inset 0 0 0 1px rgba(255, 85, 119, 0.45) !important;
+    color: var(--danger-a) !important;
+    background: rgba(var(--rgb-danger), 0.12) !important;
+    box-shadow: inset 0 0 0 1px rgba(var(--rgb-danger), 0.45) !important;
     animation: mute-pulse 2s ease-in-out infinite;
 }
 
 .btn-mute-indicator:hover {
     color: #fff !important;
-    background: rgba(255, 85, 119, 0.28) !important;
-    box-shadow: inset 0 0 0 1px rgba(255, 85, 119, 0.8), 0 0 8px rgba(255, 85, 119, 0.4) !important;
+    background: rgba(var(--rgb-danger), 0.28) !important;
+    box-shadow: inset 0 0 0 1px rgba(var(--rgb-danger), 0.8), 0 0 8px rgba(var(--rgb-danger), 0.4) !important;
 }
 
 @keyframes mute-pulse {
     0%, 100% {
-        box-shadow: inset 0 0 0 1px rgba(255, 85, 119, 0.4);
+        box-shadow: inset 0 0 0 1px rgba(var(--rgb-danger), 0.4);
     }
     50% {
-        box-shadow: inset 0 0 0 1px rgba(255, 85, 119, 0.8), 0 0 6px rgba(255, 85, 119, 0.4);
+        box-shadow: inset 0 0 0 1px rgba(var(--rgb-danger), 0.8), 0 0 6px rgba(var(--rgb-danger), 0.4);
     }
 }
 

@@ -56,6 +56,14 @@
      "Clock" half of the two-tone wordmark never follows the
      accent tint. */
   --brand-name-accent: #2ea9bd;
+
+  /* ── Danger family — one fixed red for every destructive or
+     warning cue: deletes, resets, exit, and the timer's warning
+     digits. Independent of the tint, like the brand hand: a
+     warning must not turn green because the user picked a green
+     accent. Every such control derives from this triplet
+     instead of hardcoding its own red. */
+  --rgb-danger: 255, 68, 102;
 }
 
 /* ── Derived chromatic layer ──────────────────────────────
@@ -75,4 +83,13 @@ body {
   --border:        rgba(var(--rgb-accent), 0.18);
   --border-bright: rgba(var(--rgb-accent), 0.45);
   --border-active: rgba(var(--rgb-accent), 0.80);
+
+  /* Danger steps, same shape as the accent family above.
+     --danger-text is the lighter step used for labels on dark
+     surfaces, where the base red would not read comfortably. */
+  --danger-a:      rgb(var(--rgb-danger));
+  --danger-text:   rgb(255, 102, 136);
+  --danger-dim:    rgba(var(--rgb-danger), 0.08);
+  --danger-border: rgba(var(--rgb-danger), 0.35);
+  --danger-glow:   0 0 12px rgba(var(--rgb-danger), 0.35);
 }

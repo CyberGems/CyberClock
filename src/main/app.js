@@ -6022,7 +6022,7 @@
         const pct = tTotal > 0 ? ((tTotal - secs) / tTotal) * 100 : 0;
         document.getElementById("t-prog").style.width = pct + "%";
         document.getElementById("t-prog").style.background =
-            secs <= 10 && secs > 0 ? "#ff4444" : "var(--accent-a)";
+            secs <= 10 && secs > 0 ? "var(--danger-a)" : "var(--accent-a)";
         const disp = document.getElementById("t-disp");
         disp.classList.toggle(
             "warn",

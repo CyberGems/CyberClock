@@ -1065,20 +1065,20 @@
     }
 
     .tray-item-exit .ico {
-        color: #ef4444;
-        filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.5));
+        color: var(--danger-a);
+        filter: drop-shadow(0 0 5px rgba(var(--rgb-danger), 0.5));
     }
 
     .tray-item-exit:hover {
-        background: rgba(239, 68, 68, 0.12);
+        background: rgba(var(--rgb-danger), 0.12);
         color: #ffffff;
     }
 
     .tray-item-exit:hover .ico {
-        color: #f87171;
-        filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.8));
+        color: var(--danger-text);
+        filter: drop-shadow(0 0 8px rgba(var(--rgb-danger), 0.8));
     }
 
     .tray-item-exit:active {
-        background: rgba(239, 68, 68, 0.22);
+        background: rgba(var(--rgb-danger), 0.22);
     }
