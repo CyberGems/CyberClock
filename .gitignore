@@ -9,3 +9,8 @@ Thumbs.db
 # Native build output
 src-tauri/target/
 src-tauri/.tauri/
+
+# Output of scripts/run-tray-check.ps1
+dev.log
+dev.err
+start-tray-check.cmd
