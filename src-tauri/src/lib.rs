@@ -944,12 +944,18 @@ fn write_backup_zip(
     Ok(())
 }
 
+/// Sound file name paired with its raw bytes.
+type BackupSound = (String, Vec<u8>);
+
+/// Settings JSON and the sounds carried by the same backup file.
+type BackupContents = (String, Vec<BackupSound>);
+
 /// Read the settings JSON out of a backup file, with or without a ZIP.
 ///
 /// Older exports are plain JSON and must keep importing. `sounds` comes back
 /// with the raw bytes of every `alarm-sounds/*` entry so the caller can place
 /// them, which keeps this function free of side effects.
-fn read_backup_file(path: &Path) -> Result<(String, Vec<(String, Vec<u8>)>), String> {
+fn read_backup_file(path: &Path) -> Result<BackupContents, String> {
     let bytes = fs::read(path).map_err(|e| format!("read: {}", e))?;
     let is_zip = bytes.starts_with(b"PK\x03\x04") || bytes.starts_with(b"PK\x05\x06");
 
@@ -972,7 +978,7 @@ fn read_backup_file(path: &Path) -> Result<(String, Vec<(String, Vec<u8>)>), Str
             .map_err(|e| format!("read settings from zip: {}", e))?;
     }
 
-    let mut sounds: Vec<(String, Vec<u8>)> = Vec::new();
+    let mut sounds: Vec<BackupSound> = Vec::new();
     for index in 0..archive.len() {
         let mut entry = archive
             .by_index(index)
