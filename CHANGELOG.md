@@ -2,6 +2,34 @@
 
 All notable changes to CyberClock are documented here.
 
+## [1.18.0] - 2026-12-05
+
+### 🇺🇸 English
+
+- Export the backup as a single `.zip` that also carries your custom alarm sounds; importing still accepts older JSON files.
+- Bundle custom sounds in the automatic snapshots too, and mark each copy as "with sounds" or "settings only" in the list.
+- Show when the last automatic backup was taken above the snapshot list.
+- Give confirmation dialogs an icon for what they ask about, set the message in the UI typeface, and make them work from the keyboard: Escape cancels, Enter confirms, and focus starts on the dialog.
+- Mark Minimize to tray as the recommended action in the first-close dialog.
+- Make calendar days reachable from the keyboard: Enter or Space opens a day and the arrow keys walk the grid.
+- Derive every destructive and warning cue from one fixed danger token, so a green or blue accent no longer tints deletes, resets and timer warnings.
+- Shrink the About window to its content (570×457) and stop calling relaxation "guided" in its description.
+- Align the tray pin tip with the suite look, drop the redundant titles from the tray flyouts, and read the suite rows' one-line labels from the six language catalogs.
+- Document how to contribute translations, add the multilingual interface page, correct the shortcut and window-size tables in both READMEs, and describe the zip backup.
+
+### 🇪🇸 Español
+
+- Exporta la copia de seguridad como un único `.zip` que incluye también tus sonidos de alarma personalizados; la importación sigue aceptando archivos JSON anteriores.
+- Incluye los sonidos personalizados en las instantáneas automáticas y marca cada copia como "con sonidos" o "solo ajustes" en la lista.
+- Muestra cuándo se tomó la última copia automática encima de la lista de instantáneas.
+- Añade un icono a los diálogos de confirmación según lo que preguntan, usa la tipografía de la interfaz en el mensaje y los hace manejables con el teclado: Escape cancela, Enter confirma y el foco empieza en el diálogo.
+- Marca Minimizar a la bandeja como la acción recomendada en el diálogo del primer cierre.
+- Permite llegar a los días del calendario con el teclado: Enter o Espacio abre un día y las flechas recorren la cuadrícula.
+- Deriva todas las señales de peligro y aviso de un único token fijo, así que un acento verde o azul ya no tiñe los borrados, los reinicios ni los avisos del temporizador.
+- Reduce la ventana Acerca de a su contenido (570×457) y deja de llamar "guiada" a la relajación en su descripción.
+- Alinea el aviso de fijar la bandeja con el estilo de la suite, retira los títulos redundantes de los paneles de la bandeja y lee las etiquetas de una línea de las apps de la suite desde los catálogos de los seis idiomas.
+- Documenta cómo contribuir traducciones, añade la página de interfaz multilingüe, corrige las tablas de atajos y de tamaños de ventana en ambos README y describe la copia en zip.
+
 ## [1.17.0] - 2026-12-03
 
 ### 🇺🇸 English
