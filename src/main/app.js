@@ -8545,6 +8545,14 @@
         sHotkey.value = friendlyHotkey(val);
         sHotkey.classList.toggle("is-empty", !val);
         sHotkey.classList.remove("is-recording");
+        // Announce the binding assistive technology reads. The stored value is
+        // canonical ("Alt+Shift+KeyC"), so the key token is unwrapped to the
+        // form the attribute expects; an empty setting removes the attribute.
+        const announced = val
+            ? val.split("+").map((part) => part.replace(/^Key/, "").replace(/^Digit/, "")).join("+")
+            : "";
+        if (announced) sHotkey.setAttribute("aria-keyshortcuts", announced);
+        else sHotkey.removeAttribute("aria-keyshortcuts");
         if (sHotkeyDesc) {
             sHotkeyDesc.textContent = window.ccI18n.t(
                 val ? "settings.general.hotkeyDesc" : "settings.general.hotkeyOff",
