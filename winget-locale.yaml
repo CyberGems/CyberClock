@@ -5,7 +5,7 @@ PackageLocale: en-US
 Publisher: CyberGems
 PackageName: CyberClock
 PackageUrl: https://cybergems.org/apps/cyberclock/
-License: GPL-3.0-or-later
+License: GPL-3.0-only
 LicenseUrl: https://github.com/CyberGems/CyberClock/blob/master/LICENSE
 Copyright: Copyright (C) 2026 CyberGems
 ShortDescription: Desktop clock, calendar, timers and soundscapes for Windows
