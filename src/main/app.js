@@ -7713,7 +7713,9 @@
         selectTab: switchSettingsTab,
         onQueryChange: syncMiniPreview,
     });
-    // Ctrl+F also works if focus remains on the Settings trigger.
+    // The search field always takes focus when Settings opens; this listener
+    // covers the case where focus stays on the trigger instead. The chord is
+    // announced on the input through aria-keyshortcuts.
     document.addEventListener("keydown", event => {
         if (event.defaultPrevented || !document.getElementById("s-overlay").classList.contains("open")) return;
         if (event.ctrlKey && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "f") {
