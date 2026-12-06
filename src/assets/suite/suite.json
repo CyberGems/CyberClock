@@ -1,6 +1,6 @@
 {
   "updated": "2026-11-08",
-  "count": 11,
+  "count": 10,
   "apps": [
     {
       "slug": "cyberclock",
@@ -31,21 +31,6 @@
       "site": "https://cybergems.org/apps/cyberfeeds/",
       "repo": "https://github.com/CyberGems/CyberFeeds",
       "wiki": "https://github.com/CyberGems/CyberFeeds/wiki"
-    },
-    {
-      "slug": "cyberfiles",
-      "name": "CyberFiles",
-      "tagline": {
-        "en": "A dual-pane file manager for Windows built for keyboard-first work.",
-        "es": "Un gestor de archivos de doble panel para Windows pensado para trabajar con el teclado.",
-        "de": "Ein Dual-Pane-Dateimanager für Windows, für die Arbeit per Tastatur gebaut.",
-        "fr": "Un gestionnaire de fichiers à deux volets pour Windows, conçu pour le travail au clavier.",
-        "it": "Un file manager a doppio pannello per Windows, pensato per lavorare da tastiera.",
-        "pt": "Um gerenciador de arquivos de dois painéis para Windows, feito para trabalhar pelo teclado."
-      },
-      "site": "https://cybergems.org/apps/cyberfiles/",
-      "repo": "https://github.com/CyberGems/CyberFiles",
-      "wiki": "https://github.com/CyberGems/CyberFiles/wiki"
     },
     {
       "slug": "cyberlauncher",
