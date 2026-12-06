@@ -5,7 +5,7 @@
   "catalogs": [
     {
       "path": "src/shared/suite-data.js",
-      "pattern": "\\bslug\\s*:\\s*['\"](cyber[a-z0-9-]+)['\"]"
+      "pattern": "\"?\\bslug\"?\\s*:\\s*['\"](cyber[a-z0-9-]+)['\"]"
     },
     {
       "path": "src/assets/suite/suite.json",
