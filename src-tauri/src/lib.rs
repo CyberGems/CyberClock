@@ -897,7 +897,12 @@ fn custom_sound_names(settings: &AppSettings) -> Vec<String> {
 /// data folder, so the alarms restored from a JSON alone go silent. The ZIP
 /// keeps the JSON at its usual shape and adds `alarm-sounds/<file>`, which the
 /// import resolves back into the app data folder on the destination machine.
-fn write_backup_zip(path: &Path, json: &str, sounds_dir: &Path, names: &[String]) -> Result<(), String> {
+fn write_backup_zip(
+    path: &Path,
+    json: &str,
+    sounds_dir: &Path,
+    names: &[String],
+) -> Result<(), String> {
     let file = fs::File::create(path).map_err(|e| format!("create {}: {}", path.display(), e))?;
     let mut zip = zip::ZipWriter::new(file);
     let options = zip::write::SimpleFileOptions::default()
@@ -1118,7 +1123,10 @@ fn restore_backup_sounds(dir: &Path, sounds: &[(String, Vec<u8>)]) -> Result<usi
         fs::write(&target, bytes).map_err(|e| format!("write {}: {}", target.display(), e))?;
         written += 1;
     }
-    info!("Backup: {} custom sound(s) restored into {:?}", written, dir);
+    info!(
+        "Backup: {} custom sound(s) restored into {:?}",
+        written, dir
+    );
     Ok(written)
 }
 
@@ -1131,7 +1139,10 @@ fn relink_restored_sounds(app: &AppHandle, imported: &mut AppSettings) {
     let mut relinked = 0usize;
     let mut relink = |path: &mut Option<String>| {
         let Some(current) = path.as_ref() else { return };
-        let Some(name) = Path::new(current.trim()).file_name().and_then(|n| n.to_str()) else {
+        let Some(name) = Path::new(current.trim())
+            .file_name()
+            .and_then(|n| n.to_str())
+        else {
             return;
         };
         let candidate = dir.join(name);
@@ -1150,7 +1161,10 @@ fn relink_restored_sounds(app: &AppHandle, imported: &mut AppSettings) {
         relink(&mut alarm.custom_path);
     }
     if relinked > 0 {
-        info!("Backup: {} alarm(s) repointed at the restored sounds", relinked);
+        info!(
+            "Backup: {} alarm(s) repointed at the restored sounds",
+            relinked
+        );
     }
 }
 
@@ -6920,7 +6934,6 @@ async fn debug_show_tray_menu(app: AppHandle, anchor_x: i32, anchor_y: i32) {
     show_tray_menu_at(app, anchor_x, anchor_y).await;
 }
 
-
 fn clamp_tray_tooltip(text: String) -> String {
     if text.chars().count() > 63 {
         format!("{}…", text.chars().take(62).collect::<String>())
@@ -7479,11 +7492,8 @@ mod backup_file_tests {
     }
 
     fn temp_dir(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!(
-            "cyberclock-test-{}-{}",
-            tag,
-            std::process::id()
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("cyberclock-test-{}-{}", tag, std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
@@ -7570,19 +7580,30 @@ mod backup_file_tests {
             }
         }
         assert_eq!(relinked, 1);
-        assert_eq!(settings.custom_alarms[0].custom_path.as_deref(), Some(expected.as_str()));
+        assert_eq!(
+            settings.custom_alarms[0].custom_path.as_deref(),
+            Some(expected.as_str())
+        );
 
         let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn snapshot_names_are_recognised_in_both_formats() {
-        assert!(is_auto_backup_path(Path::new("cyberclock-backup-20261205-010203.json")));
-        assert!(is_auto_backup_path(Path::new("cyberclock-backup-20261205-010203.zip")));
+        assert!(is_auto_backup_path(Path::new(
+            "cyberclock-backup-20261205-010203.json"
+        )));
+        assert!(is_auto_backup_path(Path::new(
+            "cyberclock-backup-20261205-010203.zip"
+        )));
         // Anything else in the folder is not ours to list or delete.
-        assert!(!is_auto_backup_path(Path::new("cyberclock-backup-20261205-010203.txt")));
+        assert!(!is_auto_backup_path(Path::new(
+            "cyberclock-backup-20261205-010203.txt"
+        )));
         assert!(!is_auto_backup_path(Path::new("notes.json")));
-        assert!(!is_auto_backup_path(Path::new("cyberclock-backup-20261205-010203")));
+        assert!(!is_auto_backup_path(Path::new(
+            "cyberclock-backup-20261205-010203"
+        )));
     }
 
     #[test]
@@ -7624,7 +7645,10 @@ mod backup_zip_external_tests {
         alarm.id = "alarm-1".to_string();
         alarm.label = "Sample".to_string();
         alarm.custom_path = Some(
-            dir.join("alarm-sounds").join("beep.mp3").to_string_lossy().to_string(),
+            dir.join("alarm-sounds")
+                .join("beep.mp3")
+                .to_string_lossy()
+                .to_string(),
         );
         settings.custom_alarms.push(alarm);
 
