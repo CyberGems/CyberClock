@@ -380,6 +380,22 @@ All notable changes to CyberClock are documented here.
 - La tipografía se moderniza en la ventana principal y en Configuración, y los iconos de engranaje, reloj, temporizador, cronómetro y loto se rediseñan como trazos planos modernos.
 - La vista de Relajación se extiende para llenar la pestaña con columnas 50/50 y paneles de espectro y sesión flexibles, las ventanas flotantes ganan diseños responsivos sin el menú contextual por defecto de WebView2, y se corrige un congelamiento del menú de la bandeja al abrir ventanas flotantes.
 
+## [1.4.0] - 2026-09-16
+
+### 🇺🇸 English
+
+- The setup wizard asks whether CyberClock should launch automatically at Windows startup, with the option pre-checked; silent and passive installs register the startup entry automatically and the uninstaller always removes it, leaving nothing behind.
+- The Start-with-Windows toggle reconciles with the real registry entry at every boot, so what you see is what runs, and installer and app manage the same single HKCU Run entry so no duplicate startup commands ever pile up.
+- The built executable is now named CyberClock.exe instead of app.exe, so process lists, shortcuts and startup entries read clean and identifiable.
+- Maintenance: the release workflow is hardened so releases always land as drafts, and the missing Status translation label for the Relax scheduler is added in both English and Spanish.
+
+### 🇪🇸 Español
+
+- El asistente de instalación pregunta si CyberClock debe iniciarse automáticamente con Windows, con la opción marcada de antemano; las instalaciones silenciosas y pasivas registran la entrada de inicio automáticamente y el desinstalador siempre la elimina, sin dejar nada atrás.
+- El interruptor de inicio con Windows se concilia con la entrada real del registro en cada arranque, así que lo que ves es lo que se ejecuta, y el instalador y la app gestionan la misma única entrada HKCU Run para que nunca se acumulen comandos de inicio duplicados.
+- El ejecutable generado se llama ahora CyberClock.exe en lugar de app.exe, así que las listas de procesos, los accesos directos y las entradas de inicio se leen limpias e identificables.
+- Mantenimiento: el flujo de releases se refuerza para que las versiones queden siempre como borradores, y se añade la etiqueta de traducción Estado que faltaba en el programador de Relajación, en inglés y español.
+
 ## [1.4.1] - 2026-09-13
 
 ### 🇺🇸 English
@@ -399,22 +415,6 @@ All notable changes to CyberClock are documented here.
 - El Modo Completo se abre ahora en el monitor donde está el ratón, con un interruptor en la pestaña Pantalla para usar en su lugar una pantalla preferida fija.
 - El Modo Completo llena el área de trabajo de la pantalla elegida y queda bloqueado ahí: se respetan las barras de tareas ancladas en cualquier borde, se desactivan el arrastre y el maximizar/restaurar con doble clic, y desaparece el botón fantasma de la barra de tareas tras el inicio de Windows.
 - Pulido de Configuración: la pestaña General encabeza la lista para que el selector de idioma sea lo primero, cada control recibe una tesela de icono con tinte de acento, los textos de ayuda son más grandes y brillantes, los interruptores se leen con claridad en ON con cualquier tinte de acento, y las tarjetas de pantalla completas son clicables con la pantalla activa inconfundible.
-
-## [1.4.0] - 2026-09-16
-
-### 🇺🇸 English
-
-- The setup wizard asks whether CyberClock should launch automatically at Windows startup, with the option pre-checked; silent and passive installs register the startup entry automatically and the uninstaller always removes it, leaving nothing behind.
-- The Start-with-Windows toggle reconciles with the real registry entry at every boot, so what you see is what runs, and installer and app manage the same single HKCU Run entry so no duplicate startup commands ever pile up.
-- The built executable is now named CyberClock.exe instead of app.exe, so process lists, shortcuts and startup entries read clean and identifiable.
-- Maintenance: the release workflow is hardened so releases always land as drafts, and the missing Status translation label for the Relax scheduler is added in both English and Spanish.
-
-### 🇪🇸 Español
-
-- El asistente de instalación pregunta si CyberClock debe iniciarse automáticamente con Windows, con la opción marcada de antemano; las instalaciones silenciosas y pasivas registran la entrada de inicio automáticamente y el desinstalador siempre la elimina, sin dejar nada atrás.
-- El interruptor de inicio con Windows se concilia con la entrada real del registro en cada arranque, así que lo que ves es lo que se ejecuta, y el instalador y la app gestionan la misma única entrada HKCU Run para que nunca se acumulen comandos de inicio duplicados.
-- El ejecutable generado se llama ahora CyberClock.exe en lugar de app.exe, así que las listas de procesos, los accesos directos y las entradas de inicio se leen limpias e identificables.
-- Mantenimiento: el flujo de releases se refuerza para que las versiones queden siempre como borradores, y se añade la etiqueta de traducción Estado que faltaba en el programador de Relajación, en inglés y español.
 
 ## [1.3.0] - 2026-09-12
 

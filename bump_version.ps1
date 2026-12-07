@@ -40,4 +40,7 @@ $toml = (Get-Content -Path $cargoTomlPath) -replace '^version = ".*"', ('version
 )
 
 Write-Host "Version bumped to $subVersion in all files."
-Write-Host "You can now commit and tag: git commit -am 'v$subVersion' && git tag v$subVersion"
+Write-Host "You can now stage the three version files and tag:"
+Write-Host "  git add package.json src-tauri/tauri.conf.json src-tauri/Cargo.toml"
+Write-Host "  git commit -m 'Bump version to $subVersion'"
+Write-Host "  git tag v$subVersion"

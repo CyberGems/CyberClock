@@ -31,7 +31,7 @@
 
 ---
 
-## 📑 Table of Contents
+## 📑 Índice
 
 - [👋 Introducción](#-introducción)
 - [🖼️ Capturas](#️-capturas)
@@ -48,7 +48,7 @@
 - [🔗 Ver también](#-ver-también)
 
 <details>
-<summary><strong>🔗 Related links (outside this README)</strong></summary>
+<summary><strong>🔗 Enlaces relacionados (fuera de este README)</strong></summary>
 
 - 🌐 [CyberClock en la web](https://cybergems.org/es/apps/cyberclock/) — resumen, descarga y guía de SmartScreen
 - 📚 [Documentación y FAQ — Wiki](https://github.com/CyberGems/CyberClock/wiki/Home-es) — solución de problemas y guías detalladas
@@ -61,7 +61,7 @@
 
 ## 👋 Introducción
 
-El tiempo en un escritorio suele llegar por partes: el reloj de la barra de tareas, un calendario aparte, el temporizador del móvil, un cronómetro que nunca recuerdas dónde pusiste. CyberClock los reúne en una sola ventana —esferas analógicas y digitales con 10 diseños, calendario completo con agenda y notas del día, temporizador de cuenta atrás, cronómetro de precisión y alarmas, además de un reloj parlante opcional que anuncia la hora y lee las alarmas en voz alta— y deja que las herramientas principales se desprendan como su propio widget flotante: reloj, calendario, temporizador, cronómetro o sesión de relajación, cada uno con su propio diseño y siempre visible sobre tus demás ventanas. El Modo Mini reduce toda la app a una barra compacta con 20 skins, un módulo de bienestar añade paisajes sonoros grabados, y cada ajuste de acento, tamaño y transparencia se queda en local, con copias automáticas de tus alarmas, notas y preferencias en la carpeta que elijas. Construido con **Tauri v2** y **Rust**.
+El tiempo en un escritorio suele llegar por partes: el reloj de la barra de tareas, un calendario aparte, el temporizador del móvil, un cronómetro que nunca recuerdas dónde pusiste. CyberClock los reúne en una sola ventana con esferas analógicas y digitales de 10 diseños, un calendario completo con agenda y notas del día, temporizador de cuenta atrás, cronómetro de precisión y alarmas, además de un reloj parlante opcional que anuncia la hora y lee las alarmas en voz alta. Las herramientas principales se desprenden como su propio widget flotante: reloj, calendario, temporizador, cronómetro o sesión de relajación, cada uno con su propio diseño y siempre visible sobre tus demás ventanas. El Modo Mini reduce toda la app a una barra compacta con 20 skins, un módulo de bienestar añade paisajes sonoros grabados, y cada ajuste de acento, tamaño y transparencia se queda en local, con copias automáticas de tus alarmas, notas y preferencias en la carpeta que elijas. Construido con **Tauri v2** y **Rust**.
 
 *Gratuito y de código abierto: sin anuncios, sin rastreo, sin telemetría y sin SDK de analítica. Solo disfrútalo.*
 
@@ -76,9 +76,9 @@ El tiempo en un escritorio suele llegar por partes: el reloj de la barra de tare
 
 ![Ventana principal de CyberClock con reloj analógico, reloj digital superior, calendario de tres meses, agenda de próximos días y resumen de hoy](docs/screenshots/main-es.png)
 
-*Vista en modo completo con esfera Quantum, calendario trimestral, notas próximas y resumen de la fecha actual.*
+*Vista en modo completo con esfera Cuántica, calendario trimestral, notas próximas y resumen de la fecha actual.*
 
-![Barras flotantes del Modo Mini de CyberClock mostrando las skins Deep Space apilada, Quantum en línea y Emerald Terminal en línea con barra de progreso diario](docs/screenshots/mini-es.png)
+![Barras flotantes del Modo Mini de CyberClock mostrando las skins Espacio Profundo apilada, Quantum en línea y Terminal Esmeralda en línea con barra de progreso diario](docs/screenshots/mini-es.png)
 
 *Modo Mini en formato barra compacta siempre visible, con diseño apilado o en línea sobre tres de las 20 skins disponibles.*
 
@@ -140,7 +140,7 @@ La mayoría de las apps de reloj te muestran la hora y nada más. CyberClock tra
 - **Aviso de silencio:** un banner discreto con un botón de Activar con un clic si el audio global está silenciado
 
 ### 📌 Modo Mini
-- **20 skins únicas:** diseños distintos para la barra de reloj compacta, cada uno con sus propias dimensiones y zoom opcional (0.5×–4×)
+- **20 skins únicas:** diseños distintos para la barra de reloj compacta, cada uno con sus propias dimensiones y zoom opcional (75 %, 100 %, 125 %, 150 % o 200 %)
 - **Nota emergente nativa:** ventana emergente al pasar el cursor que muestra notas del calendario y alarmas activas, con creación, edición y eliminación de notas directamente en el escritorio
 - **Herramientas flotantes con skin:** las ventanas de temporizador y cronómetro reutilizan los diseños seleccionados con disposiciones dimensionadas para sus controles
 - **Zoom individual por widget:** controles de escala independientes para ajustar el tamaño de cada herramienta flotante por separado
@@ -148,19 +148,19 @@ La mayoría de las apps de reloj te muestran la hora y nada más. CyberClock tra
 - **Controles de transparencia:** deslizadores de opacidad del fondo y del contenido
 - **Siempre visible:** mantiene el reloj visible sobre otras ventanas
 - **Bloqueo de posición:** bloqueo contextual por widget (Reloj Mini, Temporizadores, Cronómetros, Reloj Analógico, Calendario, Relajación)
-- **Desvanecido automático (atenuación por inactividad):** desvanecido opcional en reposo (70%, 50%, 30%, 15%) que restaura la opacidad completa al instante al pasar el cursor
+- **Desvanecido automático (atenuación por inactividad):** desvanecido opcional al 70 %, 50 %, 30 % o 20 %, que empieza 5 o 10 segundos después de la última interacción; al pasar el cursor se restaura la opacidad completa al instante
 - **Mostrar Fecha y Mostrar Segundos:** interruptores en el menú del Modo Mini; ocultar la fecha acorta la barra (ambas vuelven al pasar el cursor)
 - **Avance del Día:** línea opcional en el borde inferior de la barra mini. Al pasar el cursor muestra cuánto del día ha pasado, en porcentaje
 - **Clic a través:** deja que los clics del ratón atraviesen el reloj mini y los widgets flotantes (se alterna desde los menús contextuales, la bandeja o desde Configuración)
 
 ### 🔔 Alarmas y campanadas
 - **Locución de hora (Reloj Parlante).** En **Hora** elige campanadas horarias o locución cada 15, 30 o 60 minutos. El timbre previo opcional usa el 70 % del volumen de la voz. En **Voz** puedes elegir o instalar voces de Windows y ajustar el estilo (Natural, Militar / 24h, Conciso). Activa **Leer las alarmas en voz alta** en **Alarmas** y cambia esa preferencia para una alarma desde su editor
-- **Campanadas horarias y alertas:** campanadas de cuarto de hora (:15, :30, :45), media hora (:30) y en punto (:00) con control de volumen dedicado, vistas previas de prueba instantánea y ventana de silencio
+- **Campanadas horarias y alertas:** campanadas de cuarto de hora (:00, :15, :30, :45), media hora (:00, :30) y en punto (:00) con control de volumen dedicado, vistas previas de prueba instantánea y ventana de silencio. Solo hay un intervalo activo a la vez; cada uno conserva su sonido, su botón Probar y su archivo personalizado
 - **Volumen de campanadas dedicado:** deslizador de volumen independiente para las campanadas horarias y las alertas de intervalo, que conserva el volumen maestro de alarma
 - **6 sonidos de campanada:** Campana de Cristal, Timbre Suave, Arpegio Neón, Gong Zen, Aurora y Caja de Música para las campanadas horarias
 - **Campanada personalizada:** carga tu propio archivo de audio para un intervalo de campanada
 - **Ventana de horario:** silencia las campanadas durante horas concretas
-- **Alarmas:** vista de Alarmas con preajustes, tarjetas y diseñador. Elige glifos visuales de un catálogo de 24 iconos, configura repetición de sonido con preajustes de pausa (30s, 1m, 2m…), o programa una vez, diario, entre semana, fines de semana o días personalizados. Las alarmas nuevas empiezan en Sin sonido, con veinte tonos sintetizados o tu propio MP3 o WAV. Posponer muestra su demora, y al sonar la alarma se restaura y enfoca el Modo Completo. Eliminar después de la alarma la quita al cerrar el aviso. Duplicar copia una alarma, y las plantillas guardan una configuración sin programarla
+- **Alarmas:** vista de Alarmas con preajustes, tarjetas y diseñador. Elige glifos visuales de un catálogo de 24 iconos, configura repetición de sonido con preajustes de pausa (0s, 1s, 2s…30s), o programa una vez, diario, entre semana, fines de semana o días personalizados. Las alarmas nuevas empiezan en Sin sonido, con catorce alarmas sintetizadas o tu propio MP3, WAV, OGG, M4A, FLAC o AAC. Posponer va de 3 minutos a 12 horas, con la duración en el desplegable junto al botón Posponer; al sonar la alarma se restaura y enfoca el Modo Completo. Eliminar después de la alarma la quita al cerrar el aviso. Duplicar copia una alarma, y las plantillas guardan una configuración sin programarla
 
 ### 🖥️ Integración con escritorio
 - **Bandeja del sistema:** menú emergente HTML personalizado con navegación deslizante, anclado al icono de la bandeja (con compatibilidad para barras de tareas verticales) y con submenú de Ayuda completo, incluido un acceso al diálogo de fecha y hora de Windows. Un clic izquierdo trae el reloj delante y no lo oculta. El menú dice si está en pantalla, y lista Modo Completo y Modo Mini juntos, con el actual marcado. Nueva Alarma abre el diseñador en Modo Completo
@@ -229,7 +229,7 @@ CyberClock se abre en la vista completa del reloj; el icono de la bandeja lo man
 2. Cuando suene, toma un descanso de 5 minutos. Repite tres o cuatro veces antes de uno más largo.
 3. Haz clic derecho en el icono de la bandeja y elige **Nuevo Temporizador** para dejar la cuenta regresiva flotando sobre otras apps.
 
-Los ajustes, las notas, las alarmas y los temporizadores se guardan en tu PC y se pueden exportar en un único `.zip` que incluye además tus sonidos de alarma personalizados. Cambia o desactiva el atajo global en **Configuración > General > Mostrar u ocultar el reloj**; el reloj mini no tiene atajos fijos y usa su menú contextual.
+Los ajustes, las notas, las alarmas y los temporizadores se guardan en tu PC y se pueden exportar en un único `.zip` que incluye además tus sonidos de alarma personalizados. Cambia o desactiva el atajo global en **Configuración → General → Mostrar u ocultar el reloj**; el reloj mini no tiene atajos fijos y usa su menú contextual.
 
 Consulta [¿Cómo se usa CyberClock?](https://github.com/CyberGems/CyberClock/wiki/How-Do-You-Use-es) para ver ejemplos cotidianos y las guías completas.
 
@@ -241,7 +241,7 @@ Consulta [¿Cómo se usa CyberClock?](https://github.com/CyberGems/CyberClock/wi
 - **Framework:** Tauri v2 (backend en Rust + frontend HTML/CSS/JS)
 - **Audio:** Web Audio API — paisajes grabados, mezcla con fundido y síntesis de respaldo
 - **Estilos:** propiedades CSS personalizadas para theming dinámico
-- **Arquitectura:** multi-ventana (main, mini, menu, tray_menu, about) más ventanas flotantes dinámicas de temporizador/cronómetro, con comandos y eventos de Tauri
+- **Arquitectura:** multiventana (main, mini, menu, tray_menu, about, mini_tip, tray_pin_tip) más ventanas flotantes dinámicas de widget, con comandos y eventos de Tauri
 
 ```
 CyberClock/
@@ -270,7 +270,7 @@ CyberClock/
     │   ├── lib.rs         Lógica central (ventanas, bandeja, inicio, programador)
     │   ├── settings.rs    Almacenamiento atómico de configuración
     │   └── updater.rs     Sistema de actualizaciones
-    ├── bin/               Ejecutables auxiliares incluidos
+    ├── bin/               open-taskbar-settings.exe, compilado desde OpenTaskbarSettings.cs
     ├── capabilities/      Permisos de Tauri
     └── icons/             Iconos de la app
 ```
@@ -284,7 +284,7 @@ CyberClock abre las ventanas auxiliares y los widgets flotantes bajo demanda. En
 | `main` | Aplicación completa (reloj, calendario, temporizador, cronómetro, relajación) | 1024×768 y se extiende al área de trabajo del monitor |
 | `mini` | Barra de reloj compacta | 260×48 base y luego la skin y el zoom elegidos |
 | `menu` | Menú contextual del Modo Mini y los widgets | 292 px de ancho, alto ajustado al contenido |
-| `tray_menu` | Menú de la bandeja del sistema | 290×460, se ensancha a 544 px al abrir su panel lateral |
+| `tray_menu` | Menú de la bandeja del sistema | 290 px de ancho y 420–460 px de alto, se ensancha a 544 px al abrir su panel lateral |
 | `about` | Acerca de CyberClock | 570×457 al abrir |
 | `mini_tip` | Agenda, avisos de actualización y controles de alarma del Modo Mini | Se ajusta al contenido |
 | `tray_pin_tip` | Aviso de primer inicio para mantener visible el icono de la bandeja | 380 px de ancho, 220–460 px de alto |
@@ -299,8 +299,8 @@ Solo necesario si quieres modificar CyberClock o compilarlo tú mismo; los usuar
 #### Requisitos previos
 
 - [Node.js](https://nodejs.org/) (última LTS)
-- [Rust](https://www.rust-lang.org/) 1.77.2+
-- [Tauri CLI](https://v2.tauri.app/start/prerequisites/)
+- [Rust](https://www.rust-lang.org/) 1.90+
+- Tauri CLI, instalado por `npm install` (no hace falta configurarlo aparte)
 
 #### Desarrollo
 
@@ -316,6 +316,23 @@ npm run build
 ```
 
 El ejecutable compilado es `CyberClock.exe` y el instalador NSIS queda en `src-tauri/target/release/bundle/nsis/`.
+
+#### Comprobaciones
+
+```bash
+npm test                # pruebas unitarias (node --test)
+npm run i18n:check      # paridad de catálogos, claves del marcado e idiomas del instalador
+node scripts/smoke.mjs  # comprobación rápida del repositorio
+```
+
+Después de editar `src/shared/locales/*.json`, ejecuta `npm run i18n:sync` antes de la comprobación.
+
+#### Entorno solo para releases
+
+- `TAURI_SIGNING_PRIVATE_KEY` y `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: firman los artefactos del actualizador y `latest.json`. Sin ellas, el empaquetado se detiene con "A public key has been found, but no private key".
+- `--startup`: bandera interna que escribe la entrada de inicio de Windows; es la que selecciona el Modo Mini al arrancar cuando esa opción está activa.
+- `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222`: solo en compilaciones de depuración; la usa `npm run tray:check:local`.
+- Compilación para Microsoft Store: `npx tauri build --features msstore --config src-tauri/tauri.msstore.json` (ya documentada en `Cargo.toml`).
 
 ### 🎨 Temas y personalización
 
@@ -355,6 +372,11 @@ los antiguos temas de 5 skins migran automáticamente a su tinte heredero.
 | Atajo | Acción |
 |---|---|
 | `Alt+Shift+C` (predeterminado, global) | Muestra u oculta el reloj en su modo actual |
+| `F1` | Abre Acerca de CyberClock |
+| `Ctrl+,` | Abre o cierra Configuración |
+| `Alt+M` | Abre el menú Más de la barra de título |
+| `Alt+C` | Cambia al Modo Mini |
+| `Alt+F4` | Cierra la app, aunque la X esté configurada para minimizar, ocultar en la bandeja o pasar al Modo Mini |
 | `Intro` o `Espacio` (día del calendario) | Abre el día enfocado; las flechas se mueven entre días |
 | `Intro` (editor de notas) | Guarda la nota del día abierta; `Mayús+Intro` inserta un salto de línea |
 | `Espacio` (vista Relajación) | Reproduce o pausa el paisaje sonoro, salvo que el foco esté en un botón o campo |
@@ -363,7 +385,7 @@ los antiguos temas de 5 skins migran automáticamente a su tinte heredero.
 | `Intro` o `Flecha abajo` (búsqueda de ajustes) | Abre el primer resultado o recorre la lista |
 | `Escape` | Limpia una búsqueda de ajustes que tenga texto; si no, cierra Configuración, los diálogos y los editores |
 
-Cambia o desactiva el atajo global en **Configuración > General > Mostrar u ocultar el reloj**. El reloj mini no tiene atajos fijos: todo está disponible desde su menú contextual y desde el menú de la bandeja. Referencia completa: [Atajos de teclado](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts-es).
+Cambia o desactiva el atajo global en **Configuración → General → Mostrar u ocultar el reloj**. El reloj mini no tiene atajos fijos: todo está disponible desde su menú contextual y desde el menú de la bandeja. Referencia completa: [Atajos de teclado](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts-es).
 
 ### Estado de las traducciones
 

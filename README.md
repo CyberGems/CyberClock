@@ -140,7 +140,7 @@ Most clock apps show you the time and nothing more. CyberClock transforms your d
 - **Mute Awareness** — A quiet banner with a one-click Enable button if global audio is muted
 
 ### 📌 Mini Mode
-- **20 Unique Skins** — Distinct designs for the compact clock bar, each with its own dimensions and optional zoom (0.5×–4×)
+- **20 Unique Skins** — Distinct designs for the compact clock bar, each with its own dimensions and optional zoom (75%, 100%, 125%, 150% or 200%)
 - **Native Note Popover** — Hover popover displays calendar notes and active alarms, with inline note creation, editing, and deletion directly on the desktop
 - **Skin-aware Floating Tools** — Floating timer and stopwatch windows reuse selected designs with layouts sized for their controls
 - **Individual Widget Zoom** — Per-widget scale controls to size each floating tool independently
@@ -148,19 +148,19 @@ Most clock apps show you the time and nothing more. CyberClock transforms your d
 - **Transparency Controls** — Background and content opacity sliders
 - **Always on Top** — Keep the clock visible over other windows
 - **Position Lock** — Contextual position lock per widget (Mini Clock, Timers, Stopwatches, Analog Clock, Calendar, Relax)
-- **Auto-Fade (Inactivity Dimming)** — Optional idle fading (70%, 50%, 30%, 15%) that restores full opacity instantly on hover
+- **Auto-Fade (Inactivity Dimming)** — Optional idle fading to 70%, 50%, 30% or 20%, starting 5 or 10 seconds after the last interaction; hovering restores full opacity instantly
 - **Show Date & Show Seconds** — Toggles in the Mini Mode menu; hiding the date shortens the bar (both return on hover)
 - **Day Progress** — Optional line on the bottom edge of the mini bar. Hover shows how much of the day has passed, as a percentage
 - **Click-Through** — Let mouse events pass through the mini clock and floating widgets (toggled from context menus, the tray menu, or Settings)
 
 ### 🔔 Alarms & Chimes
 - **Voice Time Announcer (Talking Clock)** — In **Time**, choose hourly chimes or spoken announcements every 15, 30 or 60 minutes. The optional pre-chime plays at 70% of the voice volume. Use **Voice** to choose or install Windows voices and select a style (Natural, Military / 24h, Concise). Enable **Read alarms aloud** in **Alarms** and override it in individual alarm editors
-- **Hourly Chimes & Alerts** — Quarter-hour (:15, :30, :45), half-hour (:30), and full-hour (:00) chimes with dedicated volume control, instant sound test previews, and quiet hours silence window
+- **Hourly Chimes & Alerts** — Quarter-hour (:00, :15, :30, :45), half-hour (:00, :30), and full-hour (:00) chimes with dedicated volume control, instant sound test previews, and quiet hours silence window. One interval is active at a time; each keeps its own sound, Test button and custom file
 - **Dedicated Chimes Volume** — Independent volume slider for hourly chimes and interval alerts, preserving master alarm volume
 - **6 Built-In Chime Sounds** — Crystal Bell, Soft Chime, Neon Arp, Zen Gong, Aurora, and Music Box for hourly chimes
 - **Custom Chime Support** — Load your own audio file for an hourly chime interval
 - **Schedule Window** — Silence chimes during specific hours
-- **Alarms** — An Alarms view with presets, cards, and a designer. Pick visual glyphs from a 24-icon catalog, configure sound repeat with pause presets (30s, 1m, 2m…), or schedule once, daily, weekdays, weekends, or custom days. New alarms start on No sound, with twenty synthesized tones or your own MP3 or WAV. Snooze shows its delay, and a firing alarm restores and focuses Full Mode. Delete after the alarm removes it when you dismiss the notice. Duplicate copies an alarm, and templates save a setup without scheduling it
+- **Alarms** — An Alarms view with presets, cards, and a designer. Pick visual glyphs from a 24-icon catalog, configure sound repeat with pause presets (0s, 1s, 2s…30s), or schedule once, daily, weekdays, weekends, or custom days. New alarms start on No sound, with fourteen synthesized alarms or your own MP3, WAV, OGG, M4A, FLAC or AAC file. Snooze runs from 3 minutes to 12 hours, chosen in the dropdown next to the Snooze button, and a firing alarm restores and focuses Full Mode. Delete after the alarm removes it when you dismiss the notice. Duplicate copies an alarm, and templates save a setup without scheduling it
 
 ### 🖥️ Desktop Integration
 - **System Tray** — Custom HTML popup menu with drill-down sliding navigation, anchored flush to the tray icon (with vertical-taskbar support) and carrying a full Help submenu, including a shortcut to the Windows date and time dialog. A left click brings the clock forward and never hides it. The menu states whether it is on screen, and lists Full Mode and Mini Mode together with the current one marked. New Alarm opens the designer in Full Mode
@@ -229,7 +229,7 @@ CyberClock opens to the full clock view; the tray icon keeps it reachable when h
 2. When it rings, take a 5 minute break. Repeat three or four times before a longer one.
 3. Right-click the tray icon and choose **New Timer** to keep a countdown floating above other apps.
 
-Settings, notes, alarms and timers stay on your PC and can be exported as a single `.zip` that also carries your custom alarm sounds. Change or disable the global hotkey in **Settings > General > Show / Hide Clock**; the mini clock has no fixed shortcuts and uses its right-click menu instead.
+Settings, notes, alarms and timers stay on your PC and can be exported as a single `.zip` that also carries your custom alarm sounds. Change or disable the global hotkey in **Settings → General → Show / Hide Clock**; the mini clock has no fixed shortcuts and uses its right-click menu instead.
 
 See [How Do You Use CyberClock?](https://github.com/CyberGems/CyberClock/wiki/How-Do-You-Use) for everyday examples and the full guides.
 
@@ -241,7 +241,7 @@ See [How Do You Use CyberClock?](https://github.com/CyberGems/CyberClock/wiki/Ho
 - **Framework:** Tauri v2 (Rust backend + HTML/CSS/JS frontend)
 - **Audio:** Web Audio API — recorded soundscapes, crossfade layering and a synthesis fallback
 - **Styling:** CSS custom properties for dynamic theming
-- **Architecture:** Multi-window (main, mini, menu, tray_menu, about) plus dynamic floating timer/stopwatch windows, with Tauri commands/events
+- **Architecture:** Multi-window (main, mini, menu, tray_menu, about, mini_tip, tray_pin_tip) plus dynamic floating widget windows, with Tauri commands/events
 
 ```
 CyberClock/
@@ -270,7 +270,7 @@ CyberClock/
     │   ├── lib.rs         Core logic (windows, tray, startup, scheduler)
     │   ├── settings.rs    Atomic settings store
     │   └── updater.rs     Update system
-    ├── bin/               Bundled helper executables
+    ├── bin/               open-taskbar-settings.exe, compiled from OpenTaskbarSettings.cs
     ├── capabilities/      Tauri permissions
     └── icons/             App icons
 ```
@@ -284,7 +284,7 @@ CyberClock opens its auxiliary windows and floating widgets on demand. In Mini M
 | `main` | Full application (clock, calendar, timer, stopwatch, relax) | 1024×768, stretches to the monitor work area |
 | `mini` | Compact clock bar | 260×48 base, then the selected skin and zoom |
 | `menu` | Mini Mode and widget context menu | 292 px wide, height fits the content |
-| `tray_menu` | System tray popup | 290×460, widens to 544 px when its flyout opens |
+| `tray_menu` | System tray popup | 290 px wide and 420–460 px tall, widening to 544 px when its flyout opens |
 | `about` | About CyberClock | 570×457 initially |
 | `mini_tip` | Mini Mode agenda, update notices, and alarm controls | Adjusted to content |
 | `tray_pin_tip` | First-run hint for keeping the tray icon visible | 380 px wide, 220–460 px tall |
@@ -299,8 +299,8 @@ Only needed if you want to work on CyberClock or build it yourself; regular user
 #### Prerequisites
 
 - [Node.js](https://nodejs.org/) (Latest LTS)
-- [Rust](https://www.rust-lang.org/) 1.77.2+
-- [Tauri CLI](https://v2.tauri.app/start/prerequisites/)
+- [Rust](https://www.rust-lang.org/) 1.90+
+- Tauri CLI, installed by `npm install` (no separate setup)
 
 #### Development
 
@@ -316,6 +316,23 @@ npm run build
 ```
 
 The built executable is `CyberClock.exe` and the NSIS installer lands in `src-tauri/target/release/bundle/nsis/`.
+
+#### Checks
+
+```bash
+npm test                # unit tests (node --test)
+npm run i18n:check      # locale parity, markup keys, installer languages
+node scripts/smoke.mjs  # repository smoke check
+```
+
+After editing `src/shared/locales/*.json`, run `npm run i18n:sync` before the guard.
+
+#### Release-only environment
+
+- `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: sign the updater artifacts and `latest.json`. Without them the bundle step stops with "A public key has been found, but no private key".
+- `--startup`: internal flag written by the Windows Run entry; it is what selects Mini Mode at boot when that option is on.
+- `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222`: debug builds only; used by `npm run tray:check:local`.
+- Microsoft Store build: `npx tauri build --features msstore --config src-tauri/tauri.msstore.json` (already documented in `Cargo.toml`).
 
 ### 🎨 Themes & Customization
 
@@ -338,7 +355,7 @@ ambient kiss on the panels. The interface never floods with color.
 Tints are derived from a single seed color (normalized to a shared
 luminance/saturation band) by `src/shared/tint.js`, so every preset stays
 readable and no accent can wash out the interface. Settings saved with the
-old 5-skin themes migrate automatically to their heir tint.
+old 5-skin themes migrate automatically to their successor tint.
 
 #### Display Options
 - Time format: 12H / 24H
@@ -357,6 +374,11 @@ Found a wording issue or a better translation? Open a pull request against one l
 | Shortcut | Action |
 |---|---|
 | `Alt+Shift+C` (default, global) | Show / hide the clock in its current mode |
+| `F1` | Open About CyberClock |
+| `Ctrl+,` | Open or close Settings |
+| `Alt+M` | Open the title-bar More menu |
+| `Alt+C` | Switch to Mini Mode |
+| `Alt+F4` | Close the app, even when the X is set to minimize, hide to the tray or switch to Mini Mode |
 | `Enter` or `Space` (calendar day) | Open the focused day; the arrow keys move between days |
 | `Enter` (note editor) | Save the open day note; `Shift+Enter` inserts a line break |
 | `Space` (Relax view) | Play / pause the soundscape, unless focus is in a button or field |
@@ -365,7 +387,7 @@ Found a wording issue or a better translation? Open a pull request against one l
 | `Enter` or `Arrow Down` (Settings search) | Open the first result or move through the list |
 | `Escape` | Clear a settings search that has text, otherwise close the settings panel, dialogs and editors |
 
-Change or disable the global hotkey in **Settings > General > Show / Hide Clock**. The mini clock has no fixed shortcuts; everything is available from its right-click menu and the tray menu. Full reference: [Keyboard Shortcuts](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts).
+Change or disable the global hotkey in **Settings → General → Show / Hide Clock**. The mini clock has no fixed shortcuts; everything is available from its right-click menu and the tray menu. Full reference: [Keyboard Shortcuts](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts).
 
 ### Translation status
 

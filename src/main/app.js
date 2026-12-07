@@ -9616,7 +9616,7 @@
                 } else if (action === "docs") {
                     window.cc.openExternalUrl("https://github.com/CyberGems/CyberClock/wiki");
                 } else if (action === "faq") {
-                    window.cc.openExternalUrl("https://github.com/CyberGems/CyberClock/wiki#faq");
+                    window.cc.openExternalUrl("https://github.com/CyberGems/CyberClock/wiki/FAQ");
                 } else if (action === "changelog") {
                     window.cc.openExternalUrl("https://github.com/CyberGems/CyberClock/releases");
                 } else if (action === "website") {

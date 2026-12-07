@@ -283,7 +283,7 @@
     const REPO_URL = "https://github.com/CyberGems/CyberClock";
     const HELP_URLS = {
         docs: `${REPO_URL}/wiki`,
-        faq: `${REPO_URL}/wiki#faq`,
+        faq: `${REPO_URL}/wiki/FAQ`,
         changelog: `${REPO_URL}/releases`,
         website: "https://cybergems.org",
         donate: "https://github.com/CyberGems/CyberClock#%EF%B8%8F-donate",
