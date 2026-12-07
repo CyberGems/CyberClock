@@ -445,4 +445,40 @@ function smokeSuiteCatalog() {
 
 smokeSuiteCatalog();
 
+/**
+ * The Help and tray "FAQ" entries must land on the wiki FAQ page.
+ *
+ * Both the tray popup and the main Help handler open the same destination. The
+ * tray builds it as `${REPO_URL}/wiki/FAQ`; the main window carries the full URL
+ * inline. A `/wiki#faq` anchor silently drops the reader on the wiki home, which
+ * is where this regressed once, so the two spellings are asserted directly.
+ */
+function smokeFaqLinks() {
+  const tray = fs.readFileSync(path.join('src', 'tray', 'tray.js'), 'utf8');
+  const main = fs.readFileSync(path.join('src', 'main', 'app.js'), 'utf8');
+  const expected = 'https://github.com/CyberGems/CyberClock/wiki/FAQ';
+  const problems = [];
+  if (!tray.includes('faq: `${REPO_URL}/wiki/FAQ`')) {
+    problems.push('src/tray/tray.js: HELP_URLS.faq does not point at /wiki/FAQ');
+  }
+  if (!main.includes(`openExternalUrl("${expected}")`)) {
+    problems.push(`src/main/app.js: the Help FAQ action does not open ${expected}`);
+  }
+  for (const [file, text, label] of [
+    ['src/tray/tray.js', tray, 'tray'],
+    ['src/main/app.js', main, 'main'],
+  ]) {
+    if (text.includes('wiki#faq')) problems.push(`${file}: still contains the old wiki#faq anchor (${label})`);
+  }
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL FAQ links do not reach the FAQ page:');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS FAQ links point at the wiki FAQ page');
+}
+
+smokeFaqLinks();
+
 smokeNoTrackedIgnoredFiles();
