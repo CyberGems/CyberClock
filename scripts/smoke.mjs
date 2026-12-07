@@ -535,4 +535,55 @@ function smokeAlarmToneCount() {
 
 smokeAlarmToneCount();
 
+/**
+ * Every wiki link a README publishes must resolve to a page in the wiki.
+ *
+ * The READMEs link to GitHub wiki pages by name (`/wiki/FAQ`), and the wiki is a
+ * separate repository. A renamed or deleted page leaves a 404 that neither the
+ * README sync check nor the i18n guard can see: they only compare the two
+ * READMEs with each other. When the sibling `../CyberClock.wiki` checkout is
+ * present this verifies each target file, and it also enforces the link
+ * convention: the English README points at English pages, the Spanish one at
+ * `-es` pages. CI has no wiki checkout, so it skips explicitly instead of
+ * passing silently.
+ */
+function smokeWikiLinks() {
+  const wikiDir = path.join('..', 'CyberClock.wiki');
+  if (!fs.existsSync(wikiDir)) {
+    console.log('SMOKE SKIP wiki links (../CyberClock.wiki is not checked out)');
+    return;
+  }
+  const problems = [];
+  const linkRe = /https:\/\/github\.com\/CyberGems\/CyberClock\/wiki(?:\/([A-Za-z0-9-]+))?/g;
+  for (const [readme, lang] of [
+    ['README.md', 'en'],
+    ['README.es.md', 'es'],
+  ]) {
+    const text = fs.readFileSync(readme, 'utf8');
+    for (const match of text.matchAll(linkRe)) {
+      const page = match[1];
+      // A bare /wiki link is the wiki home, which GitHub renders from Home.md.
+      const file = `${page ?? 'Home'}.md`;
+      if (!fs.existsSync(path.join(wikiDir, file))) {
+        problems.push(`${readme}: /wiki/${page ?? ''} has no ${file}`);
+      }
+      if (lang === 'es' && page && !page.endsWith('-es')) {
+        problems.push(`${readme}: the Spanish README links to the English page ${page}`);
+      }
+      if (lang === 'en' && page && page.endsWith('-es')) {
+        problems.push(`${readme}: the English README links to the Spanish page ${page}`);
+      }
+    }
+  }
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL README wiki links do not resolve:');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS README wiki links resolve to their pages');
+}
+
+smokeWikiLinks();
+
 smokeNoTrackedIgnoredFiles();
