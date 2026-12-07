@@ -29,6 +29,12 @@
 
 </div>
 
+<p align="center">
+  <a href="https://cybergems.org/apps/cyberclock/">
+    <img src="https://cybergems.org/featured/cyberclock-en.webp" alt="CyberClock featured desktop preview" width="840" />
+  </a>
+</p>
+
 ---
 
 ## 📑 Table of Contents
