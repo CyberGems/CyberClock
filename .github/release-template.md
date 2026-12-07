@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Ships a single zip backup that carries custom alarm sounds, automatic snapshots marked by content, keyboard-accessible calendar days and confirmation dialogs, and one fixed danger colour for destructive cues.
+Fixes the tray and Help FAQ links, adds Dogecoin to the donation table, exposes the global hotkey to screen readers, and corrects the README and wiki to match the current app.
 <!-- changelog-summary:end -->
 
 > **New to CyberClock?** A cyber-neon Windows clock with analog and digital views, calendar notes, alarms, timers, relaxation tools, and compact floating modes.
@@ -18,22 +18,18 @@ Ships a single zip backup that carries custom alarm sounds, automatic snapshots 
 
 ### ✨ Key Features & Highlights
 
-- 💾 **Backups carry your sounds**: Export writes one `.zip` with settings, notes, timers and every custom alarm sound, and importing it repoints each alarm at the restored copy. Older JSON exports still import.
-- 🗂️ **Automatic snapshots, now complete**: The rotating snapshots include custom sounds too, each row says whether it holds sounds or settings only, and a line above the list shows when the last copy was taken.
-- ⌨️ **Calendar from the keyboard**: Day cells are focusable, Enter or Space opens the selected day, and the arrow keys walk the grid with a visible focus ring.
-- ✅ **Confirmation dialogs that explain themselves**: Each one carries an icon for its subject (check, alert, trash, download, restore), the message uses the interface typeface, and the keyboard works: Escape cancels, Enter confirms.
-- 🎯 **Clearer close choice**: Minimize to tray is marked as the recommended option in the first-close dialog, which also starts with keyboard focus.
-- 🎨 **Consistent danger colour**: Deletes, resets, exit cues and timer warnings derive from one fixed red token, so they no longer shift with a green or blue accent.
-- 🪟 **Tighter About window**: The dialog is now 570×457, sized to its own content instead of leaving empty space above the footer.
-- 📌 **Tray polish**: The pin tip follows the suite look, the flyout panels drop their redundant titles, and the suite rows read their one-line labels from all six language catalogs.
-- 📚 **Updated documentation**: A translation contribution guide, a multilingual interface wiki page, and corrected shortcut and window-size tables in both READMEs.
+- 🔗 **FAQ links reach the FAQ**: The tray menu and Help now open the wiki FAQ page instead of dropping you on the wiki home.
+- ♿ **Hotkey announced**: The Settings recorder exposes the current global shortcut through `aria-keyshortcuts`, so screen readers read it and it clears when the hotkey is off.
+- 🪙 **Dogecoin added**: The donation table in both READMEs lists DOGE with its icon and QR code.
+- 📚 **Documentation corrected**: Rust 1.90 minimum, WebView2 as the runtime, the real data paths and uninstaller checkbox, live language switching, the chime radio group, the 3 min to 12 h snooze range, 14 alarms and six audio formats, the 75–200 % zoom, the 20 % auto-fade, the tray menu size, the two missing windows and five undocumented shortcuts.
+- 🇪🇸 **Spanish wiki stays in Spanish**: Every internal link on a translated page now points to its `-es` counterpart instead of jumping back to English.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Incluye una copia de seguridad en un único zip con los sonidos de alarma personalizados, instantáneas automáticas marcadas por contenido, calendario y diálogos de confirmación manejables con teclado, y un color de peligro fijo para las acciones destructivas.
+Incluye la corrección de los enlaces de Preguntas frecuentes, Dogecoin en la tabla de donaciones, el atajo global anunciado a los lectores de pantalla y la documentación de README y wiki alineada con la app actual.
 
 > **¿Nuevo en CyberClock?** Un reloj Windows cyber-neón con vistas analógica y digital, notas de calendario, alarmas, temporizadores, herramientas de relax y modos flotantes compactos.
 
@@ -41,15 +37,11 @@ Incluye una copia de seguridad en un único zip con los sonidos de alarma person
 
 ### ✨ Novedades destacadas
 
-- 💾 **Las copias incluyen tus sonidos**: La exportación genera un único `.zip` con los ajustes, las notas, los temporizadores y cada sonido de alarma personalizado, y al importarlo cada alarma vuelve a apuntar a su copia. Los JSON anteriores se siguen importando.
-- 🗂️ **Instantáneas automáticas completas**: Las copias rotativas incluyen también los sonidos personalizados, cada fila indica si lleva sonidos o solo ajustes, y una línea sobre la lista muestra cuándo se tomó la última copia.
-- ⌨️ **Calendario con el teclado**: Los días reciben el foco, Enter o Espacio abre el día seleccionado y las flechas recorren la cuadrícula con un anillo de foco visible.
-- ✅ **Diálogos de confirmación que se explican**: Cada uno lleva un icono según su tema (check, alerta, papelera, descarga, restauración), el mensaje usa la tipografía de la interfaz y el teclado funciona: Escape cancela y Enter confirma.
-- 🎯 **Cierre más claro**: Minimizar a la bandeja aparece como opción recomendada en el diálogo del primer cierre, que además empieza con el foco del teclado.
-- 🎨 **Color de peligro coherente**: Los borrados, los reinicios, la salida y los avisos del temporizador salen de un único rojo fijo, así que ya no cambian con un acento verde o azul.
-- 🪟 **Ventana Acerca de más ajustada**: El diálogo mide ahora 570×457, ajustado a su contenido en lugar de dejar espacio vacío sobre el pie.
-- 📌 **Bandeja pulida**: El aviso de fijar sigue el estilo de la suite, los paneles laterales pierden sus títulos redundantes y las filas de la suite leen su etiqueta de una línea desde los seis catálogos de idioma.
-- 📚 **Documentación actualizada**: Guía para contribuir traducciones, página wiki de interfaz multilingüe y tablas de atajos y tamaños de ventana corregidas en ambos README.
+- 🔗 **Preguntas frecuentes, en su sitio**: La bandeja y Ayuda abren ahora la página de FAQ del wiki en lugar de la portada.
+- ♿ **Atajo anunciado**: El campo de Configuración expone el atajo global actual mediante `aria-keyshortcuts`, así los lectores de pantalla lo leen, y lo retira cuando el atajo está desactivado.
+- 🪙 **Dogecoin añadido**: La tabla de donaciones de ambos README incluye DOGE con su icono y su código QR.
+- 📚 **Documentación corregida**: Rust 1.90 como mínimo, WebView2 como runtime, las rutas de datos reales y la casilla del desinstalador, el cambio de idioma en vivo, el grupo de opciones de las campanadas, la posposición de 3 min a 12 h, 14 alarmas y seis formatos de audio, el zoom de 75–200 %, el desvanecido al 20 %, el tamaño del menú de la bandeja, las dos ventanas que faltaban y cinco atajos sin documentar.
+- 🇪🇸 **El wiki en español se queda en español**: Todos los enlaces internos de una página traducida apuntan ya a su versión `-es` en lugar de saltar al inglés.
 
 ### ℹ️ Antes de instalar
 

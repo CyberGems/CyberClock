@@ -2,6 +2,24 @@
 
 All notable changes to CyberClock are documented here.
 
+## [1.18.1] - 2026-12-07
+
+### 🇺🇸 English
+
+- Fix the tray and Help **FAQ** entries so they open the wiki FAQ page instead of the wiki home.
+- Add Dogecoin to the donation table in both READMEs, with its icon and QR code.
+- Announce the global hotkey to screen readers: the Settings field exposes the current chord through `aria-keyshortcuts` and clears it when the hotkey is disabled.
+- Correct the documentation set: Rust 1.90 minimum, WebView2 as the runtime, the real data paths and the uninstaller's "Delete the application data" checkbox, the live language switch, the chime radio group, the 3 min to 12 h snooze range, the 14 synthesized alarms and the six accepted audio formats, the 75–200 % zoom, the 20 % auto-fade, the tray menu size, the missing `mini_tip` and `tray_pin_tip` windows, and the five undocumented shortcuts. The Spanish wiki links now stay inside the Spanish pages.
+- Document the maintenance commands (`npm test`, `npm run i18n:check`, `scripts/smoke.mjs`), the release-only environment variables and the Microsoft Store build in both READMEs.
+
+### 🇪🇸 Español
+
+- Corrige las entradas **Preguntas frecuentes** de la bandeja y de Ayuda para que abran la página de FAQ del wiki en lugar de su portada.
+- Añade Dogecoin a la tabla de donaciones de ambos README, con su icono y su código QR.
+- Anuncia el atajo global a los lectores de pantalla: el campo de Configuración expone la combinación actual mediante `aria-keyshortcuts` y la retira cuando el atajo está desactivado.
+- Corrige el conjunto de documentación: Rust 1.90 como mínimo, WebView2 como runtime, las rutas de datos reales y la casilla **Eliminar los datos de aplicación** del desinstalador, el cambio de idioma en vivo, el grupo de opciones de las campanadas, el rango de posposición de 3 min a 12 h, las catorce alarmas sintetizadas y los seis formatos de audio aceptados, el zoom de 75–200 %, el desvanecido al 20 %, el tamaño del menú de la bandeja, las ventanas `mini_tip` y `tray_pin_tip` que faltaban y los cinco atajos sin documentar. Los enlaces del wiki en español se quedan ya dentro de las páginas traducidas.
+- Documenta los comandos de mantenimiento (`npm test`, `npm run i18n:check`, `scripts/smoke.mjs`), las variables de entorno exclusivas de los releases y la compilación para Microsoft Store en ambos README.
+
 ## [1.18.0] - 2026-12-05
 
 ### 🇺🇸 English
