@@ -12,9 +12,9 @@ Método: cada afirmación se contrastó con el código, los catálogos de idioma
 | `node scripts/smoke.mjs` | PASS (instalador 1.16.4, 6 idiomas, catálogo de suite, archivos ignorados) |
 | `node scripts/check-i18n.mjs` | PASS (6 idiomas, 1075 claves cada uno) |
 | `npm test` | PASS (28 pruebas) |
-| `node .github/scripts/validate-release-summary.mjs` | PASS (29 palabras) |
+| `node .github/scripts/validate-release-summary.mjs` | PASS (31 palabras) |
 
-**Resumen:** 40 problemas reales, 0 críticos, 10 de prioridad alta, 21 de prioridad media y 9 de prioridad baja. Tres hallazgos iniciales resultaron falsos positivos al contrastarlos con el código y los releases publicados (F1 fechas, F2 versiones sin publicar, C7 conteo de tonos) y quedan documentados como descartados, no como arreglos. El patrón dominante: la wiki quedó desfasada respecto a las funciones que cambiaron entre 1.7 y 1.18 (intervalos de campanada, zoom, posponer, respaldos), y las páginas en español enlazaban a las páginas en inglés.
+**Resumen:** 40 problemas reales, 0 críticos, 10 de prioridad alta, 20 de prioridad media y 10 de prioridad baja. Tres hallazgos iniciales resultaron falsos positivos al contrastarlos con el código y los releases publicados (F1 fechas, F2 versiones sin publicar, C7 conteo de tonos) y quedan documentados como descartados, no como arreglos. El patrón dominante: la wiki quedó desfasada respecto a las funciones que cambiaron entre 1.7 y 1.18 (intervalos de campanada, zoom, posponer, respaldos), y las páginas en español enlazaban a las páginas en inglés.
 
 Prioridades: **P1** afirmación falsa que un usuario puede comprobar y que le lleva a error; **P2** dato impreciso o desactualizado; **P3** pulido, terminología y enlaces menores.
 
@@ -188,7 +188,7 @@ Prioridades: **P1** afirmación falsa que un usuario puede comprobar y que le ll
 - **Texto propuesto (wiki EN):** `| **Snooze** | 3 min to 12 h: 3, 5, 10, 15, 20, 30 and 45 min, then 1, 2, 3, 4, 6, 8 and 12 h. Pick the delay in the dropdown next to the button |`
 - **Texto propuesto (wiki ES):** `| **Posponer** | De 3 min a 12 h: 3, 5, 10, 15, 20, 30 y 45 min, luego 1, 2, 3, 4, 6, 8 y 12 h. Elige la demora en el desplegable junto al botón |`
 
-### C7. "Veinte tonos sintetizados" — falso positivo; el dato original era correcto (P3) — corregido de vuelta
+### C7. "Veinte tonos sintetizados" — falso positivo; el dato original era correcto (P2) — corregido de vuelta
 
 - **Archivos:** `README.md:169`, `README.es.md:169`, `../CyberClock.wiki/Alarms-and-Chimes.md:53`, `../CyberClock.wiki/Alarms-and-Chimes-es.md:53`, `Home.md:29`, `Home-es.md:29`, `FAQ.md:93`, `FAQ-es.md:93`
 - **Qué decía la auditoría:** que el diseñador de alarmas ofrece solo 14 voces y que el "veinte" del README sumaba listas distintas (6 campanadas + 14 alarmas).
@@ -427,14 +427,14 @@ Estas afirmaciones se comprobaron y siguen siendo ciertas; conviene no tocarlas 
 |---|---|---|---|---|---|
 | 1 | Requisitos y compilación | 1 | 2 | 1 | **4** |
 | 2 | Instalación, rutas y privacidad | 2 | 3 | 0 | **5** |
-| 3 | Funciones mal descritas | 5 | 8 | 2 | **15** |
+| 3 | Funciones mal descritas | 5 | 7 | 3 | **15** |
 | 4 | Atajos y comandos | 1 | 1 | 2 | **4** |
 | 5 | Enlaces, idioma y terminología | 1 | 5 | 1 | **7** |
 | 6 | CHANGELOG y release | 0 | 2 | 0 | **2** |
 | 7 | Documentación menor | 0 | 0 | 3 | **3** |
-| | **Total** | **10** | **21** | **9** | **40** |
+| | **Total** | **10** | **20** | **10** | **40** |
 
-Los totales excluyen B6 (winget, fuera de alcance por indicación de Carlos), los dos falsos positivos F1-fechas y F2, y el falso positivo C7 (el conteo de tonos original era correcto; ver la sección). En total: 3 falsos positivos documentados y descartados.
+Los totales excluyen B6 (winget, fuera de alcance por indicación de Carlos) y los falsos positivos F1-fechas, F2 (versiones sin publicar) y C7 (conteo de tonos), documentados como descartados.
 
 Lectura rápida: el bloque más urgente no era el README de portada, que estaba en buen estado, sino la **wiki** (categorías 3 y 4: 19 de los 40 problemas) y la **navegación del wiki en español** (E1). El hallazgo A1 (Rust 1.90) es el único que podía hacer perder una tarde a alguien que intente compilar.
 
