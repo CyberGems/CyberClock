@@ -481,4 +481,58 @@ function smokeFaqLinks() {
 
 smokeFaqLinks();
 
+/**
+ * The alarm designer's sound list is documented as "twenty synthesized tones".
+ *
+ * That number is not a constant anywhere: it is the six chime entries plus the
+ * fourteen voices in `ALARM_VOICES`. Editing either list silently invalidates
+ * the README and the wiki, which is exactly how an audit came to "correct" the
+ * number to fourteen. This recomputes both sides from source and compares the
+ * result, so the docs and the selector cannot drift apart unnoticed.
+ */
+function smokeAlarmToneCount() {
+  const html = fs.readFileSync(path.join('src', 'main', 'index.html'), 'utf8');
+  const engine = fs.readFileSync(path.join('src', 'shared', 'audio-engine.js'), 'utf8');
+  const problems = [];
+
+  // The editor select is the one with id="alarm-edit-sound".
+  const select = html.match(/<select id="alarm-edit-sound"[\s\S]*?<\/select>/);
+  if (!select) {
+    problems.push('index.html: the alarm editor select #alarm-edit-sound is missing');
+  }
+  const selected = select ? select[0] : '';
+  const chimes = [...selected.matchAll(/<option value="(chime-[^"]+)"/g)].map((m) => m[1]);
+  const voices = [...selected.matchAll(/<option value="(alarm-[^"]+)"/g)].map((m) => m[1]);
+
+  const voicesBlock = engine.match(/const ALARM_VOICES = \{([\s\S]*?)\n\};/);
+  if (!voicesBlock) {
+    problems.push('audio-engine.js: ALARM_VOICES not found');
+  }
+  const declared = voicesBlock
+    ? [...voicesBlock[1].matchAll(/^  '([^']+)':/gm)].map((m) => m[1])
+    : [];
+
+  if (chimes.length !== 6) problems.push(`editor lists ${chimes.length} chimes, expected 6`);
+  if (declared.length !== 14) problems.push(`ALARM_VOICES declares ${declared.length} voices, expected 14`);
+  if (voices.length !== declared.length) {
+    problems.push(`editor lists ${voices.length} alarm voices but ALARM_VOICES has ${declared.length}`);
+  }
+  for (const id of declared) {
+    if (!voices.includes(id)) problems.push(`editor is missing the ${id} option`);
+  }
+
+  const total = chimes.length + declared.length;
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL the alarm sound list changed; update the docs and this check:');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log(
+    `SMOKE PASS alarm tone count (${chimes.length} chimes + ${declared.length} voices = ${total}, documented as twenty)`,
+  );
+}
+
+smokeAlarmToneCount();
+
 smokeNoTrackedIgnoredFiles();
