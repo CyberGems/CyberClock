@@ -14,7 +14,7 @@ Método: cada afirmación se contrastó con el código, los catálogos de idioma
 | `npm test` | PASS (28 pruebas) |
 | `node .github/scripts/validate-release-summary.mjs` | PASS (29 palabras) |
 
-**Resumen:** 41 problemas reales, 0 críticos, 10 de prioridad alta, 21 de prioridad media y 10 de prioridad baja. Dos hallazgos iniciales (F1 fechas, F2 versiones sin publicar) resultaron falsos positivos al contrastarlos con los releases publicados y quedan documentados como descartados, no como arreglos. El patrón dominante: la wiki quedó desfasada respecto a las funciones que cambiaron entre 1.7 y 1.18 (intervalos de campanada, zoom, posponer, respaldos), y las páginas en español enlazaban a las páginas en inglés.
+**Resumen:** 40 problemas reales, 0 críticos, 10 de prioridad alta, 21 de prioridad media y 9 de prioridad baja. Tres hallazgos iniciales resultaron falsos positivos al contrastarlos con el código y los releases publicados (F1 fechas, F2 versiones sin publicar, C7 conteo de tonos) y quedan documentados como descartados, no como arreglos. El patrón dominante: la wiki quedó desfasada respecto a las funciones que cambiaron entre 1.7 y 1.18 (intervalos de campanada, zoom, posponer, respaldos), y las páginas en español enlazaban a las páginas en inglés.
 
 Prioridades: **P1** afirmación falsa que un usuario puede comprobar y que le lleva a error; **P2** dato impreciso o desactualizado; **P3** pulido, terminología y enlaces menores.
 
@@ -188,13 +188,15 @@ Prioridades: **P1** afirmación falsa que un usuario puede comprobar y que le ll
 - **Texto propuesto (wiki EN):** `| **Snooze** | 3 min to 12 h: 3, 5, 10, 15, 20, 30 and 45 min, then 1, 2, 3, 4, 6, 8 and 12 h. Pick the delay in the dropdown next to the button |`
 - **Texto propuesto (wiki ES):** `| **Posponer** | De 3 min a 12 h: 3, 5, 10, 15, 20, 30 y 45 min, luego 1, 2, 3, 4, 6, 8 y 12 h. Elige la demora en el desplegable junto al botón |`
 
-### C7. "Veinte tonos sintetizados" cuenta mal (P2)
+### C7. "Veinte tonos sintetizados" — falso positivo; el dato original era correcto (P3) — corregido de vuelta
 
-- **Archivos:** `README.md:163`, `README.es.md:163`, `../CyberClock.wiki/Alarms-and-Chimes.md:53`, `../CyberClock.wiki/Alarms-and-Chimes-es.md:53`
-- **Qué está mal:** el diseñador de alarmas ofrece **14** voces sintetizadas (`ALARM_VOICES` en `audio-engine.js`) más "Sin sonido". Las 20 salen de sumar 6 campanadas y 14 alarmas, que son listas distintas.
-- **Texto propuesto (EN):** `fourteen synthesized alarms or your own MP3, WAV, OGG, M4A, FLAC or AAC`
-- **Texto propuesto (ES):** `catorce alarmas sintetizadas o tu propio MP3, WAV, OGG, M4A, FLAC o AAC`
-- **Nota:** la app sí acepta esos seis formatos (`AUDIO_EXTENSIONS` en `lib.rs:5666`), así que conviene listarlos donde se habla de archivos propios.
+- **Archivos:** `README.md:169`, `README.es.md:169`, `../CyberClock.wiki/Alarms-and-Chimes.md:53`, `../CyberClock.wiki/Alarms-and-Chimes-es.md:53`, `Home.md:29`, `Home-es.md:29`, `FAQ.md:93`, `FAQ-es.md:93`
+- **Qué decía la auditoría:** que el diseñador de alarmas ofrece solo 14 voces y que el "veinte" del README sumaba listas distintas (6 campanadas + 14 alarmas).
+- **Por qué era incorrecto:** el selector de sonido del editor (`#alarm-edit-sound`, `index.html:471`) lista **20 opciones**: las 6 campanadas más las 14 voces de `ALARM_VOICES`, todas seleccionables como sonido de alarma. El "twenty synthesized tones" original era correcto.
+- **Segundo error de la misma corrección:** el diálogo de archivo del editor de alarmas filtra a `["mp3", "wav"]` (`app.js:1796`). Los seis formatos de `AUDIO_EXTENSIONS` (`lib.rs:5666`) solo se ofrecen en las campanadas personalizadas, que llaman al diálogo sin filtro. Por eso el README original decía "your own MP3 or WAV".
+- **Texto final (EN):** `with twenty synthesized tones or your own MP3 or WAV file`
+- **Texto final (ES):** `con veinte tonos sintetizados o tu propio MP3 o WAV`
+- **Estado:** revertido en los dos README, las cuatro páginas del wiki, el CHANGELOG, la plantilla de release y la ficha web.
 
 ### C8. Cuarto de hora mal enumerado en el README (P2)
 
@@ -425,16 +427,16 @@ Estas afirmaciones se comprobaron y siguen siendo ciertas; conviene no tocarlas 
 |---|---|---|---|---|---|
 | 1 | Requisitos y compilación | 1 | 2 | 1 | **4** |
 | 2 | Instalación, rutas y privacidad | 2 | 3 | 0 | **5** |
-| 3 | Funciones mal descritas | 5 | 8 | 3 | **16** |
+| 3 | Funciones mal descritas | 5 | 8 | 2 | **15** |
 | 4 | Atajos y comandos | 1 | 1 | 2 | **4** |
 | 5 | Enlaces, idioma y terminología | 1 | 5 | 1 | **7** |
 | 6 | CHANGELOG y release | 0 | 2 | 0 | **2** |
 | 7 | Documentación menor | 0 | 0 | 3 | **3** |
-| | **Total** | **10** | **21** | **10** | **41** |
+| | **Total** | **10** | **21** | **9** | **40** |
 
-Los totales excluyen B6 (winget, fuera de alcance por indicación de Carlos) y los dos falsos positivos F1-fechas y F2, que se documentan arriba como descartados.
+Los totales excluyen B6 (winget, fuera de alcance por indicación de Carlos), los dos falsos positivos F1-fechas y F2, y el falso positivo C7 (el conteo de tonos original era correcto; ver la sección). En total: 3 falsos positivos documentados y descartados.
 
-Lectura rápida: el bloque más urgente no era el README de portada, que estaba en buen estado, sino la **wiki** (categorías 3 y 4: 20 de los 41 problemas) y la **navegación del wiki en español** (E1). El hallazgo A1 (Rust 1.90) es el único que podía hacer perder una tarde a alguien que intente compilar.
+Lectura rápida: el bloque más urgente no era el README de portada, que estaba en buen estado, sino la **wiki** (categorías 3 y 4: 19 de los 40 problemas) y la **navegación del wiki en español** (E1). El hallazgo A1 (Rust 1.90) es el único que podía hacer perder una tarde a alguien que intente compilar.
 
 ---
 
@@ -458,6 +460,10 @@ Todos los hallazgos autorizados están aplicados. Se excluyeron los de winget (B
 **Descartado tras verificar:**
 - F1 (fechas del CHANGELOG): usan la fecha de publicación y coinciden con los releases. No se tocaron.
 - F2 (`v1.0.1`, `v1.0.2`): nunca se publicaron, su ausencia es correcta.
+- C7 (conteo de tonos): el selector del editor de alarmas tiene 20 opciones (6 campanadas + 14 voces); el "twenty synthesized tones" original era correcto y el filtro de archivo del editor es MP3/WAV. Corregido de vuelta en README, wiki, CHANGELOG, plantilla de release y ficha web.
 - G1 (capturas huérfanas): se mantienen sin enlazar. El commit `3d8c91c` las retiró del README a propósito y las dejó solo para el sitio web; reintroducirlas sería deshacer una decisión reciente de Carlos.
 
-**Verificación ejecutada tras los cambios:** `node scripts/check-i18n.mjs` PASS (6 idiomas), `node scripts/smoke.mjs` PASS, `npm test` PASS (28 + 3 Rust), `node .github/scripts/validate-release-summary.mjs` PASS.
+**Ficha web (`../_Website/src/data/apps/cyberclock.json`):**
+- Corregidas las dos afirmaciones que ya no coincidían con la app: "statistics" en el calendario (ya no existen) y el desvanecido 15 % (hoy es 20 % tras 5 o 10 s). También los nombres de skin y de esfera en las capturas en español según el catálogo.
+
+**Verificación ejecutada tras los cambios:** `node scripts/check-i18n.mjs` PASS (6 idiomas), `node scripts/smoke.mjs` PASS (incluye la nueva aserción de los enlaces FAQ), `npm test` PASS (28 + 3 Rust), `node .github/scripts/validate-release-summary.mjs` PASS, build del sitio web PASS (0 anclas rotas).

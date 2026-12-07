@@ -21,7 +21,7 @@ Fixes the tray and Help FAQ links, adds Dogecoin to the donation table, exposes 
 - 🔗 **FAQ links reach the FAQ**: The tray menu and Help now open the wiki FAQ page instead of dropping you on the wiki home.
 - ♿ **Hotkey announced**: The Settings recorder exposes the current global shortcut through `aria-keyshortcuts`, so screen readers read it and it clears when the hotkey is off.
 - 🪙 **Dogecoin added**: The donation table in both READMEs lists DOGE with its icon and QR code.
-- 📚 **Documentation corrected**: Rust 1.90 minimum, WebView2 as the runtime, the real data paths and uninstaller checkbox, live language switching, the chime radio group, the 3 min to 12 h snooze range, 14 alarms and six audio formats, the 75–200 % zoom, the 20 % auto-fade, the tray menu size, the two missing windows and five undocumented shortcuts.
+- 📚 **Documentation corrected**: Rust 1.90 minimum, WebView2 as the runtime, the real data paths and uninstaller checkbox, live language switching, the chime radio group, the 3 min to 12 h snooze range, the twenty synthesized alarm tones and the MP3/WAV custom file picker, the 75–200 % zoom, the 20 % auto-fade, the tray menu size, the two missing windows and five undocumented shortcuts.
 - 🇪🇸 **Spanish wiki stays in Spanish**: Every internal link on a translated page now points to its `-es` counterpart instead of jumping back to English.
 
 <details>
@@ -40,7 +40,7 @@ Incluye la corrección de los enlaces de Preguntas frecuentes, Dogecoin en la ta
 - 🔗 **Preguntas frecuentes, en su sitio**: La bandeja y Ayuda abren ahora la página de FAQ del wiki en lugar de la portada.
 - ♿ **Atajo anunciado**: El campo de Configuración expone el atajo global actual mediante `aria-keyshortcuts`, así los lectores de pantalla lo leen, y lo retira cuando el atajo está desactivado.
 - 🪙 **Dogecoin añadido**: La tabla de donaciones de ambos README incluye DOGE con su icono y su código QR.
-- 📚 **Documentación corregida**: Rust 1.90 como mínimo, WebView2 como runtime, las rutas de datos reales y la casilla del desinstalador, el cambio de idioma en vivo, el grupo de opciones de las campanadas, la posposición de 3 min a 12 h, 14 alarmas y seis formatos de audio, el zoom de 75–200 %, el desvanecido al 20 %, el tamaño del menú de la bandeja, las dos ventanas que faltaban y cinco atajos sin documentar.
+- 📚 **Documentación corregida**: Rust 1.90 como mínimo, WebView2 como runtime, las rutas de datos reales y la casilla del desinstalador, el cambio de idioma en vivo, el grupo de opciones de las campanadas, la posposición de 3 min a 12 h, los veinte tonos de alarma sintetizados y el selector de archivos MP3/WAV para sonidos propios, el zoom de 75–200 %, el desvanecido al 20 %, el tamaño del menú de la bandeja, las dos ventanas que faltaban y cinco atajos sin documentar.
 - 🇪🇸 **El wiki en español se queda en español**: Todos los enlaces internos de una página traducida apuntan ya a su versión `-es` en lugar de saltar al inglés.
 
 ### ℹ️ Antes de instalar
