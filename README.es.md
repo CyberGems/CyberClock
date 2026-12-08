@@ -82,7 +82,7 @@ El tiempo en un escritorio suele llegar por partes: el reloj de la barra de tare
 
 ![Ventana principal de CyberClock con reloj analógico, reloj digital superior, calendario de tres meses, agenda de próximos días y resumen de hoy](docs/screenshots/main-es.png)
 
-*Vista en modo completo con esfera Cuántica, calendario trimestral, notas próximas y resumen de la fecha actual.*
+*Vista en modo completo con esfera Segmentos, calendario trimestral, notas próximas y resumen de la fecha actual.*
 
 ![Barras flotantes del Modo Mini de CyberClock mostrando las skins Espacio Profundo apilada, Quantum en línea y Terminal Esmeralda en línea con barra de progreso diario](docs/screenshots/mini-es.png)
 

@@ -82,7 +82,7 @@ Time on a desktop usually arrives in pieces: the clock in the taskbar, a separat
 
 ![CyberClock main window showing the analog dial, digital header clock, three-month calendar ribbon, upcoming notes, and today summary](docs/screenshots/main-en.png)
 
-*Full mode view with the Quantum dial design, three-month calendar, upcoming agenda notes, and date summary.*
+*Full mode view with the Segments dial design, three-month calendar, upcoming agenda notes, and date summary.*
 
 ![CyberClock Mini Mode floating bars showcasing Deep Space stacked, Quantum inline, and Emerald Terminal inline skins with day progress bar](docs/screenshots/mini-en.png)
 
