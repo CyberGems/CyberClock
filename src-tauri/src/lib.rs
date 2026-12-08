@@ -5416,9 +5416,9 @@ fn schedule_hide_mini_tip(app: AppHandle) {
             .copied();
         if current == generation
             && !MINI_TIP_HOVERED.load(Ordering::Acquire)
-            && !lock_or_recover(&MINI_TIP_LAST_PAYLOAD)
+            && lock_or_recover(&MINI_TIP_LAST_PAYLOAD)
                 .as_ref()
-                .is_some_and(|data| data.get("alarm").is_some_and(|alarm| !alarm.is_null()))
+                .is_none_or(|data| data.get("alarm").is_none_or(|alarm| alarm.is_null()))
         {
             hide_mini_tip(app);
         }
@@ -5848,9 +5848,9 @@ fn check_alarms(app: &AppHandle) {
     let alarm_state = app.state::<AlarmState>();
 
     // Check quarter-hour chimes (at :00, :15, :30, and :45).
-    if chimes_active && settings.alarm_quarter_hour.enabled && minute % 15 == 0 {
+    if chimes_active && settings.alarm_quarter_hour.enabled && minute.is_multiple_of(15) {
         let mut last = lock_or_recover(&alarm_state.last_quarter_hour);
-        if last.map_or(true, |(h, m)| h != hour || m != minute) {
+        if last.is_none_or(|(h, m)| h != hour || m != minute) {
             *last = Some((hour, minute));
             drop(last);
 
@@ -5868,7 +5868,7 @@ fn check_alarms(app: &AppHandle) {
     // Check half-hour chimes (at :00 and :30).
     if chimes_active && settings.alarm_half_hour.enabled && (minute == 0 || minute == 30) {
         let mut last = lock_or_recover(&alarm_state.last_half_hour);
-        if last.map_or(true, |(h, m)| h != hour || m != minute) {
+        if last.is_none_or(|(h, m)| h != hour || m != minute) {
             *last = Some((hour, minute));
             drop(last);
 
@@ -5885,7 +5885,7 @@ fn check_alarms(app: &AppHandle) {
 
     if chimes_active && settings.alarm_full_hour.enabled && minute == 0 {
         let mut last = lock_or_recover(&alarm_state.last_full_hour);
-        if last.map_or(true, |h| h != hour) {
+        if last.is_none_or(|h| h != hour) {
             *last = Some(hour);
             drop(last);
 
@@ -5903,7 +5903,7 @@ fn check_alarms(app: &AppHandle) {
     // Check voice time announcer
     if settings.voice_announcer.enabled {
         let is_interval_hit = match settings.voice_announcer.interval.as_str() {
-            "15m" => minute % 15 == 0,
+            "15m" => minute.is_multiple_of(15),
             "30m" => minute == 0 || minute == 30,
             _ => minute == 0,
         };
