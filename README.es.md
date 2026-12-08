@@ -154,7 +154,7 @@ La mayoría de las apps de reloj te muestran la hora y nada más. CyberClock tra
 - **Controles de transparencia:** deslizadores de opacidad del fondo y del contenido
 - **Siempre visible:** mantiene el reloj visible sobre otras ventanas
 - **Bloqueo de posición:** bloqueo contextual por widget (Reloj Mini, Temporizadores, Cronómetros, Reloj Analógico, Calendario, Relajación)
-- **Desvanecido automático (atenuación por inactividad):** desvanecido opcional al 70 %, 50 %, 30 % o 20 %, que empieza 5 o 10 segundos después de la última interacción; al pasar el cursor se restaura la opacidad completa al instante
+- **Desvanecido automático (atenuación por inactividad):** desvanecido opcional al 70 %, 50 % o 30 % tras 5 o 10 segundos, o al 20 % tras 5 segundos; al pasar el cursor se restaura la opacidad completa al instante
 - **Mostrar Fecha y Mostrar Segundos:** interruptores en el menú del Modo Mini; ocultar la fecha acorta la barra (ambas vuelven al pasar el cursor)
 - **Avance del Día:** línea opcional en el borde inferior de la barra mini. Al pasar el cursor muestra cuánto del día ha pasado, en porcentaje
 - **Clic a través:** deja que los clics del ratón atraviesen el reloj mini y los widgets flotantes (se alterna desde los menús contextuales, la bandeja o desde Configuración)

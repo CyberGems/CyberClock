@@ -154,7 +154,7 @@ Most clock apps show you the time and nothing more. CyberClock transforms your d
 - **Transparency Controls** — Background and content opacity sliders
 - **Always on Top** — Keep the clock visible over other windows
 - **Position Lock** — Contextual position lock per widget (Mini Clock, Timers, Stopwatches, Analog Clock, Calendar, Relax)
-- **Auto-Fade (Inactivity Dimming)** — Optional idle fading to 70%, 50%, 30% or 20%, starting 5 or 10 seconds after the last interaction; hovering restores full opacity instantly
+- **Auto-Fade (Inactivity Dimming)** — Optional idle fading to 70%, 50% or 30% after 5 or 10 seconds, or to 20% after 5 seconds; hovering restores full opacity instantly
 - **Show Date & Show Seconds** — Toggles in the Mini Mode menu; hiding the date shortens the bar (both return on hover)
 - **Day Progress** — Optional line on the bottom edge of the mini bar. Hover shows how much of the day has passed, as a percentage
 - **Click-Through** — Let mouse events pass through the mini clock and floating widgets (toggled from context menus, the tray menu, or Settings)
