@@ -536,6 +536,82 @@ function smokeAlarmToneCount() {
 smokeAlarmToneCount();
 
 /**
+ * The Mini Mode Auto-Fade select and both READMEs must describe the same presets.
+ *
+ * The select encodes each option as "<opacity>_<seconds>". The documentation
+ * spells the same set out in prose, and it drifted once: it promised 20% at 10
+ * seconds, an option the select does not offer. Deriving the phrase from the
+ * select keeps the two in step, and adding or removing a preset now fails here
+ * until the READMEs are updated.
+ */
+function smokeAutoFadePresets() {
+  const html = fs.readFileSync(path.join('src', 'main', 'index.html'), 'utf8');
+  const problems = [];
+
+  const select = html.match(/<select id="s-mini-auto-fade"[\s\S]*?<\/select>/);
+  if (!select) {
+    problems.push('index.html: the Auto-Fade select #s-mini-auto-fade is missing');
+  }
+  const pairs = [...(select ? select[0] : '').matchAll(/<option value="(\d+)_(\d+)"/g)]
+    .map((match) => [Number(match[1]), Number(match[2])]);
+  if (pairs.length === 0) problems.push('index.html: the Auto-Fade select has no presets');
+
+  const seconds = [...new Set(pairs.map(([, time]) => time))].sort((a, b) => a - b);
+  const byOpacity = new Map();
+  for (const [opacity, time] of pairs) {
+    if (!byOpacity.has(opacity)) byOpacity.set(opacity, new Set());
+    byOpacity.get(opacity).add(time);
+  }
+  const everywhere = [...byOpacity]
+    .filter(([, times]) => seconds.length > 0 && seconds.every((time) => times.has(time)))
+    .map(([opacity]) => opacity)
+    .sort((a, b) => b - a);
+  const shortOnly = [...byOpacity]
+    .filter(([, times]) => !seconds.every((time) => times.has(time)))
+    .map(([opacity]) => opacity)
+    .sort((a, b) => b - a);
+
+  if (problems.length === 0) {
+    // Match the prose the READMEs use: comma-separated with a conjunction before
+    // the last item, never the raw array join.
+    const join = (items, conjunction) => (items.length <= 1
+      ? items.join('')
+      : `${items.slice(0, -1).join(', ')} ${conjunction} ${items.at(-1)}`);
+    const en = [
+      `to ${join(everywhere.map((value) => `${value}%`), 'or')} after ${join(seconds, 'or')} seconds`,
+      shortOnly.length > 0 ? `or to ${join(shortOnly.map((value) => `${value}%`), 'or')} after ${seconds[0]} seconds` : '',
+    ].filter(Boolean).join(', ');
+    const es = [
+      `al ${join(everywhere.map((value) => `${value} %`), 'o')} tras ${join(seconds, 'o')} segundos`,
+      shortOnly.length > 0 ? `o al ${join(shortOnly.map((value) => `${value} %`), 'o')} tras ${seconds[0]} segundos` : '',
+    ].filter(Boolean).join(', ');
+
+    for (const [file, phrase, label] of [
+      ['README.md', en, 'English'],
+      ['README.es.md', es, 'Spanish'],
+    ]) {
+      const text = fs.readFileSync(file, 'utf8');
+      if (!text.includes(phrase)) {
+        problems.push(`${file}: Auto-Fade does not describe the presets as "${phrase}" (${label})`);
+      }
+    }
+  }
+
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL the Auto-Fade presets and the docs disagree:');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log(
+    `SMOKE PASS Auto-Fade presets (${pairs.length} options, ${everywhere.join('/')}% at ${seconds.join(' and ')}s` +
+    `${shortOnly.length ? `, ${shortOnly.join('/')}% only at ${seconds[0]}s` : ''})`,
+  );
+}
+
+smokeAutoFadePresets();
+
+/**
  * Every wiki link a README publishes must resolve to a page in the wiki.
  *
  * The READMEs link to GitHub wiki pages by name (`/wiki/FAQ`), and the wiki is a
