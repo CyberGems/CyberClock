@@ -199,7 +199,8 @@
 
     function renderCalendar() {
         const months = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((m) => window.ccDates.monthLongLower(m));
-        const days = [0, 1, 2, 3, 4, 5, 6].map((d) => window.ccDates.weekdayShortLowerDot(d));
+        // The calendar grid is Monday-first while weekdayShortLowerDot takes Date.getDay() (0 = Sunday).
+        const days = [1, 2, 3, 4, 5, 6, 0].map((d) => window.ccDates.weekdayShortLowerDot(d));
 
         // Title
         if (titleEl) {
