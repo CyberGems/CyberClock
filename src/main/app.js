@@ -131,7 +131,7 @@
         if (renderedNotes !== notes || renderedNotesLanguage !== lang) {
             renderedNotes = notes;
             renderedNotesLanguage = lang;
-            list.replaceChildren(...window.ccUpdates.parseChangelogPeek(notes).map((bullet) => {
+            list.replaceChildren(...window.ccUpdates.parseChangelogHighlights(notes).map((bullet) => {
                 const item = document.createElement("li");
                 item.textContent = bullet;
                 return item;

@@ -9,7 +9,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 // so the test harness provides a minimal window global before importing it.
 globalThis.window = { ccI18n: { getEffectiveLang: () => 'en' } };
 await import(pathToFileURL(path.join(here, '../src/shared/update-utils.js')).href);
-const { clearLegacySkip, isSkipped, parseChangelogPeek, portableUrl, releaseUrl } = globalThis.window.ccUpdates;
+const { clearLegacySkip, isSkipped, parseChangelogHighlights, portableUrl, releaseUrl } = globalThis.window.ccUpdates;
 
 const nestedBody = `## 📋 CyberClock v1.17.0: Release Notes
 
@@ -50,14 +50,14 @@ Summary line for toasts.
 - **Windows:** this release is not code-signed yet.
 `;
 
-test('parseChangelogPeek keeps flat bullet bodies unchanged', () => {
-  const peek = parseChangelogPeek('- Flat bullet one\n- Flat bullet two\n- Flat bullet three');
+test('parseChangelogHighlights keeps flat bullet bodies unchanged', () => {
+  const peek = parseChangelogHighlights('- Flat bullet one\n- Flat bullet two\n- Flat bullet three');
   assert.equal(peek.length, 3);
   assert.equal(peek[0], 'Flat bullet one');
 });
 
-test('parseChangelogPeek absorbs nested sub-bullets into their parent bullet', () => {
-  const peek = parseChangelogPeek(nestedBody);
+test('parseChangelogHighlights absorbs nested sub-bullets into their parent bullet', () => {
+  const peek = parseChangelogHighlights(nestedBody);
   assert.equal(peek.length, 2);
   assert.match(peek[0], /^🕐 Mini Mode windows/);
   assert.match(peek[0], /First nested detail line/);
@@ -65,14 +65,14 @@ test('parseChangelogPeek absorbs nested sub-bullets into their parent bullet', (
   assert.equal(peek[1], '🧘 Full Mode in background: flat bullet text.');
 });
 
-test('parseChangelogPeek merges soft-wrapped continuation lines', () => {
-  const peek = parseChangelogPeek('- Bullet that\nkeeps going.\n- Next bullet');
+test('parseChangelogHighlights merges soft-wrapped continuation lines', () => {
+  const peek = parseChangelogHighlights('- Bullet that\nkeeps going.\n- Next bullet');
   assert.deepEqual(peek, ['Bullet that keeps going.', 'Next bullet']);
 });
 
-test('parseChangelogPeek picks the Spanish block when the language is es', () => {
+test('parseChangelogHighlights picks the Spanish block when the language is es', () => {
   globalThis.window.ccI18n.getEffectiveLang = () => 'es';
-  const peek = parseChangelogPeek(nestedBody);
+  const peek = parseChangelogHighlights(nestedBody);
   assert.equal(peek.length, 1);
   assert.match(peek[0], /^🕐 Ventanas del Modo Mini/);
   // The install guidance stays stripped from in-app previews.
@@ -80,14 +80,14 @@ test('parseChangelogPeek picks the Spanish block when the language is es', () =>
   globalThis.window.ccI18n.getEffectiveLang = () => 'en';
 });
 
-test('parseChangelogPeek falls back to paragraphs when no bullets exist', () => {
-  const peek = parseChangelogPeek('Just a paragraph.\n\nAnother one.');
+test('parseChangelogHighlights falls back to paragraphs when no bullets exist', () => {
+  const peek = parseChangelogHighlights('Just a paragraph.\n\nAnother one.');
   assert.deepEqual(peek, ['Just a paragraph.', 'Another one.']);
 });
 
-test('parseChangelogPeek respects the limit and dedupes', () => {
-  const peek = parseChangelogPeek('- One\n- One\n- Two\n- Three\n- Four\n- Five', 4);
-  assert.deepEqual(peek, ['One', 'Two', 'Three', 'Four']);
+test('parseChangelogHighlights dedupes and keeps the tail of the list', () => {
+  const peek = parseChangelogHighlights('- One\n- One\n- Two\n- Three\n- Four\n- Five');
+  assert.deepEqual(peek, ['One', 'Two', 'Three', 'Four', 'Five']);
 });
 
 test('releaseUrl handles missing and prefixed versions', () => {
@@ -107,8 +107,8 @@ test('the peek excludes installer, package and checksums sections from the relea
 
 ### 🔐 VirusTotal and SHA256
 - Checksum details`;
-    assert.deepEqual(parseChangelogPeek(body), ['Faster timers']);
-    assert.deepEqual(parseChangelogPeek(body.replace('Before you install', 'Antes de instalar')), ['Faster timers']);
+    assert.deepEqual(parseChangelogHighlights(body), ['Faster timers']);
+    assert.deepEqual(parseChangelogHighlights(body.replace('Before you install', 'Antes de instalar')), ['Faster timers']);
 });
 
 test('the portable action links directly to the versioned ZIP', () => {

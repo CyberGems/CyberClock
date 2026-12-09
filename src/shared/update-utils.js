@@ -99,7 +99,7 @@
      * indented sub-bullets and soft-wrapped continuation lines, so suite-standard
      * release bodies (nested lists) do not leak orphan fragments into the peek.
      */
-    function parseChangelogPeek(markdown, limit = 4) {
+    function parseChangelogHighlights(markdown) {
         if (!markdown) return [];
         const targetedMarkdown = extractLanguageSection(markdown);
         const lines = targetedMarkdown.replace(/<!--[\s\S]*?-->|```[\s\S]*?```/g, "").split(/\r?\n/);
@@ -155,7 +155,7 @@
         flush();
 
         const candidates = bullets.length ? bullets : paragraphs;
-        return [...new Set(candidates)].slice(0, limit);
+        return [...new Set(candidates)];
     }
 
     async function fetchReleaseNotes(version, fallbackNotes = "") {
@@ -185,7 +185,7 @@
         clearLegacySkip,
         fetchReleaseNotes,
         isSkipped,
-        parseChangelogPeek,
+        parseChangelogHighlights,
         portableUrl,
         releaseUrl,
         sameVersion,
