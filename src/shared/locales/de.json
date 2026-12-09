@@ -973,6 +973,7 @@
     "tooltip.floatingTimer": "Schwebender Timer",
     "tooltip.floatingStopwatch": "Schwebende Stoppuhr",
     "tray.updateBadgeTooltip": "Update-Hinweis öffnen",
+    "tray.updateBadgeTooltipVersion": "Update verfügbar: v{version}",
     "about.updateAvailableKicker": "Neue Version bereit",
     "about.updateSkipped": "Update {version} übersprungen",
     "dates.monthShort.0": "jan",

@@ -973,6 +973,7 @@
     "tooltip.floatingTimer": "Floating timer",
     "tooltip.floatingStopwatch": "Floating stopwatch",
     "tray.updateBadgeTooltip": "Open update notice",
+    "tray.updateBadgeTooltipVersion": "Update available: v{version}",
     "about.updateAvailableKicker": "New version ready",
     "about.updateSkipped": "Update {version} skipped",
     "dates.monthShort.0": "jan",

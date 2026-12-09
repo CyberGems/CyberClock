@@ -409,6 +409,14 @@
     <path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
       d="M4 20h16"/>
   </symbol>
+  <!-- Suite notice arrow: a plain stem and head, no baseline, so it reads as "a newer
+       version is behind this control" rather than as a file download. -->
+  <symbol id="cc-i-arrow-down" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+      d="M12 5v14"/>
+    <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+      d="m5 12 7 7 7-7"/>
+  </symbol>
   <symbol id="cc-i-check" viewBox="0 0 24 24">
     <path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
       d="m5 13 4 4L19 7"/>

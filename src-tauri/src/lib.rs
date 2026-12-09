@@ -6233,6 +6233,9 @@ pub struct TrayMenuState {
     pub window_mode: String,
     pub language: String,
     pub update_available: bool,
+    /// Version label of the pending release, so the tray's notice control can name it in its
+    /// tooltip. Null when no release is pending or the user skipped it.
+    pub update_version: Option<String>,
     pub theme: String,
     pub mini_zoom: f64,
     pub auto_update: bool,
@@ -6498,6 +6501,8 @@ pub fn collect_tray_menu_state(app: &AppHandle) -> TrayMenuState {
         _ => false,
     };
     let update_available = pending_ver.is_some() && !is_skipped;
+    // The tray names the pending version in the notice tooltip, so it travels with the state.
+    let update_version = if update_available { pending_ver } else { None };
 
     // Submenu rows, ordered like the spawn menu (timer, sw, cal,
     // analog, relax), instances by slot number.
@@ -6555,6 +6560,7 @@ pub fn collect_tray_menu_state(app: &AppHandle) -> TrayMenuState {
         window_mode: settings.window_mode.clone(),
         language: settings.language.clone(),
         update_available,
+        update_version,
         theme: settings.theme.clone(),
         mini_zoom: settings.mini_zoom,
         auto_update: settings.auto_update,

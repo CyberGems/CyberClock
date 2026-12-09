@@ -190,23 +190,24 @@
         transition: color 0.15s;
     }
 
+    /* The update notice button. It sits in the header, so it keeps the header's row
+       metrics (30px tall, 10px radius from .tray-item) and never grows a label: the
+       version lives in the tooltip. Its glyph inherits the tray row hover zoom, which
+       is the suite's hover language for this control. */
     .tray-item.tray-update-trigger {
         position: absolute;
-        top: 6px;
+        top: 5px;
         right: 8px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 29px;
-        height: 29px;
+        width: 30px;
+        height: 30px;
         padding: 0;
     }
-    .tray-update-trigger .update-badge-led {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--accent-a);
-        box-shadow: var(--glow-sm);
+    .tray-item.tray-update-trigger:hover {
+        /* The row's slide-right would push the button out of its corner slot. */
+        transform: none;
     }
     .tray-update-trigger[hidden] {
         display: none !important;

@@ -27,8 +27,11 @@
                             <img class="tray-head-ico" src="../assets/images/icon.png" alt="" />
                             <span class="app-title">Cyber<span class="app-title-accent">Clock</span> <span class="app-ver" id="app-ver">v1.7.0</span></span>
                         </button>
-                        <button type="button" class="tray-item tray-update-trigger" id="tray-update-led" data-action="open-update" data-tooltip-dir="bottom" aria-label="Open update notice" hidden>
-                            <span class="update-badge-led" aria-hidden="true"></span>
+                        <!-- The suite notice control: a down arrow at the header buttons' size.
+                             The version lives in the tooltip and the accessible name, never
+                             inside the button, and the glyph zooms on hover like the tray rows. -->
+                        <button type="button" class="tray-item tray-update-trigger" id="tray-update-btn" data-action="open-update" data-tooltip-dir="bottom" aria-label="Open update notice" hidden>
+                            <span class="ico" data-ico="arrow-down" data-ico-size="16" aria-hidden="true"></span>
                         </button>
                     </div>
 

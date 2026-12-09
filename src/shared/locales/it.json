@@ -973,6 +973,7 @@
     "tooltip.floatingTimer": "Timer flottante",
     "tooltip.floatingStopwatch": "Cronometro flottante",
     "tray.updateBadgeTooltip": "Apri avviso di aggiornamento",
+    "tray.updateBadgeTooltipVersion": "Aggiornamento disponibile: v{version}",
     "about.updateAvailableKicker": "Nuova versione pronta",
     "about.updateSkipped": "Aggiornamento {version} ignorato",
     "dates.monthShort.0": "gen",

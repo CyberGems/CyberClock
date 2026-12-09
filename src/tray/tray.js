@@ -250,12 +250,16 @@
             if (verEl) verEl.textContent = "v" + appVersion;
         }
 
-        const updateLed = document.getElementById("tray-update-led");
-        if (updateLed) {
-            const label = T("tray.updateBadgeTooltip", "Open update notice");
-            updateLed.hidden = !state.update_available;
-            updateLed.setAttribute("aria-label", label);
-            updateLed.setAttribute("data-tooltip", label);
+        const updateBtn = document.getElementById("tray-update-btn");
+        if (updateBtn) {
+            // One catalog key carries the whole sentence, so the tooltip and the accessible
+            // name cannot drift. The version travels without its v prefix.
+            const label = state.update_version
+                ? T("tray.updateBadgeTooltipVersion", "Update available: v{version}").replace("{version}", String(state.update_version).replace(/^v/i, ""))
+                : T("tray.updateBadgeTooltip", "Open update notice");
+            updateBtn.hidden = !state.update_available;
+            updateBtn.setAttribute("aria-label", label);
+            updateBtn.setAttribute("data-tooltip", label);
         }
         const btnAbout = document.getElementById("btn-about");
         if (btnAbout) {
