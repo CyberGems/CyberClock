@@ -3612,6 +3612,33 @@
         font-family: var(--font-ui);
         font-size: calc(11px * var(--ui-scale));
         line-height: 1.38;
+        /* Matches the alarm and agenda lists: a thin accent bar instead of the
+           wide default scrollbar. scrollbar-width wins in current Chromium, so
+           the ::-webkit- rules below are the fallback for engines that ignore
+           the standard properties. */
+        scrollbar-width: thin;
+        scrollbar-color: rgba(var(--rgb-accent), 0.72) transparent;
+    }
+    .update-notice-changelog-list::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+    .update-notice-changelog-list::-webkit-scrollbar-track {
+        background: transparent;
+        border-radius: 3px;
+    }
+    .update-notice-changelog-list::-webkit-scrollbar-thumb {
+        background: rgba(var(--rgb-accent), 0.72);
+        border: 0;
+        border-radius: 3px;
+    }
+    .update-notice-changelog-list::-webkit-scrollbar-thumb:hover {
+        background: var(--accent-a);
+    }
+    .update-notice-changelog-list::-webkit-scrollbar-button {
+        display: none;
+        width: 0;
+        height: 0;
     }
     .update-notice-changelog-list li::marker {
         color: var(--accent-a);
