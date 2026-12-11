@@ -1,0 +1,404 @@
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import process from 'node:process'
+import { execFileSync, spawn } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+
+/**
+ * CyberClock capture script (SUITE-CAPTURES "Per-app capture tooling").
+ *
+ * CyberClock is a Tauri app, so there is no Playwright electron driver: the
+ * script drives the debug build over CDP (the pattern of check-tray-rows.mjs)
+ * with a portable-mode throwaway profile, seeds the settings file before each
+ * launch, asserts the promised content in the running app before every
+ * screenshot and publishes lossless WebP with --webp <dir> at the logged
+ * dimensions (main 1480x860, mini 980x560).
+ */
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const exePath = path.join(root, 'src-tauri', 'target', 'debug', 'cyberclock.exe')
+const exeDir = path.dirname(exePath)
+const portableFlag = path.join(exeDir, 'portable.flag')
+const dataDir = path.join(exeDir, 'data')
+const settingsPath = path.join(dataDir, 'cyberclock-settings.json')
+const PORT = 9222
+const LANGS = ['en', 'es']
+/** Published gallery dimensions; the mini pair composites three real bars. */
+const PUBLISH = {
+  main: { width: 1480, height: 860 },
+  mini: { width: 980, height: 560 },
+}
+const MINI_SCALE = 1.25
+const MINI_CANVAS = {
+  width: Math.round(PUBLISH.mini.width * MINI_SCALE),
+  height: Math.round(PUBLISH.mini.height * MINI_SCALE),
+}
+/** Transparent bars composite over the suite canvas token. */
+const CANVAS_COLOR = '#070b13'
+const MINI_DESIGNS = [
+  { design: 1, layout: 'stacked' },
+  { design: 12, layout: 'inline' },
+  { design: 18, layout: 'inline' },
+]
+
+function parseArgs(argv) {
+  const opts = { out: 'test-results/shots', langs: LANGS, webp: null }
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i]
+    if (arg === '--out' && argv[i + 1]) opts.out = argv[++i]
+    else if (arg === '--langs' && argv[i + 1]) {
+      opts.langs = argv[++i].split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
+    } else if (arg === '--webp' && argv[i + 1]) opts.webp = argv[++i]
+  }
+  return opts
+}
+
+/** One CDP session over the page websocket (mirrors check-tray-rows.mjs). */
+class Session {
+  constructor(socket) {
+    this.socket = socket
+    this.nextId = 1
+    this.pending = new Map()
+    socket.addEventListener('message', (event) => {
+      const message = JSON.parse(event.data)
+      const pending = this.pending.get(message.id)
+      if (!pending) return
+      this.pending.delete(message.id)
+      clearTimeout(pending.timer)
+      if (message.error) pending.reject(new Error(message.error.message))
+      else pending.resolve(message.result)
+    })
+  }
+
+  send(method, params = {}) {
+    const id = this.nextId++
+    this.socket.send(JSON.stringify({ id, method, params }))
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        if (!this.pending.has(id)) return
+        this.pending.delete(id)
+        reject(new Error(`${method} timed out`))
+      }, 15000)
+      timer.unref?.()
+      this.pending.set(id, { resolve, reject, timer })
+    })
+  }
+
+  async evaluate(expression) {
+    const result = await this.send('Runtime.evaluate', {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+    })
+    if (result.exceptionDetails) {
+      throw new Error(result.exceptionDetails.exception?.description ?? 'evaluation failed')
+    }
+    return result.result.value
+  }
+}
+
+async function endpoint(route, method = 'GET') {
+  const response = await fetch(`http://127.0.0.1:${PORT}${route}`, { method })
+  if (!response.ok) throw new Error(`CDP ${route} -> ${response.status}`)
+  return response.json()
+}
+
+async function connect(url) {
+  const socket = new WebSocket(url)
+  await new Promise((resolve, reject) => {
+    socket.addEventListener('open', resolve, { once: true })
+    socket.addEventListener('error', () => reject(new Error(`cannot open ${url}`)), { once: true })
+  })
+  return new Session(socket)
+}
+
+async function waitVersion(timeoutMs = 45000) {
+  const started = Date.now()
+  for (;;) {
+    try {
+      return await endpoint('/json/version')
+    } catch {
+      if (Date.now() - started > timeoutMs) throw new Error('CDP port never came up')
+      await new Promise((r) => setTimeout(r, 250))
+    }
+  }
+}
+
+async function attach(urlPart) {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const targets = await endpoint('/json/list').catch(() => [])
+    const target = targets.find((item) => item.type === 'page' && String(item.url).includes(urlPart))
+    if (target) {
+      const session = await connect(target.webSocketDebuggerUrl)
+      await session.send('Page.enable')
+      await session.send('Runtime.enable')
+      return session
+    }
+    await new Promise((r) => setTimeout(r, 200))
+  }
+  throw new Error(`No CDP target matching ${urlPart}`)
+}
+
+let devChild = null
+
+function killClock() {
+  try {
+    execFileSync('taskkill', ['/IM', 'cyberclock.exe', '/F'], { stdio: 'ignore', windowsHide: true })
+  } catch {
+    /* nothing was running */
+  }
+  if (devChild) {
+    try {
+      // The dev wrapper owns the whole tree (cmd -> npm -> tauri -> app).
+      execFileSync('taskkill', ['/PID', String(devChild.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true })
+    } catch {
+      /* already gone */
+    }
+    devChild = null
+  }
+}
+
+function launch() {
+  // The packaged debug exe rejects Tauri IPC from an attached page ("Origin
+  // header is not a valid URL"); the dev server path is what the repo's own
+  // tray check drives, so captures launch through it and size windows over
+  // the bridge like the app does.
+  const env = {
+    ...process.env,
+    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`,
+  }
+  devChild = spawn('cmd.exe', ['/c', 'npm run dev'], { cwd: root, detached: true, stdio: 'ignore', env })
+  devChild.unref()
+  return devChild
+}
+
+function seedSettings(patch) {
+  fs.mkdirSync(dataDir, { recursive: true })
+  fs.writeFileSync(settingsPath, JSON.stringify(patch, null, 2), 'utf-8')
+}
+
+function localDayKey(offsetDays) {
+  const date = new Date(Date.now() + offsetDays * 86_400_000)
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+/** Refuses to publish pixels whose content does not match the running app. */
+async function assertScene(session, check, what, args = []) {
+  const result = await session.evaluate(`(${check.toString()})(${args.map((a) => JSON.stringify(a)).join(', ')})`)
+  if (!result?.ok) throw new Error(`Capture assertion failed: ${result?.why || what}.`)
+}
+
+/** Polls a document-side expression instead of racing the load event. */
+async function waitForDocument(session, expression, what, timeoutMs = 15000) {
+  const started = Date.now()
+  for (;;) {
+    const ok = await session.evaluate(expression).catch(() => false)
+    if (ok) return
+    if (Date.now() - started > timeoutMs) throw new Error(`Capture assertion failed: ${what} never appeared.`)
+    await new Promise((r) => setTimeout(r, 250))
+  }
+}
+
+async function captureWindow(session, file) {
+  const { data } = await session.send('Page.captureScreenshot', { format: 'png' })
+  const buffer = Buffer.from(data, 'base64')
+  fs.writeFileSync(file, buffer)
+  return buffer
+}
+
+async function flattenOverCanvas(buffer, file) {
+  const sharp = (await import('sharp')).default
+  await sharp(buffer).flatten({ background: CANVAS_COLOR }).png().toFile(file)
+}
+
+async function exportWebsiteWebp(sourceBuffer, webpOut, view, lang) {
+  const sharp = (await import('sharp')).default
+  fs.mkdirSync(webpOut, { recursive: true })
+  const target = PUBLISH[view]
+  let image = sharp(sourceBuffer)
+  const meta = await image.metadata()
+  if (meta.width !== target.width || meta.height !== target.height) {
+    image = image.resize(target.width, target.height, { kernel: 'lanczos3' })
+  }
+  const outPath = path.join(webpOut, `${view}-${lang}.webp`)
+  await image.webp({ lossless: true, effort: 6 }).toFile(outPath)
+  const stat = fs.statSync(outPath)
+  console.log(`WebP ${path.basename(outPath)} (${target.width}x${target.height}, ${Math.round(stat.size / 1024)} KB)`)
+}
+
+async function captureMain(lang, outDir, manifest, webpOut) {
+  const note = lang === 'es' ? 'Revisar la skin de dial Segments' : 'Review the Segments dial skin'
+  seedSettings({
+    onboardingDone: true,
+    language: lang,
+    theme: 'cyan',
+    clockDesign: 1,
+    windowMode: 'full',
+    startInMiniMode: false,
+    startWithWindows: false,
+    hasSeenTrayPinTip: true,
+    restoreFloatWidgets: false,
+    openFloatWidgets: [],
+    calendarNotes: {
+      [localDayKey(0)]: note,
+      [localDayKey(1)]: lang === 'es' ? 'Plan de la semana' : 'Week plan',
+    },
+  })
+  killClock()
+  fs.writeFileSync(portableFlag, '', 'utf-8')
+  launch()
+  await waitVersion()
+  const session = await attach('main/index.html')
+  await waitForDocument(session, 'document.readyState === "complete"', 'the main window load')
+  // The published pair is a fixed size, so force it instead of trusting the
+  // work-area placement of each capture machine.
+  await session.evaluate(`window.__TAURI__.core.invoke('set_window_size', { width: ${PUBLISH.main.width}, height: ${PUBLISH.main.height} })`)
+  await new Promise((r) => setTimeout(r, 900))
+  await assertScene(session, () => {
+    const canvas = document.getElementById('clock-canvas')
+    const time = document.getElementById('dig-time')?.textContent?.trim() || ''
+    const months = document.getElementById('cal-months')?.childElementCount || 0
+    const agenda = document.getElementById('cal-agenda-list')?.textContent || ''
+    if (!canvas) return { ok: false, why: 'the analog clock canvas is missing' }
+    if (!/^\d{1,2}:\d{2}/.test(time)) return { ok: false, why: 'the digital readout shows no time' }
+    if (months < 1) return { ok: false, why: 'the calendar ribbon shows no months' }
+    if (!agenda.includes('Segments')) return { ok: false, why: 'the seeded calendar note is missing' }
+    return { ok: true }
+  }, 'main clock scene')
+  const png = path.join(outDir, `main-${lang}.png`)
+  const buffer = await captureWindow(session, png)
+  await flattenOverCanvas(buffer, png)
+  const stat = fs.statSync(png)
+  manifest.push({ file: `main-${lang}.png`, lang, view: 'main', bytes: stat.size })
+  console.log(`Captured main-${lang}.png (${Math.round(stat.size / 1024)} KB)`)
+  if (webpOut) await exportWebsiteWebp(fs.readFileSync(png), webpOut, 'main', lang)
+  killClock()
+  return session
+}
+
+async function captureMiniBars(lang, outDir, manifest, webpOut) {
+  const sharp = (await import('sharp')).default
+  const bars = []
+  for (const { design, layout } of MINI_DESIGNS) {
+    seedSettings({
+      onboardingDone: true,
+      language: lang,
+      theme: 'cyan',
+      windowMode: 'mini',
+      startInMiniMode: true,
+      startWithWindows: false,
+      hasSeenTrayPinTip: true,
+      restoreFloatWidgets: false,
+      openFloatWidgets: [],
+      miniDesign: design,
+      miniLayout: layout,
+      miniDayProgress: true,
+    })
+    killClock()
+    fs.writeFileSync(portableFlag, '', 'utf-8')
+    launch()
+    await waitVersion()
+    const session = await attach('mini/index.html')
+    await waitForDocument(session, 'document.readyState === "complete"', 'the mini window load')
+    await waitForDocument(session, "!!document.getElementById('shell')", 'the mini shell')
+    await new Promise((r) => setTimeout(r, 700))
+    await assertScene(session, (expectedDesign, expectedLayout) => {
+      const shell = document.getElementById('shell')
+      const time = document.getElementById('mini-time')?.textContent?.trim() || ''
+      const progress = document.getElementById('day-progress')
+      if (!shell) return { ok: false, why: 'the mini shell is missing' }
+      if (shell.dataset.design !== String(expectedDesign)) return { ok: false, why: `the mini shell design is ${shell.dataset.design}, expected ${expectedDesign}` }
+      if (shell.dataset.layout !== expectedLayout) return { ok: false, why: `the mini shell layout is ${shell.dataset.layout}, expected ${expectedLayout}` }
+      if (!/^\d{1,2}:\d{2}/.test(time)) return { ok: false, why: 'the mini bar shows no time' }
+      if (progress && progress.hidden) return { ok: false, why: 'the day progress meter is hidden' }
+      return { ok: true }
+    }, 'mini bar scene', [design, layout])
+    const raw = path.join(outDir, `.bar-${design}-${lang}.png`)
+    const buffer = await captureWindow(session, raw)
+    const flat = path.join(outDir, `.bar-flat-${design}-${lang}.png`)
+    await flattenOverCanvas(buffer, flat)
+    // The window surface carries transparent padding around the bar; trim it
+    // so the composite centers and spaces the three skins by their real size.
+    const trimmed = path.join(outDir, `.bar-trim-${design}-${lang}.png`)
+    await sharp(flat).trim({ background: CANVAS_COLOR }).png().toFile(trimmed)
+    fs.rmSync(flat, { force: true })
+    bars.push({ design, file: trimmed })
+    killClock()
+  }
+
+  // Composite the three real bars onto the published canvas aspect by blitting
+  // raw pixel rows (deterministic geometry: each bar centered in its own
+  // third), then downscale once with lanczos so the WebP keeps the logged
+  // dimensions. No drawn text: the gallery card typography the old pair used
+  // would be pixels no widget produced.
+  const layers = []
+  for (const bar of bars) {
+    // Flatten every bar to RGB so row math cannot mix channel counts.
+    const { data, info } = await sharp(bar.file).removeAlpha().raw().toBuffer({ resolveWithObject: true })
+    layers.push({ data, width: info.width, height: info.height, channels: info.channels })
+  }
+  const channels = layers[0].channels
+  const canvas = Buffer.alloc(MINI_CANVAS.width * MINI_CANVAS.height * channels)
+  const rgb = [0x07, 0x0b, 0x13]
+  for (let i = 0; i < canvas.length; i += channels) {
+    canvas[i] = rgb[0]
+    canvas[i + 1] = rgb[1]
+    canvas[i + 2] = rgb[2]
+    if (channels === 4) canvas[i + 3] = 255
+  }
+  const rowH = Math.floor(MINI_CANVAS.height / layers.length)
+  layers.forEach((layer, index) => {
+    if (layer.width > MINI_CANVAS.width || layer.height > rowH) {
+      throw new Error(`Capture assertion failed: a mini bar (${layer.width}x${layer.height}) exceeds the composite canvas.`)
+    }
+    const top = index * rowH + Math.floor((rowH - layer.height) / 2)
+    const left = Math.floor((MINI_CANVAS.width - layer.width) / 2)
+    const rowBytes = layer.width * layer.channels
+    for (let y = 0; y < layer.height; y++) {
+      const dst = ((top + y) * MINI_CANVAS.width + left) * channels
+      layer.data.copy(canvas, dst, y * rowBytes, y * rowBytes + rowBytes)
+    }
+  })
+  const composite = path.join(outDir, `mini-${lang}.png`)
+  await sharp(canvas, { raw: { width: MINI_CANVAS.width, height: MINI_CANVAS.height, channels } })
+    .resize(PUBLISH.mini.width, PUBLISH.mini.height, { kernel: 'lanczos3' })
+    .png()
+    .toFile(composite)
+  bars.forEach((bar) => fs.rmSync(bar.file, { force: true }))
+  const stat = fs.statSync(composite)
+  manifest.push({ file: `mini-${lang}.png`, lang, view: 'mini', bytes: stat.size })
+  console.log(`Captured mini-${lang}.png (${Math.round(stat.size / 1024)} KB)`)
+  if (webpOut) await exportWebsiteWebp(fs.readFileSync(composite), webpOut, 'mini', lang)
+}
+
+async function main() {
+  const opts = parseArgs(process.argv.slice(2))
+  const outDir = path.resolve(process.cwd(), opts.out)
+  fs.mkdirSync(outDir, { recursive: true })
+  const webpOut = opts.webp ? path.resolve(process.cwd(), opts.webp) : null
+  const manifest = []
+  try {
+    for (const lang of opts.langs) {
+      console.log(`Capturing ${lang}...`)
+      await captureMain(lang, outDir, manifest, webpOut)
+      await captureMiniBars(lang, outDir, manifest, webpOut)
+    }
+  } finally {
+    killClock()
+    fs.rmSync(portableFlag, { force: true })
+    fs.rmSync(dataDir, { recursive: true, force: true })
+  }
+  fs.writeFileSync(
+    path.join(outDir, 'manifest.json'),
+    JSON.stringify({ app: 'CyberClock', generatedAt: new Date().toISOString(), shots: manifest }, null, 2),
+  )
+  console.log(`Done: ${manifest.length} screenshots written to ${outDir}`)
+}
+
+main().catch((err) => {
+  console.error(err)
+  process.exit(1)
+})
