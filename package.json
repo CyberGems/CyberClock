@@ -17,7 +17,8 @@
     "tray:check": "node scripts/check-tray-rows.mjs",
     "tray:check:local": "pwsh -NoProfile -File scripts/run-tray-check.ps1",
     "backup:cloud": "pwsh -NoProfile -File scripts/backup-to-cloud.ps1",
-    "backup:zip": "pwsh -NoProfile -File scripts/backup-to-cloud.ps1 -Zip"
+    "backup:zip": "pwsh -NoProfile -File scripts/backup-to-cloud.ps1 -Zip",
+    "shots": "node scripts/capture-shots.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.0",
