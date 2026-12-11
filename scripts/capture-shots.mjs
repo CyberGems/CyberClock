@@ -3,7 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 import { execFileSync, spawn } from 'node:child_process'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 /**
  * CyberClock capture script (SUITE-CAPTURES "Per-app capture tooling").
@@ -25,7 +25,7 @@ const settingsPath = path.join(dataDir, 'cyberclock-settings.json')
 const PORT = 9222
 const LANGS = ['en', 'es']
 /** Published gallery dimensions; the mini pair composites three real bars. */
-const PUBLISH = {
+export const PUBLISH = {
   main: { width: 1480, height: 860 },
   mini: { width: 980, height: 560 },
 }
@@ -398,7 +398,10 @@ async function main() {
   console.log(`Done: ${manifest.length} screenshots written to ${outDir}`)
 }
 
-main().catch((err) => {
-  console.error(err)
-  process.exit(1)
-})
+const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isDirectRun) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
