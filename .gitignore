@@ -14,3 +14,6 @@ src-tauri/.tauri/
 dev.log
 dev.err
 start-tray-check.cmd
+
+# Capture outputs
+test-results/
