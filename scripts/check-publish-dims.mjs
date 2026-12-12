@@ -28,7 +28,10 @@ async function logRows() {
   const response = await fetch(LOG_URL)
   if (!response.ok) throw new Error(`cannot fetch the screenshots log: ${response.status}`)
   const text = await response.text()
-  return text.split('\n').filter((line) => line.includes(`public/screenshots/${SLUG}/`))
+  return text
+    .split('\n')
+    .filter((line) => !line.startsWith('>'))
+    .filter((line) => line.includes(`public/screenshots/${SLUG}/`))
 }
 
 async function main() {
@@ -65,12 +68,13 @@ async function main() {
   }
   if (errors.length) {
     for (const error of errors) console.error(error)
-    process.exit(1)
+    process.exitCode = 1
+    return
   }
   console.log(`Shots publish dims gate ok for ${SLUG} (${checked} checks)`)
 }
 
 main().catch((error) => {
   console.error(error.message)
-  process.exit(1)
+  process.exitCode = 1
 })
