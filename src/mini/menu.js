@@ -96,7 +96,13 @@
             badge.textContent = name.replace(/^\d+:\s*/, "");
         }
         document.querySelectorAll(".timer-skin-pill").forEach((p) => {
-            p.classList.toggle("active", parseInt(p.dataset.skin, 10) === mode);
+            const pillSkin = parseInt(p.dataset.skin, 10);
+            const isOn = pillSkin === mode;
+            p.classList.toggle("active", isOn);
+            p.setAttribute("aria-pressed", String(isOn));
+            const meta = SKINS_META.find((s) => s.id === pillSkin);
+            const pillName = meta && window.ccI18n ? window.ccI18n.t(meta.key).replace(/^\d+:\s*/, "") : `Skin ${pillSkin}`;
+            p.setAttribute("aria-label", pillName);
         });
     }
 
@@ -107,7 +113,9 @@
         const targetPct = Math.round(z * 100);
         document.querySelectorAll(".timer-zoom-chip").forEach((chip) => {
             const chipVal = Math.round(parseFloat(chip.dataset.zoom) * 100);
-            chip.classList.toggle("active", chipVal === targetPct);
+            const isOn = chipVal === targetPct;
+            chip.classList.toggle("active", isOn);
+            chip.setAttribute("aria-pressed", String(isOn));
         });
     }
 
@@ -152,7 +160,11 @@
         ensureRelaxSkins();
         const skin = relaxSkinId(cfg);
         document.querySelectorAll("#relax-skin-pills .relax-skin-pill").forEach((pill) => {
-            pill.classList.toggle("active", parseInt(pill.dataset.skin, 10) === skin);
+            const pillSkin = parseInt(pill.dataset.skin, 10);
+            const isOn = pillSkin === skin;
+            pill.classList.toggle("active", isOn);
+            pill.setAttribute("aria-pressed", String(isOn));
+            pill.setAttribute("aria-label", relaxSkinLabel(pillSkin));
         });
         const badge = document.getElementById("ctx-relax-skin-badge");
         if (badge) badge.textContent = relaxSkinLabel(skin);
@@ -166,13 +178,17 @@
         spectrum.querySelector(".toggle").classList.toggle("on", showSpectrum);
         const op = typeof cfg.floatRelaxOpacity === "number" ? cfg.floatRelaxOpacity : 1;
         document.querySelectorAll(".relax-op-chip").forEach((chip) => {
-            chip.classList.toggle("on", Math.abs(parseFloat(chip.dataset.op) - op) < 0.01);
+            const isOn = Math.abs(parseFloat(chip.dataset.op) - op) < 0.01;
+            chip.classList.toggle("on", isOn);
+            chip.setAttribute("aria-pressed", String(isOn));
         });
         const rz = typeof cfg.floatRelaxZoom === "number" ? cfg.floatRelaxZoom : 1.0;
         const targetRelaxPct = Math.round(rz * 100);
         document.querySelectorAll(".relax-zoom-chip").forEach((chip) => {
             const chipVal = Math.round(parseFloat(chip.dataset.zoom) * 100);
-            chip.classList.toggle("on", chipVal === targetRelaxPct);
+            const isOn = chipVal === targetRelaxPct;
+            chip.classList.toggle("on", isOn);
+            chip.setAttribute("aria-pressed", String(isOn));
         });
     }
 
@@ -225,7 +241,11 @@
         ensureAnalogSkins();
         const skin = Math.min(10, Math.max(1, parseInt(cfg.floatAnalogDesign || cfg.clockDesign, 10) || 1));
         document.querySelectorAll("#analog-skin-pills .analog-skin-pill").forEach((pill) => {
-            pill.classList.toggle("active", parseInt(pill.dataset.skin, 10) === skin);
+            const pillSkin = parseInt(pill.dataset.skin, 10);
+            const isOn = pillSkin === skin;
+            pill.classList.toggle("active", isOn);
+            pill.setAttribute("aria-pressed", String(isOn));
+            pill.setAttribute("aria-label", analogSkinLabel(pillSkin));
         });
         const badge = document.getElementById("ctx-analog-skin-badge");
         if (badge) badge.textContent = analogSkinLabel(skin);
@@ -235,13 +255,17 @@
         if (lock) lock.classList.toggle("on", cfg.analogPositionLocked === true);
         const op = typeof cfg.floatAnalogOpacity === "number" ? cfg.floatAnalogOpacity : 1;
         document.querySelectorAll(".analog-op-chip").forEach((chip) => {
-            chip.classList.toggle("active", Math.abs(parseFloat(chip.dataset.op) - op) < 0.01);
+            const isOn = Math.abs(parseFloat(chip.dataset.op) - op) < 0.01;
+            chip.classList.toggle("active", isOn);
+            chip.setAttribute("aria-pressed", String(isOn));
         });
         const z = typeof cfg.floatAnalogZoom === "number" ? cfg.floatAnalogZoom : 1.0;
         const targetPct = Math.round(z * 100);
         document.querySelectorAll(".analog-zoom-chip").forEach((chip) => {
             const chipVal = Math.round(parseFloat(chip.dataset.zoom) * 100);
-            chip.classList.toggle("active", chipVal === targetPct);
+            const isOn = chipVal === targetPct;
+            chip.classList.toggle("active", isOn);
+            chip.setAttribute("aria-pressed", String(isOn));
         });
     }
 
@@ -294,7 +318,11 @@
         ensureCalSkins();
         const skin = Math.min(10, Math.max(1, parseInt(cfg.floatCalDesign, 10) || 1));
         document.querySelectorAll("#cal-skin-pills .cal-skin-pill").forEach((pill) => {
-            pill.classList.toggle("active", parseInt(pill.dataset.skin, 10) === skin);
+            const pillSkin = parseInt(pill.dataset.skin, 10);
+            const isOn = pillSkin === skin;
+            pill.classList.toggle("active", isOn);
+            pill.setAttribute("aria-pressed", String(isOn));
+            pill.setAttribute("aria-label", calSkinLabel(pillSkin));
         });
         const badge = document.getElementById("ctx-cal-skin-badge");
         if (badge) badge.textContent = calSkinLabel(skin);
@@ -308,13 +336,17 @@
         if (weeks) weeks.classList.toggle("on", cfg.floatCalShowWeeks === true);
         const op = typeof cfg.floatCalOpacity === "number" ? cfg.floatCalOpacity : 1;
         document.querySelectorAll(".cal-op-chip").forEach((chip) => {
-            chip.classList.toggle("active", Math.abs(parseFloat(chip.dataset.op) - op) < 0.01);
+            const isOn = Math.abs(parseFloat(chip.dataset.op) - op) < 0.01;
+            chip.classList.toggle("active", isOn);
+            chip.setAttribute("aria-pressed", String(isOn));
         });
         const z = typeof cfg.floatCalZoom === "number" ? cfg.floatCalZoom : 1.0;
         const targetPct = Math.round(z * 100);
         document.querySelectorAll(".cal-zoom-chip").forEach((chip) => {
             const chipVal = Math.round(parseFloat(chip.dataset.zoom) * 100);
-            chip.classList.toggle("active", chipVal === targetPct);
+            const isOn = chipVal === targetPct;
+            chip.classList.toggle("active", isOn);
+            chip.setAttribute("aria-pressed", String(isOn));
         });
     }
 
@@ -717,6 +749,9 @@
             const nameText = window.ccI18n ? window.ccI18n.t(skin.key) : `Skin ${skin.id}`;
             card.setAttribute("data-tooltip", nameText);
             card.setAttribute("data-tooltip-dir", "bottom");
+            card.tabIndex = 0;
+            card.setAttribute("role", "button");
+            card.setAttribute("aria-label", nameText);
 
             card.innerHTML = `
                 <div class="gallery-card-top">
@@ -1616,6 +1651,19 @@
                 window.cc.closeMenuPopup();
             }
         }
+    });
+
+    // Menu rows are divs with click handlers; make them focusable and
+    // activatable with Enter/Space so the whole menu works from the keyboard.
+    document.querySelectorAll(".ctx-item, .switch-row").forEach((el) => {
+        el.tabIndex = 0;
+    });
+    document.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const row = e.target.closest?.(".ctx-item, .switch-row, .gallery-card");
+        if (!row || row.tagName === "BUTTON" || row.tagName === "INPUT" || row.tagName === "SELECT" || row.tagName === "TEXTAREA") return;
+        e.preventDefault();
+        row.click();
     });
 
     // Close on Escape key (or back to menu if gallery modal is open)

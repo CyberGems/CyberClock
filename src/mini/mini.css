@@ -7,7 +7,8 @@
         padding: 0;
     }
     *:focus { outline: none; }
-    *:focus-visible { outline: none; }
+    /* :focus-visible keeps the shared ring from base.css: keyboard users
+       must be able to see where focus is in Mini and the float windows. */
 
     html, body {
         width: 100%;

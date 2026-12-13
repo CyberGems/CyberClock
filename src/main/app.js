@@ -7890,6 +7890,20 @@
             dialPrev.classList.remove("hide-tooltip");
         });
     }
+    // The badge looks like a button (and is one): clicking it advances to
+    // the next dial, the same as the up arrow (dialPrev).
+    const dialBadge = document.getElementById("dial-badge");
+    if (dialBadge) {
+        dialBadge.addEventListener("click", (e) => {
+            e.stopPropagation();
+            dialBadge.classList.add("hide-tooltip");
+            dialBadge.blur();
+            cycleDialDesign(1);
+        });
+        dialBadge.addEventListener("mouseleave", () => {
+            dialBadge.classList.remove("hide-tooltip");
+        });
+    }
     if (dialNext) {
         dialNext.addEventListener("click", (e) => {
             e.stopPropagation();

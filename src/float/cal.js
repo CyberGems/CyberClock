@@ -257,6 +257,7 @@
                 cell.appendChild(dot);
 
                 cell.setAttribute("data-tooltip", note.trim());
+                cell.setAttribute("aria-label", note.trim());
                 cell.setAttribute("data-tooltip-dir", rowIdx === 0 ? "bottom" : "top");
                 if (colIdx <= 1) {
                     cell.setAttribute("data-tooltip-align", "left");
@@ -581,7 +582,10 @@
 
     // ── Keyboard Navigation ──────────────────────────────────────
     window.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
+        if (e.target === titleEl && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            togglePicker();
+        } else if (e.key === "Escape") {
             if (popupMenuOpen && window.cc && window.cc.closeMenuPopup) {
                 window.cc.closeMenuPopup().catch(() => {});
                 return;

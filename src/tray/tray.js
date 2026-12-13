@@ -428,6 +428,7 @@
             const isOpen = panel.dataset.flyoutPanel === activeFlyout;
             panel.classList.toggle("is-open", isOpen);
             panel.setAttribute("aria-hidden", isOpen ? "false" : "true");
+            panel.inert = !isOpen;
         });
         const activeTrigger = activeFlyout === "pin-tip" ? "help" : activeFlyout;
         document.querySelectorAll(".tray-nav-item[data-flyout]").forEach((trigger) => {

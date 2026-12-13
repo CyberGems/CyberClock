@@ -187,6 +187,9 @@
         if (!b) return;
         b.innerHTML = running ? ICO_PAUSE : ICO_PLAY;
         b.removeAttribute("title");
+        if (window.ccI18n) {
+            b.setAttribute("aria-label", window.ccI18n.t(running ? "float.pause" : "float.start"));
+        }
     }
 
     let swRunning = false, swStart = 0, swPaused = 0, swElapsed = 0, swRaf = null, swTitleSec = -1;

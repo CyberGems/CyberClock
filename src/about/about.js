@@ -97,9 +97,18 @@
     }
 
     if (window.cc) {
-        window.cc.onInit((s) => applySettings(s));
+        window.cc.onInit((s) => {
+            applySettings(s);
+            // The dialog declares aria-modal but nothing moved focus into
+            // it; start on the close button so keyboard users land inside.
+            document.getElementById("ab-close")?.focus();
+        });
         window.cc.onSettingsUpdated((s) => applySettings(s));
     }
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeAbout();
+    });
 
     // ── Version label ────────────────────────────────────────
     if (window.cc && window.cc.getAppVersion) {
