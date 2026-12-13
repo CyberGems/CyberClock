@@ -2445,6 +2445,11 @@
             homeView.classList.toggle("no-calendar", hideCalendar);
         }
         document.body.classList.toggle("home-no-calendar", hideCalendar);
+        // Solo-clock mode auto-hides the nav: while hidden it must also
+        // leave the tab order and pointer events entirely (inert), until
+        // the bottom-edge reveal below brings it back.
+        const floatingNavEl = document.querySelector(".floating-nav");
+        if (floatingNavEl) floatingNavEl.inert = hideCalendar && !floatingNavEl.classList.contains("nav-revealed");
         const stageEl = document.querySelector(".clock-stage");
         const panelEl = document.querySelector(".clock-panel");
         if (stageEl && panelEl) {
@@ -10559,10 +10564,13 @@
 
         // Auto-reveal bottom navigation bar when cursor approaches the bottom in solo-clock mode
         document.addEventListener("mousemove", (e) => {
-            if (document.body.classList.contains("home-no-calendar") && curView === "home") {
+            if (document.body.classList.contains("home-no-calendar")) {
                 const nearBottom = e.clientY >= window.innerHeight - 80;
                 const nav = document.querySelector(".floating-nav");
-                if (nav) nav.classList.toggle("nav-revealed", nearBottom);
+                if (nav) {
+                    nav.classList.toggle("nav-revealed", nearBottom);
+                    nav.inert = !nearBottom;
+                }
             }
         });
     });
