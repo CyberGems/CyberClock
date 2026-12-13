@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Fixes the tray and Help FAQ links, adds Dogecoin to the donation table, exposes the global hotkey to screen readers, and corrects the README and wiki to match the current app.
+Fixes the first-run language picker so every language shows its name and applies instantly, repairs the About diagnostic copy, and gives the main window full keyboard access: focusable nav, hidden views out of the tab order, and named switches with visible focus.
 <!-- changelog-summary:end -->
 
 > **New to CyberClock?** A cyber-neon Windows clock with analog and digital views, calendar notes, alarms, timers, relaxation tools, and compact floating modes.
@@ -18,18 +18,18 @@ Fixes the tray and Help FAQ links, adds Dogecoin to the donation table, exposes 
 
 ### ✨ Key Features & Highlights
 
-- 🔗 **FAQ links reach the FAQ**: The tray menu and Help now open the wiki FAQ page instead of dropping you on the wiki home.
-- ♿ **Hotkey announced**: The Settings recorder exposes the current global shortcut through `aria-keyshortcuts`, so screen readers read it and it clears when the hotkey is off.
-- 🪙 **Dogecoin added**: The donation table in both READMEs lists DOGE with its icon and QR code.
-- 📚 **Documentation corrected**: Rust 1.90 minimum, WebView2 as the runtime, the real data paths and uninstaller checkbox, live language switching, the chime radio group, the 3 min to 12 h snooze range, the twenty synthesized alarm tones and the MP3/WAV custom file picker, the 75–200 % zoom, the 20 % auto-fade, the tray menu size, the two missing windows and five undocumented shortcuts.
-- 🇪🇸 **Spanish wiki stays in Spanish**: Every internal link on a translated page now points to its `-es` counterpart instead of jumping back to English.
+- 🌐 **First-run language picker fixed**: The onboarding wizard now shows all six languages by their native names, marks the active one, and applies your choice to the whole interface the moment you click.
+- ⌨️ **Keyboard access throughout the main window**: The bottom navigation is made of real buttons with a visible focus ring, hidden views and closed dialogs leave the tab order, and every Settings switch is named after its row with a focus ring you can actually see.
+- ♿ **Fields with proper names**: Timer duration inputs and the calendar note field now expose accessible names, so screen readers announce them correctly in every language.
+- 🛠️ **About diagnostics repaired**: Copying the diagnostic information from About works again instead of failing silently.
+- 🔔 **Update notice, complete**: The in-app update notice lists every release highlight, and the tray update signal now uses the suite-style notice button.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Incluye la corrección de los enlaces de Preguntas frecuentes, Dogecoin en la tabla de donaciones, el atajo global anunciado a los lectores de pantalla y la documentación de README y wiki alineada con la app actual.
+Corrige el selector de idioma del primer arranque para que cada idioma muestre su nombre y se aplique al instante, repara el diagnóstico del panel Acerca de y da a la ventana principal acceso completo por teclado: navegación enfocable, vistas ocultas fuera del orden de tabulación e interruptores con nombre y foco visible.
 
 > **¿Nuevo en CyberClock?** Un reloj Windows cyber-neón con vistas analógica y digital, notas de calendario, alarmas, temporizadores, herramientas de relax y modos flotantes compactos.
 
@@ -37,11 +37,11 @@ Incluye la corrección de los enlaces de Preguntas frecuentes, Dogecoin en la ta
 
 ### ✨ Novedades destacadas
 
-- 🔗 **Preguntas frecuentes, en su sitio**: La bandeja y Ayuda abren ahora la página de FAQ del wiki en lugar de la portada.
-- ♿ **Atajo anunciado**: El campo de Configuración expone el atajo global actual mediante `aria-keyshortcuts`, así los lectores de pantalla lo leen, y lo retira cuando el atajo está desactivado.
-- 🪙 **Dogecoin añadido**: La tabla de donaciones de ambos README incluye DOGE con su icono y su código QR.
-- 📚 **Documentación corregida**: Rust 1.90 como mínimo, WebView2 como runtime, las rutas de datos reales y la casilla del desinstalador, el cambio de idioma en vivo, el grupo de opciones de las campanadas, la posposición de 3 min a 12 h, los veinte tonos de alarma sintetizados y el selector de archivos MP3/WAV para sonidos propios, el zoom de 75–200 %, el desvanecido al 20 %, el tamaño del menú de la bandeja, las dos ventanas que faltaban y cinco atajos sin documentar.
-- 🇪🇸 **El wiki en español se queda en español**: Todos los enlaces internos de una página traducida apuntan ya a su versión `-es` en lugar de saltar al inglés.
+- 🌐 **Selector de idioma del primer arranque, corregido**: El asistente muestra ahora los seis idiomas con su nombre nativo, marca el activo y aplica tu elección a toda la interfaz en el momento en que haces clic.
+- ⌨️ **Acceso por teclado en toda la ventana principal**: La navegación inferior está formada por botones reales con anillo de foco visible, las vistas ocultas y los diálogos cerrados salen del orden de tabulación, y cada interruptor de Configuración lleva el nombre de su fila con un anillo de foco que sí se ve.
+- ♿ **Campos con nombre adecuado**: Los campos de duración del temporizador y el campo de nota del calendario exponen ahora nombres accesibles, para que los lectores de pantalla los anuncien correctamente en cada idioma.
+- 🛠️ **Diagnóstico de Acerca de, reparado**: Copiar la información de diagnóstico desde el panel Acerca de funciona de nuevo en lugar de fallar en silencio.
+- 🔔 **Aviso de actualización, completo**: El aviso dentro de la app enumera todas las novedades de la versión, y la señal de actualización de la bandeja usa ahora el botón de aviso estilo suite.
 
 ### ℹ️ Antes de instalar
 
