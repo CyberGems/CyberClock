@@ -67,6 +67,11 @@
      accent. Every such control derives from this triplet
      instead of hardcoding its own red. */
   --rgb-danger: 255, 68, 102;
+
+  /* Warning amber — the one fixed warm cue for attention states that are
+     not destructive (drift warnings, weekend marks, low-time states).
+     Triplet form like danger so rgba() alphas derive from the token. */
+  --rgb-warn: 245, 158, 11;
 }
 
 /* ── Derived chromatic layer ──────────────────────────────
@@ -91,7 +96,8 @@ body {
      --danger-text is the lighter step used for labels on dark
      surfaces, where the base red would not read comfortably. */
   --danger-a:      rgb(var(--rgb-danger));
-  --danger-text:   rgb(255, 102, 136);
+  --danger-text:   color-mix(in srgb, rgb(var(--rgb-danger)) 82%, white 18%);
+  --warn-a:        rgb(var(--rgb-warn));
   --danger-dim:    rgba(var(--rgb-danger), 0.08);
   --danger-border: rgba(var(--rgb-danger), 0.35);
   --danger-glow:   0 0 12px rgba(var(--rgb-danger), 0.35);

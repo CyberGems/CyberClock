@@ -302,10 +302,10 @@
 }
 
 .mini-shell.float-warn #mini-time {
-    color: #ffb020 !important;
+    color: var(--warn-a) !important;
 }
 .mini-shell.float-done #mini-time {
-    color: #ff5470 !important;
+    color: var(--danger-text) !important;
 }
 
 .float-done {

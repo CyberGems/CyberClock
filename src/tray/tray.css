@@ -57,7 +57,7 @@
         flex-shrink: 0;
         box-sizing: border-box;
         max-height: calc(100vh - 40px);
-        background: rgba(10, 14, 25, 0.96);
+        background: color-mix(in srgb, var(--bg-01) 96%, transparent);
         backdrop-filter: blur(28px) saturate(1.8);
         -webkit-backdrop-filter: blur(28px) saturate(1.8);
         border: 1px solid var(--border);

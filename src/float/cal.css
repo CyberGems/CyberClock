@@ -87,7 +87,7 @@ button, .cal-btn, .picker-btn, .picker-month-btn, .cal-day-cell, .cal-op-chip, .
     background: transparent;
     border: none;
     outline: none;
-    color: #94a3b8;
+    color: var(--text-md);
     width: 22px;
     height: 22px;
     border-radius: 5px;
@@ -185,7 +185,7 @@ button, .cal-btn, .picker-btn, .picker-month-btn, .cal-day-cell, .cal-op-chip, .
 }
 
 .cal-weekdays .cal-we {
-    color: #f59e0b;
+    color: rgb(var(--rgb-warn));
 }
 
 .float-cal-shell.show-weeks .cal-weekdays,
@@ -241,7 +241,7 @@ button, .cal-btn, .picker-btn, .picker-month-btn, .cal-day-cell, .cal-op-chip, .
 }
 
 .cal-day-cell.cal-weekend:not(.cal-other) {
-    color: #f59e0b;
+    color: rgb(var(--rgb-warn));
 }
 
 .cal-day-cell.cal-other {
@@ -347,7 +347,7 @@ button, .cal-btn, .picker-btn, .picker-month-btn, .cal-day-cell, .cal-op-chip, .
     background: transparent;
     border: 1px solid rgba(var(--rgb-accent), 0.25);
     border-radius: 5px;
-    color: #94a3b8;
+    color: var(--text-md);
     width: 26px;
     height: 24px;
     display: inline-flex;
@@ -515,7 +515,7 @@ button, .cal-btn, .picker-btn, .picker-month-btn, .cal-day-cell, .cal-op-chip, .
     box-shadow: 0 0 12px rgba(255, 183, 0, 0.6);
 }
 #cal-shell[data-skin="6"] .cal-day-cell.cal-weekend:not(.cal-other) {
-    color: #f59e0b;
+    color: rgb(var(--rgb-warn));
 }
 
 /* Skin 7: Sunset Pulse (Warm Coral Sunset) */

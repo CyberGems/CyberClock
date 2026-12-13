@@ -91,7 +91,7 @@ body.is-dragging * {
     background: rgba(14, 17, 23, 0.85);
     border: 1px solid rgba(var(--rgb-accent), 0.3);
     outline: none;
-    color: #94a3b8;
+    color: var(--text-md);
     width: 24px;
     height: 24px;
     border-radius: 50%;
