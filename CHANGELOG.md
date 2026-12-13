@@ -2,6 +2,26 @@
 
 All notable changes to CyberClock are documented here.
 
+## [1.18.2] - 2026-12-12
+
+### 🇺🇸 English
+
+- Fix the first-run onboarding language picker, whose buttons rendered empty: each language now shows its native name, the active one is marked, and clicking applies it to the whole interface at once.
+- Repair the About diagnostic copy button, which failed on an unloaded portable-install flag; the diagnostic text now copies correctly.
+- Give the main window full keyboard access: the bottom navigation is made of real buttons with a visible focus ring and `aria-current`, inactive views and the closed Settings and note dialogs leave the tab order, and timer duration fields and the note field expose proper names.
+- Name every Settings switch after its row title and give switches a visible focus ring, so screen readers announce what each one does; the labels follow language switches.
+- Show every release highlight in the in-app update notice and turn the tray update signal into the suite-style notice button.
+- Align the floating calendar weekday header with its Monday-first grid.
+
+### 🇪🇸 Español
+
+- Corrige el selector de idioma del asistente de primer arranque, cuyos botones se mostraban vacíos: cada idioma exhibe ahora su nombre nativo, el activo aparece marcado, y hacer clic lo aplica a toda la interfaz al instante.
+- Repara el botón de copia de diagnóstico del panel Acerca de, que fallaba por una marca de instalación portable nunca cargada; el texto de diagnóstico ya se copia correctamente.
+- Da a la ventana principal acceso completo por teclado: la navegación inferior está formada por botones reales con anillo de foco visible y `aria-current`, las vistas inactivas y los diálogos cerrados de Configuración y de nota salen del orden de tabulación, y los campos de duración del temporizador y el campo de nota exponen nombres adecuados.
+- Nombra cada interruptor de Configuración con el título de su fila y dota a los interruptores de un anillo de foco visible, para que los lectores de pantalla anuncien qué hace cada uno; las etiquetas siguen los cambios de idioma.
+- Muestra todas las novedades de la versión en el aviso de actualización dentro de la app y convierte la señal de actualización de la bandeja en el botón de aviso estilo suite.
+- Alinea el encabezado de días de la semana del calendario flotante con su cuadrícula empezando en lunes.
+
 ## [1.18.1] - 2026-12-07
 
 ### 🇺🇸 English
