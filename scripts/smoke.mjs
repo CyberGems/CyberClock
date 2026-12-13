@@ -928,4 +928,69 @@ function smokeMotionEscapeAndTokens() {
 
 smokeMotionEscapeAndTokens();
 
+/**
+ * Turn 5 semantics: real tablist tabs, aria-pressed option groups, and
+ * localized schedule-time labels in all six catalogs.
+ *
+ * Pins: role=tab/tablist/tabpanel wiring in the Settings markup with
+ * aria-selected synced by switchSettingsTab and arrow-key navigation, the
+ * syncPressedGroups sweep mirroring .on/.is-active into aria-pressed for
+ * every option group, alarm-day and tint pressed state at their toggle
+ * sites, the Auto-Stop radio roving tabindex, and zero remaining literal
+ * English schedule aria-labels (each select carries a catalog key instead,
+ * with time.* present in every locale).
+ */
+function smokeTurn5Semantics() {
+  const problems = [];
+  const read = (rel) => fs.readFileSync(rel, 'utf8');
+  const html = read('src/main/index.html');
+  const appJs = read('src/main/app.js');
+
+  const tabCount = html.match(/role="tab"/g)?.length ?? 0;
+  if (tabCount !== 7) problems.push(`src/main/index.html: expected 7 role="tab" buttons, found ${tabCount}`);
+  const panelCount = html.match(/role="tabpanel"/g)?.length ?? 0;
+  if (panelCount !== 7) problems.push(`src/main/index.html: expected 7 role="tabpanel" panels, found ${panelCount}`);
+  for (const snippet of [
+    'setAttribute("aria-selected", String(isActive))',
+    'settingsTabButtons[next].focus()',
+    'function syncPressedGroups()',
+    'syncPressedGroups();',
+    'day.setAttribute("aria-pressed", String(dayOn))',
+    'button.tabIndex = selected ? 0 : -1',
+  ]) {
+    if (!appJs.includes(snippet)) problems.push(`src/main/app.js: missing "${snippet}"`);
+  }
+  for (const literal of [
+    'aria-label="Start Hour"',
+    'aria-label="Start Minute"',
+    'aria-label="Start AM/PM"',
+    'aria-label="End Hour"',
+    'aria-label="End Minute"',
+    'aria-label="End AM/PM"',
+    'aria-label="Previous month"',
+    'aria-label="Next month"',
+  ]) {
+    if (html.includes(literal)) problems.push(`src/main/index.html: literal ${literal} returned (use a catalog key)`);
+  }
+  if (!html.includes('data-i18n-attr="aria-label:time.startHour"')) {
+    problems.push('src/main/index.html: schedule hour selects do not carry the time.startHour catalog label');
+  }
+  for (const lang of ['en', 'es', 'de', 'fr', 'it', 'pt']) {
+    const catalog = JSON.parse(read(`src/shared/locales/${lang}.json`));
+    for (const key of ['time.startHour', 'time.startMinute', 'time.startPeriod', 'time.endHour', 'time.endMinute', 'time.endPeriod']) {
+      if (!catalog[key]) problems.push(`src/shared/locales/${lang}.json: missing "${key}"`);
+    }
+  }
+
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL turn-5 semantics regressed:');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS turn-5 semantics (tablist tabs, aria-pressed groups, localized schedule labels)');
+}
+
+smokeTurn5Semantics();
+
 smokeNoTrackedIgnoredFiles();

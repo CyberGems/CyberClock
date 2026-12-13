@@ -1349,7 +1349,9 @@
         if (templateStatus) templateStatus.hidden = true;
         syncAlarmSoundRepeat();
         document.querySelectorAll("#alarm-edit-days .alarm-day").forEach((day) => {
-            day.classList.toggle("on", (Number(alarmEditorDraft.daysMask) & Number(day.dataset.day)) !== 0);
+            const dayOn = (Number(alarmEditorDraft.daysMask) & Number(day.dataset.day)) !== 0;
+            day.classList.toggle("on", dayOn);
+            day.setAttribute("aria-pressed", String(dayOn));
         });
         setAlarmEditorFileLabel(alarmEditorDraft.customPath);
         syncAlarmEditorSchedule();
@@ -1740,7 +1742,10 @@
             field.select();
         });
         document.querySelectorAll("#alarm-edit-days .alarm-day").forEach((day) => {
-            day.addEventListener("click", () => day.classList.toggle("on"));
+            day.addEventListener("click", () => {
+                day.classList.toggle("on");
+                day.setAttribute("aria-pressed", String(day.classList.contains("on")));
+            });
         });
         document.getElementById("alarm-editor-save")?.addEventListener("click", saveAlarmFromEditor);
         document.getElementById("alarm-editor-clone")?.addEventListener("click", cloneAlarmFromEditor);
@@ -1892,11 +1897,11 @@
     // panels do.
     function applyTint(t) {
         const id = window.CCTint.apply(t);
-        document
-            .querySelectorAll(".tint-swatch")
-            .forEach((d) =>
-                d.classList.toggle("on", d.dataset.tint === id),
-            );
+        document.querySelectorAll(".tint-swatch").forEach((d) => {
+            const isOn = d.dataset.tint === id;
+            d.classList.toggle("on", isOn);
+            d.setAttribute("aria-pressed", String(isOn));
+        });
     }
 
     // Build the tint swatch grid once at boot; applySettings keeps
@@ -2306,6 +2311,31 @@
         });
     }
 
+    // Option groups (text size, formats, dial style, mini layout/design,
+    // backup keep-count, tints, onboarding choices, alarm days) convey the
+    // selection with a class only. Mirror it into aria-pressed in one sweep
+    // after applySettings has synced the classes, so every group — present
+    // and future .s-fmt rows alike — announces which option is active.
+    function syncPressedGroups() {
+        const pressedSelector = [
+            "#s-ui-scale .s-fmt",
+            ".s-fmt[data-fmt]",
+            ".s-fmt[data-mini-fmt]",
+            "[data-clock-design]",
+            "[data-mini-layout]",
+            "[data-mini-design]",
+            "#s-auto-backup-keep .s-fmt",
+            ".tint-swatch",
+            ".alarm-day",
+            "[data-onb-lang]",
+            "[data-onb-fmt]",
+            "[data-onb-launch]",
+        ].join(", ");
+        document.querySelectorAll(pressedSelector).forEach((el) => {
+            el.setAttribute("aria-pressed", String(el.classList.contains("on") || el.classList.contains("is-active")));
+        });
+    }
+
     function applySettings(s) {
         cfg = s;
         renderUpdateNotice();
@@ -2485,6 +2515,7 @@
         window.ccI18n.apply(document);
         labelSettingsControls();
         syncOnboardingControls();
+        syncPressedGroups();
         const gripEl = document.getElementById("clock-grip");
         if (gripEl) {
             const gripKey = hideClock ? "tooltip.showClock" : "tooltip.hideClock";
@@ -7572,6 +7603,20 @@
     relaxAutoStopButtons.forEach(button => {
         button.addEventListener("click", () => configureRelaxAutoStop(Number(button.dataset.min)));
     });
+    // Radio pattern: one tab stop, arrows move and select.
+    relaxAutoStopButtons[0]?.parentElement?.addEventListener("keydown", (e) => {
+        const current = relaxAutoStopButtons.indexOf(document.activeElement);
+        if (current < 0) return;
+        let next = null;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (current + 1) % relaxAutoStopButtons.length;
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (current - 1 + relaxAutoStopButtons.length) % relaxAutoStopButtons.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = relaxAutoStopButtons.length - 1;
+        if (next === null) return;
+        e.preventDefault();
+        configureRelaxAutoStop(Number(relaxAutoStopButtons[next].dataset.min));
+        relaxAutoStopButtons[next].focus();
+    });
 
     function configureRelaxAutoStop(minutes) {
         if (minutes !== preferredAutoStopMinutes) {
@@ -7611,6 +7656,7 @@
             const selected = Number(button.dataset.min) === minutes;
             button.classList.toggle("on", selected);
             button.setAttribute("aria-checked", String(selected));
+            button.tabIndex = selected ? 0 : -1;
         });
     }
 
@@ -7637,9 +7683,11 @@
     }
 
     function switchSettingsTab(tabName) {
-        document
-            .querySelectorAll(".s-nav-btn")
-            .forEach((t) => t.classList.toggle("on", t.dataset.stab === tabName));
+        document.querySelectorAll(".s-nav-btn").forEach((t) => {
+            const isActive = t.dataset.stab === tabName;
+            t.classList.toggle("on", isActive);
+            t.setAttribute("aria-selected", String(isActive));
+        });
         document
             .querySelectorAll(".s-panel")
             .forEach((p) => p.classList.toggle("on", p.id === "stab-" + tabName));
@@ -7810,9 +7858,24 @@
         rTogglePlay();
     });
 
-    // Settings tabs (sidebar nav buttons in the settings modal)
-    document.querySelectorAll(".s-nav-btn").forEach((btn) => {
+    // Settings tabs (sidebar nav buttons in the settings modal). Arrow keys
+    // move between tabs and activate on the move, per the tablist pattern.
+    const settingsTabButtons = [...document.querySelectorAll(".s-nav-btn")];
+    settingsTabButtons.forEach((btn) => {
         btn.addEventListener("click", () => switchSettingsTab(btn.dataset.stab));
+    });
+    document.querySelector('[role="tablist"]')?.addEventListener("keydown", (e) => {
+        const current = settingsTabButtons.indexOf(document.activeElement);
+        if (current < 0) return;
+        let next = null;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (current + 1) % settingsTabButtons.length;
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (current - 1 + settingsTabButtons.length) % settingsTabButtons.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = settingsTabButtons.length - 1;
+        if (next === null) return;
+        e.preventDefault();
+        switchSettingsTab(settingsTabButtons[next].dataset.stab);
+        settingsTabButtons[next].focus();
     });
     document.querySelectorAll("[data-open-voice-settings]").forEach((button) => {
         button.addEventListener("click", () => {

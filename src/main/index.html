@@ -414,9 +414,9 @@
                                                 </button>
                                                 <div class="alarm-datepicker-popover" id="alarm-datepicker-popover" hidden>
                                                     <div class="adp-hdr">
-                                                        <button type="button" class="adp-nav-btn" id="adp-prev" aria-label="Previous month">&#8249;</button>
-                                                        <button type="button" class="adp-month-btn" id="adp-month-label" aria-label="Month">—</button>
-                                                        <button type="button" class="adp-nav-btn" id="adp-next" aria-label="Next month">&#8250;</button>
+                                                        <button type="button" class="adp-nav-btn" id="adp-prev" data-i18n-attr="aria-label:float.prevMonth">&#8249;</button>
+                                                        <button type="button" class="adp-month-btn" id="adp-month-label">—</button>
+                                                        <button type="button" class="adp-nav-btn" id="adp-next" data-i18n-attr="aria-label:float.nextMonth">&#8250;</button>
                                                     </div>
                                                     <div class="adp-weekdays" id="adp-weekdays"></div>
                                                     <div class="adp-grid" id="adp-grid"></div>
@@ -940,10 +940,10 @@
                                     <div class="r-sched-row">
                                         <span class="r-sched-k" data-i18n="relax.schedStartAt">Start At</span>
                                         <div class="sched-time" id="sched-time">
-                                            <select class="sched-time-sel" id="sched-time-h" aria-label="Hour"></select>
+                                            <select class="sched-time-sel" id="sched-time-h" data-i18n-attr="aria-label:time.startHour"></select>
                                             <span class="sched-time-sep">:</span>
-                                            <select class="sched-time-sel" id="sched-time-m" aria-label="Minute"></select>
-                                            <select class="sched-time-sel sched-time-ap" id="sched-time-ap" aria-label="AM/PM" style="display:none">
+                                            <select class="sched-time-sel" id="sched-time-m" data-i18n-attr="aria-label:time.startMinute"></select>
+                                            <select class="sched-time-sel sched-time-ap" id="sched-time-ap" data-i18n-attr="aria-label:time.startPeriod" style="display:none">
                                                 <option value="AM">AM</option>
                                                 <option value="PM">PM</option>
                                             </select>
@@ -1047,31 +1047,31 @@
                                 <button id="s-search-clear" class="wmbtn close" type="button" data-i18n-attr="aria-label:settings.search.clear" hidden><span data-ico="x"></span></button>
                             </div>
                             <div class="s-nav-items" role="tablist">
-                                <button type="button" class="s-nav-btn on" data-stab="general">
+                                <button type="button" class="s-nav-btn on" id="s-tab-general" role="tab" aria-selected="true" aria-controls="stab-general" data-stab="general">
                                     <span class="s-nav-ico" data-ico="gear"></span>
                                     <span data-i18n="settings.tab.general">General</span>
                                 </button>
-                                <button type="button" class="s-nav-btn" data-stab="time">
+                                <button type="button" class="s-nav-btn" id="s-tab-time" role="tab" aria-selected="false" aria-controls="stab-time" data-stab="time">
                                     <span class="s-nav-ico" data-ico="clock"></span>
                                     <span data-i18n="settings.tab.time">Time</span>
                                 </button>
-                                <button type="button" class="s-nav-btn" data-stab="voice">
+                                <button type="button" class="s-nav-btn" id="s-tab-voice" role="tab" aria-selected="false" aria-controls="stab-voice" data-stab="voice">
                                     <span class="s-nav-ico" data-ico="mic"></span>
                                     <span data-i18n="settings.tab.voice">Voice</span>
                                 </button>
-                                <button type="button" class="s-nav-btn" data-stab="alarms">
+                                <button type="button" class="s-nav-btn" id="s-tab-alarms" role="tab" aria-selected="false" aria-controls="stab-alarms" data-stab="alarms">
                                     <span class="s-nav-ico" data-ico="bell"></span>
                                     <span data-i18n="settings.tab.alarms">Alarms</span>
                                 </button>
-                                <button type="button" class="s-nav-btn" data-stab="display">
+                                <button type="button" class="s-nav-btn" id="s-tab-display" role="tab" aria-selected="false" aria-controls="stab-display" data-stab="display">
                                     <span class="s-nav-ico" data-ico="monitor"></span>
                                     <span data-i18n="settings.tab.display">Full Mode</span>
                                 </button>
-                                <button type="button" class="s-nav-btn" data-stab="mini">
+                                <button type="button" class="s-nav-btn" id="s-tab-mini" role="tab" aria-selected="false" aria-controls="stab-mini" data-stab="mini">
                                     <span class="s-nav-ico" data-ico="compact"></span>
                                     <span data-i18n="settings.tab.mini">Mini Mode</span>
                                 </button>
-                                <button type="button" class="s-nav-btn" data-stab="backup">
+                                <button type="button" class="s-nav-btn" id="s-tab-backup" role="tab" aria-selected="false" aria-controls="stab-backup" data-stab="backup">
                                     <span class="s-nav-ico" data-ico="database"></span>
                                     <span data-i18n="settings.tab.backup">Backup & Data</span>
                                 </button>
@@ -1095,7 +1095,7 @@
                                 <div id="s-search-list"></div>
                             </section>
                     <!-- Time -->
-                    <div class="s-panel" id="stab-time">
+                    <div class="s-panel" id="stab-time" role="tabpanel" aria-labelledby="s-tab-time">
                         <!-- Hourly Chimes -->
                         <div class="s-sec" id="s-sec-chimes">
                             <div class="s-sec-t" data-i18n="settings.time.sectionChimes">Hourly Chimes</div>
@@ -1135,10 +1135,10 @@
                                         <label for="s-alarm-sched-en" data-i18n="settings.chimes.limitSchedule">Limit chimes to this schedule</label>
                                         <div class="s-schedule-range">
                                             <div class="sched-time" id="s-alarm-sched-start">
-                                                <select class="sched-time-sel" id="s-alarm-sched-start-h" aria-label="Start Hour"></select>
+                                                <select class="sched-time-sel" id="s-alarm-sched-start-h" data-i18n-attr="aria-label:time.startHour"></select>
                                                 <span class="sched-time-sep">:</span>
-                                                <select class="sched-time-sel" id="s-alarm-sched-start-m" aria-label="Start Minute"></select>
-                                                <select class="sched-time-sel sched-time-ap" id="s-alarm-sched-start-ap" aria-label="Start AM/PM" style="display:none">
+                                                <select class="sched-time-sel" id="s-alarm-sched-start-m" data-i18n-attr="aria-label:time.startMinute"></select>
+                                                <select class="sched-time-sel sched-time-ap" id="s-alarm-sched-start-ap" data-i18n-attr="aria-label:time.startPeriod" style="display:none">
                                                     <option value="AM">AM</option>
                                                     <option value="PM">PM</option>
                                                 </select>
@@ -1146,10 +1146,10 @@
                                             <div class="s-schedule-end">
                                                 <span data-i18n="settings.alarms.playTo">to</span>
                                                 <div class="sched-time" id="s-alarm-sched-end">
-                                                    <select class="sched-time-sel" id="s-alarm-sched-end-h" aria-label="End Hour"></select>
+                                                    <select class="sched-time-sel" id="s-alarm-sched-end-h" data-i18n-attr="aria-label:time.endHour"></select>
                                                     <span class="sched-time-sep">:</span>
-                                                    <select class="sched-time-sel" id="s-alarm-sched-end-m" aria-label="End Minute"></select>
-                                                    <select class="sched-time-sel sched-time-ap" id="s-alarm-sched-end-ap" aria-label="End AM/PM" style="display:none">
+                                                    <select class="sched-time-sel" id="s-alarm-sched-end-m" data-i18n-attr="aria-label:time.endMinute"></select>
+                                                    <select class="sched-time-sel sched-time-ap" id="s-alarm-sched-end-ap" data-i18n-attr="aria-label:time.endPeriod" style="display:none">
                                                         <option value="AM">AM</option>
                                                         <option value="PM">PM</option>
                                                     </select>
@@ -1318,10 +1318,10 @@
                                         <span data-i18n="voice.quietTime">Silent from</span>
                                         <div class="s-schedule-range">
                                             <div class="sched-time">
-                                                <select class="sched-time-sel" id="s-voice-quiet-start-h" aria-label="Start Hour"></select>
+                                                <select class="sched-time-sel" id="s-voice-quiet-start-h" data-i18n-attr="aria-label:time.startHour"></select>
                                                 <span class="sched-time-sep">:</span>
-                                                <select class="sched-time-sel" id="s-voice-quiet-start-m" aria-label="Start Minute"></select>
-                                                <select class="sched-time-sel sched-time-ap" id="s-voice-quiet-start-ap" aria-label="Start AM/PM" style="display:none">
+                                                <select class="sched-time-sel" id="s-voice-quiet-start-m" data-i18n-attr="aria-label:time.startMinute"></select>
+                                                <select class="sched-time-sel sched-time-ap" id="s-voice-quiet-start-ap" data-i18n-attr="aria-label:time.startPeriod" style="display:none">
                                                     <option value="AM">AM</option>
                                                     <option value="PM">PM</option>
                                                 </select>
@@ -1329,10 +1329,10 @@
                                             <div class="s-schedule-end">
                                                 <span data-i18n="voice.quietTo">to</span>
                                                 <div class="sched-time">
-                                                    <select class="sched-time-sel" id="s-voice-quiet-end-h" aria-label="End Hour"></select>
+                                                    <select class="sched-time-sel" id="s-voice-quiet-end-h" data-i18n-attr="aria-label:time.endHour"></select>
                                                     <span class="sched-time-sep">:</span>
-                                                    <select class="sched-time-sel" id="s-voice-quiet-end-m" aria-label="End Minute"></select>
-                                                    <select class="sched-time-sel sched-time-ap" id="s-voice-quiet-end-ap" aria-label="End AM/PM" style="display:none">
+                                                    <select class="sched-time-sel" id="s-voice-quiet-end-m" data-i18n-attr="aria-label:time.endMinute"></select>
+                                                    <select class="sched-time-sel sched-time-ap" id="s-voice-quiet-end-ap" data-i18n-attr="aria-label:time.endPeriod" style="display:none">
                                                         <option value="AM">AM</option>
                                                         <option value="PM">PM</option>
                                                     </select>
@@ -1433,7 +1433,7 @@
                     </div>
 
                     <!-- Voice -->
-                    <div class="s-panel" id="stab-voice">
+                    <div class="s-panel" id="stab-voice" role="tabpanel" aria-labelledby="s-tab-voice">
                         <!-- Shared voice configuration -->
                         <div class="s-sec" id="s-voice-config-blk">
                             <h2 class="s-sec-t" id="s-voice-heading" tabindex="-1" data-i18n="voice.sectionVoice">Voice</h2>
@@ -1497,7 +1497,7 @@
                     </div>
 
                     <!-- Alarms -->
-                    <div class="s-panel" id="stab-alarms">
+                    <div class="s-panel" id="stab-alarms" role="tabpanel" aria-labelledby="s-tab-alarms">
                         <div class="s-sec">
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="volume-high"></span>
@@ -1549,7 +1549,7 @@
                     </div>
 
                     <!-- General -->
-                    <div class="s-panel on" id="stab-general">
+                    <div class="s-panel on" id="stab-general" role="tabpanel" aria-labelledby="s-tab-general">
                         <div class="s-sec">
                             <div class="s-sec-t" data-i18n="settings.langTitle">Language</div>
                             <div class="s-row">
@@ -1676,10 +1676,10 @@
                                 </div>
                                 <div style="display: flex; gap: 8px; align-items: center;">
                                     <input type="text" id="s-hotkey" class="s-inp s-hotkey-input is-empty" style="width: 150px; text-align: center;" spellcheck="false" autocomplete="off" readonly aria-keyshortcuts="Alt+Shift+C" data-i18n-attr="placeholder:settings.general.hotkeyOff" placeholder="Disabled" />
-                                    <button class="s-abtn" id="s-hotkey-clear" type="button" data-tooltip="Clear shortcut (disable)" data-i18n-attr="data-tooltip:settings.general.hotkeyClear" aria-label="Clear shortcut" style="padding: 9px 11px;">
+                                    <button class="s-abtn" id="s-hotkey-clear" type="button" data-tooltip="Clear shortcut (disable)" data-i18n-attr="data-tooltip:settings.general.hotkeyClear, aria-label:settings.general.hotkeyClear" style="padding: 9px 11px;">
                                         <span data-ico="x"></span>
                                     </button>
-                                    <button class="s-abtn" id="s-hotkey-restore" type="button" data-tooltip="Restore default shortcut" data-i18n-attr="data-tooltip:settings.general.hotkeyRestore" aria-label="Restore default shortcut" style="padding: 9px 11px;">
+                                    <button class="s-abtn" id="s-hotkey-restore" type="button" data-tooltip="Restore default shortcut" data-i18n-attr="data-tooltip:settings.general.hotkeyRestore, aria-label:settings.general.hotkeyRestore" style="padding: 9px 11px;">
                                         <span data-ico="rotate-ccw"></span>
                                     </button>
                                 </div>
@@ -1761,7 +1761,7 @@
                     </div>
 
                     <!-- Display -->
-                    <div class="s-panel" id="stab-display">
+                    <div class="s-panel" id="stab-display" role="tabpanel" aria-labelledby="s-tab-display">
                         <!-- Text Size -->
                         <div class="s-sec">
                             <div class="s-sec-t" data-i18n="settings.appearance.textSize">Text Size</div>
@@ -1872,8 +1872,7 @@
                                         id="s-clock-name-restore"
                                         style="display: none"
                                         data-tooltip="Restore default name"
-                                        data-i18n-attr="data-tooltip:settings.appearance.clockNameRestoreTip"
-                                        aria-label="Restore default name"
+                                        data-i18n-attr="data-tooltip:settings.appearance.clockNameRestoreTip, aria-label:settings.appearance.clockNameRestoreTip"
                                     >
                                         <span data-ico="rotate-ccw"></span>
                                     </button>
@@ -1949,7 +1948,7 @@
                     </div>
 
                     <!-- Mini Mode -->
-                    <div class="s-panel" id="stab-mini">
+                    <div class="s-panel" id="stab-mini" role="tabpanel" aria-labelledby="s-tab-mini">
                         <!-- Clock Format -->
                         <div class="s-sec">
                             <div class="s-sec-t" data-i18n="settings.mini.formatSection">Clock Format</div>
@@ -2223,7 +2222,7 @@
                     </div>
 
                     <!-- Backup & Data -->
-                    <div class="s-panel" id="stab-backup">
+                    <div class="s-panel" id="stab-backup" role="tabpanel" aria-labelledby="s-tab-backup">
                         <!-- Backups (Export / Import) -->
                         <div class="s-sec">
                             <div class="s-sec-t" data-i18n="settings.backup.backupsTitle">Backups</div>
@@ -2343,9 +2342,8 @@
                     class="s-brand-footer"
                     id="s-brand-about"
                     data-tooltip="About CyberClock"
-                    data-i18n-attr="data-tooltip:about.title"
+                    data-i18n-attr="data-tooltip:about.title, aria-label:about.title"
                     data-tooltip-dir="up"
-                    aria-label="About CyberClock"
                 >
                     <div class="s-brand-line">
                         <img
