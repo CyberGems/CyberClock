@@ -1991,10 +1991,10 @@
                 const btn = document.createElement("button");
                 btn.type = "button";
                 btn.className = "onb-choice-btn";
-                btn.dataset.onbLang = opt.code;
-                btn.textContent = opt.nativeName || opt.code;
+                btn.dataset.onbLang = opt.value;
+                btn.textContent = opt.label;
                 btn.addEventListener("click", () => {
-                    window.cc.saveSettings({ language: opt.code });
+                    window.cc.saveSettings({ language: opt.value });
                 });
                 langGrid.appendChild(btn);
             });
