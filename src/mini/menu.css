@@ -17,7 +17,7 @@
         padding: 6px 14px 6px 14px;
     }
     .ctx-menu {
-        background: #181920;
+        background: var(--bg-02);
         border: 1px solid rgba(255, 255, 255, 0.09);
         padding: 6px 6px 6px 6px;
         width: 256px;
@@ -373,7 +373,7 @@
     }
     .ctx-item.muted .ico .cc-ico {
         stroke: url(#cc-grad-danger);
-        color: #ff5470;
+        color: var(--danger-text);
         filter: drop-shadow(0 0 3px rgba(255, 84, 112, 0.5));
     }
     .ctx-item .ctp-dot {
@@ -643,7 +643,7 @@
         border-color: var(--accent-a);
     }
     .typo-select option {
-        background: #181920;
+        background: var(--bg-02);
         color: #ffffff;
     }
     .typo-actions {
@@ -1054,7 +1054,7 @@
     }
     .switch-row.muted .switch-label-group .ico .cc-ico {
         stroke: url(#cc-grad-danger);
-        color: #ff5470;
+        color: var(--danger-text);
         filter: drop-shadow(0 0 3px rgba(255, 84, 112, 0.5));
     }
     .switch-row.ctp-active .switch-label-group .ico .cc-ico {
@@ -1204,7 +1204,7 @@
         border-radius: 4px;
         background: rgba(255, 255, 255, 0.05);
         border: 1px solid rgba(255, 255, 255, 0.08);
-        color: #94a3b8;
+        color: var(--text-md);
         font-size: 9.5px;
         font-weight: 600;
         cursor: pointer;
@@ -1240,7 +1240,7 @@
         border-radius: 4px;
         background: rgba(255, 255, 255, 0.05);
         border: 1px solid rgba(255, 255, 255, 0.08);
-        color: #94a3b8;
+        color: var(--text-md);
         font-size: 9.5px;
         font-weight: 600;
         cursor: pointer;

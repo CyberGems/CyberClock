@@ -1398,8 +1398,8 @@
         transition: transform 0.2s ease, color 0.3s ease;
     }
     .cal-greeting-ico.time-morning {
-        color: #f59e0b;
-        filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.55));
+        color: rgb(var(--rgb-warn));
+        filter: drop-shadow(0 0 5px rgba(var(--rgb-warn), 0.55));
     }
     .cal-greeting-ico.time-afternoon {
         color: #38bdf8;
@@ -1661,7 +1661,7 @@
     .note-modal {
         width: 480px;
         max-width: 90vw;
-        background: rgba(18, 21, 28, 0.95);
+        background: color-mix(in srgb, var(--bg-02) 95%, transparent);
         backdrop-filter: blur(28px) saturate(1.5);
         -webkit-backdrop-filter: blur(28px) saturate(1.5);
         border: 1px solid var(--border-bright);
@@ -1710,7 +1710,7 @@
         padding: 0 18px;
         height: 52px;
         gap: 10px;
-        background: rgba(26, 30, 40, 0.7);
+        background: color-mix(in srgb, var(--bg-03) 70%, transparent);
         border-bottom: 1px solid var(--border);
         flex-shrink: 0;
     }
@@ -4870,7 +4870,7 @@
         color: var(--text-lo);
     }
     .alarm-field select option {
-        color: #eaf4ff;
+        color: var(--text-hi);
         background: #111a25;
     }
     .alarm-inline-control {
@@ -5235,7 +5235,7 @@
         background: transparent;
         border: none;
         border-radius: 6px;
-        color: #94a3b8;
+        color: var(--text-md);
         font-size: 18px;
         line-height: 1;
         cursor: pointer;
@@ -5285,7 +5285,7 @@
         padding: 2px 0;
     }
     .adp-weekdays .adp-we {
-        color: #f59e0b;
+        color: rgb(var(--rgb-warn));
     }
 
     /* Day grid */
@@ -5321,7 +5321,7 @@
         transform: scale(1.08);
     }
     .adp-cell.adp-weekend:not(.adp-other) {
-        color: #f59e0b;
+        color: rgb(var(--rgb-warn));
     }
     .adp-cell.adp-other {
         color: #2e3a4a;
@@ -7647,7 +7647,7 @@
 ════════════════════════════════════════════════════ */
     .ctx-menu {
         position: fixed;
-        background: rgba(30, 30, 35, 0.96);
+        background: color-mix(in srgb, var(--bg-03) 96%, transparent);
         backdrop-filter: blur(40px) saturate(1.8);
         -webkit-backdrop-filter: blur(40px) saturate(1.8);
         padding: 6px;
@@ -7906,8 +7906,8 @@
         justify-content: space-between;
         gap: 14px;
         padding: 8px 18px;
-        background: linear-gradient(90deg, rgba(245, 158, 11, 0.16) 0%, rgba(217, 119, 6, 0.08) 100%);
-        border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+        background: linear-gradient(90deg, rgba(var(--rgb-warn), 0.16) 0%, rgba(217, 119, 6, 0.08) 100%);
+        border-bottom: 1px solid rgba(var(--rgb-warn), 0.35);
         backdrop-filter: blur(12px);
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
         transition: all 0.3s ease;
@@ -7928,8 +7928,8 @@
         justify-content: center;
         width: 22px;
         height: 22px;
-        color: #f59e0b;
-        filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.5));
+        color: rgb(var(--rgb-warn));
+        filter: drop-shadow(0 0 8px rgba(var(--rgb-warn), 0.5));
         flex-shrink: 0;
     }
     .clock-drift-banner-icon .cc-ico {
@@ -7975,16 +7975,16 @@
         font-weight: 700;
         letter-spacing: 0.5px;
         text-transform: uppercase;
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(217, 119, 6, 0.35) 100%);
-        border: 1px solid rgba(245, 158, 11, 0.55);
+        background: linear-gradient(135deg, rgba(var(--rgb-warn), 0.25) 0%, rgba(217, 119, 6, 0.35) 100%);
+        border: 1px solid rgba(var(--rgb-warn), 0.55);
         color: #fff;
         cursor: pointer;
         transition: all 0.2s ease;
     }
     .clock-drift-btn-sync:hover {
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.4) 0%, rgba(217, 119, 6, 0.5) 100%);
+        background: linear-gradient(135deg, rgba(var(--rgb-warn), 0.4) 0%, rgba(217, 119, 6, 0.5) 100%);
         border-color: #fbbf24;
-        box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+        box-shadow: 0 0 12px rgba(var(--rgb-warn), 0.45);
         transform: translateY(-1px);
     }
     .clock-drift-btn-sync:active {
@@ -8018,8 +8018,8 @@
     }
     .clock-drift-btn-close:hover {
         color: var(--text-hi);
-        border-color: rgba(245, 158, 11, 0.3);
-        background: rgba(245, 158, 11, 0.1);
+        border-color: rgba(var(--rgb-warn), 0.3);
+        background: rgba(var(--rgb-warn), 0.1);
     }
     .clock-drift-btn-close .cc-ico {
         width: 14px;
@@ -8045,9 +8045,9 @@
         border-color: rgba(16, 185, 129, 0.4);
     }
     .s-status-badge.warning {
-        background: rgba(245, 158, 11, 0.15);
+        background: rgba(var(--rgb-warn), 0.15);
         color: #fbbf24;
-        border-color: rgba(245, 158, 11, 0.4);
+        border-color: rgba(var(--rgb-warn), 0.4);
     }
 
     /* ═══════════════════════════════════════════════════════
@@ -8112,7 +8112,7 @@
         font-family: var(--font-ui, "Outfit", sans-serif);
         font-size: 13.5px;
         line-height: 1.55;
-        color: #94a3b8;
+        color: var(--text-md);
         display: flex;
         align-items: center;
         flex-wrap: wrap;
@@ -8185,7 +8185,7 @@
     .first-close-card-sub {
         font-family: var(--font-ui, "Outfit", sans-serif);
         font-size: 11.5px;
-        color: #94a3b8;
+        color: var(--text-md);
         line-height: 1.35;
         transition: color 0.18s ease;
     }
@@ -8295,7 +8295,7 @@
         border-radius: 5px;
         background: rgba(0, 0, 0, 0.35);
         border: 1px solid rgba(255, 255, 255, 0.12);
-        color: var(--text-md, #94a3b8);
+        color: var(--text-md);
         letter-spacing: 0.4px;
         flex-shrink: 0;
         transition: all 0.18s ease;

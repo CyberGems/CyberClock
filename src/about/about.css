@@ -59,7 +59,7 @@ body {
     align-items: center;
     padding-left: 16px;
     gap: 10px;
-    background: rgba(8, 11, 18, 0.80);
+    background: color-mix(in srgb, var(--bg-00) 80%, transparent);
     border-bottom: 1px solid rgba(var(--rgb-accent), 0.10);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -147,7 +147,7 @@ body {
     align-items: center;
     gap: 20px;
     padding: 10px 14px 14px;
-    background: rgba(12, 16, 26, 0.60);
+    background: color-mix(in srgb, var(--bg-01) 60%, transparent);
     border: 1px solid rgba(var(--rgb-accent), 0.14);
     border-radius: 12px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.40);
@@ -442,7 +442,7 @@ body {
     gap: 12px;
     padding: 10px 22px;
     border-top: 1px solid rgba(var(--rgb-accent), 0.10);
-    background: rgba(6, 8, 14, 0.90);
+    background: color-mix(in srgb, var(--bg-00) 90%, transparent);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     position: relative;

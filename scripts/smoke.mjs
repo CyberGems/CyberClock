@@ -864,4 +864,68 @@ smokeAboutPortableFlag();
 smokeKeyboardFocusAccess();
 smokeSecondaryFocusAndNames();
 
+/**
+ * Turn 4: OS reduced-motion globally, non-destructive Escape, tip text menu,
+ * and warning/danger colors driven by tokens instead of repeated literals.
+ *
+ * Pins: the base.css reduced-motion block, the float Escape guard (an active
+ * timer/stopwatch survives Escape; an idle one still closes), the shared
+ * text-context-menu wiring in the mini tip, the --rgb-warn triplet with
+ * --danger-text derived from --rgb-danger, and the absence of the old
+ * literal amber/grey/red hexes and hardcoded chrome surfaces outside the
+ * per-skin palettes (which stay intentional).
+ */
+function smokeMotionEscapeAndTokens() {
+  const problems = [];
+  const read = (rel) => fs.readFileSync(rel, 'utf8');
+  const baseCss = read('src/shared/base.css');
+  const floatJs = read('src/float/float.js');
+  const tipHtml = read('src/mini/tip.html');
+  const themesCss = read('src/shared/themes.css');
+
+  if (!baseCss.includes('@media (prefers-reduced-motion: reduce)')) {
+    problems.push('src/shared/base.css: missing the global prefers-reduced-motion block');
+  }
+  if (!baseCss.includes('animation-duration: 0.01ms !important')) {
+    problems.push('src/shared/base.css: reduced-motion block does not collapse animation durations');
+  }
+  if (!floatJs.includes('if (!isReset()) return;')) {
+    problems.push('src/float/float.js: Escape no longer guards active timer/stopwatch state');
+  }
+  for (const snippet of ['../shared/text-context-menu.css', '../shared/text-context-menu.js']) {
+    if (!tipHtml.includes(snippet)) problems.push(`src/mini/tip.html: missing ${snippet} (note field would get the native menu)`);
+  }
+  if (!themesCss.includes('--rgb-warn: 245, 158, 11')) problems.push('src/shared/themes.css: missing the --rgb-warn triplet');
+  if (!themesCss.includes('color-mix(in srgb, rgb(var(--rgb-danger))')) {
+    problems.push('src/shared/themes.css: --danger-text is not derived from --rgb-danger');
+  }
+  const literalFiles = [
+    'src/main/app.css',
+    'src/float/cal.css',
+    'src/mini/mini.css',
+    'src/float/float.css',
+    'src/mini/menu.css',
+    'src/float/analog.css',
+  ];
+  for (const rel of literalFiles) {
+    const css = read(rel).toLowerCase();
+    for (const literal of ['#f59e0b', 'rgba(245, 158, 11', '#94a3b8', '#ffb020', '#ff5470']) {
+      if (css.includes(literal)) problems.push(`${rel}: literal ${literal} returned (use the warn/danger/text tokens)`);
+    }
+  }
+  if (read('src/main/app.css').includes('rgba(30, 30, 35')) problems.push('src/main/app.css: context menu surface is hardcoded again');
+  if (read('src/mini/menu.css').includes('#181920')) problems.push('src/mini/menu.css: menu background is hardcoded again');
+  if (read('src/tray/tray.css').includes('rgba(10, 14, 25')) problems.push('src/tray/tray.css: card surface is hardcoded again');
+
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL turn-4 motion/escape/token pins regressed:');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS motion, escape guard, tip text menu and tokenized warning colors');
+}
+
+smokeMotionEscapeAndTokens();
+
 smokeNoTrackedIgnoredFiles();

@@ -188,7 +188,7 @@
         font-family: "Outfit", sans-serif;
         font-weight: 400;
         letter-spacing: 0.5px;
-        color: #94a3b8;
+        color: var(--text-md);
         opacity: 0.9;
         text-transform: uppercase;
         white-space: nowrap;
@@ -2372,8 +2372,8 @@
 
     /* ── Mini tip clock drift block ── */
     .mini-tip-drift-block {
-        background: rgba(245, 158, 11, 0.12);
-        border: 1px solid rgba(245, 158, 11, 0.35);
+        background: rgba(var(--rgb-warn), 0.12);
+        border: 1px solid rgba(var(--rgb-warn), 0.35);
         border-radius: 8px;
         padding: 8px 10px;
         margin-bottom: 8px;
@@ -2401,16 +2401,16 @@
         font-weight: 700;
         letter-spacing: 0.5px;
         text-transform: uppercase;
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.3) 0%, rgba(217, 119, 6, 0.45) 100%);
-        border: 1px solid rgba(245, 158, 11, 0.6);
+        background: linear-gradient(135deg, rgba(var(--rgb-warn), 0.3) 0%, rgba(217, 119, 6, 0.45) 100%);
+        border: 1px solid rgba(var(--rgb-warn), 0.6);
         border-radius: 5px;
         color: #fff;
         cursor: pointer;
         transition: all 0.15s ease;
     }
     .mini-tip-sync-btn:hover {
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.45) 0%, rgba(217, 119, 6, 0.6) 100%);
-        box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+        background: linear-gradient(135deg, rgba(var(--rgb-warn), 0.45) 0%, rgba(217, 119, 6, 0.6) 100%);
+        box-shadow: 0 0 10px rgba(var(--rgb-warn), 0.4);
     }
     .mini-tip-sync-btn:disabled {
         opacity: 0.6;
@@ -2426,8 +2426,8 @@
         width: 6px;
         height: 6px;
         border-radius: 50%;
-        background: #f59e0b;
-        box-shadow: 0 0 8px #f59e0b;
+        background: rgb(var(--rgb-warn));
+        box-shadow: 0 0 8px rgb(var(--rgb-warn));
         z-index: 100;
         pointer-events: none;
         animation: drift-pulse 2s ease-in-out infinite;

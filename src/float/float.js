@@ -694,6 +694,11 @@
         } else if (e.key === "r" || e.key === "R") {
             if (KIND === "sw") swReset(); else tReset();
         } else if (e.key === "Escape") {
+            // Escape must never destroy a timer/stopwatch with state in it:
+            // closing the window erases both the run and its storage. An
+            // idle widget still closes on Escape; an active one stays put
+            // (the close button remains the deliberate way out).
+            if (!isReset()) return;
             cleanupSelfStorage();
             if (window.cc && window.cc.closeWindow) window.cc.closeWindow();
         }
