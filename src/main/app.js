@@ -7603,20 +7603,9 @@
     relaxAutoStopButtons.forEach(button => {
         button.addEventListener("click", () => configureRelaxAutoStop(Number(button.dataset.min)));
     });
-    // Radio pattern: one tab stop, arrows move and select.
-    relaxAutoStopButtons[0]?.parentElement?.addEventListener("keydown", (e) => {
-        const current = relaxAutoStopButtons.indexOf(document.activeElement);
-        if (current < 0) return;
-        let next = null;
-        if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (current + 1) % relaxAutoStopButtons.length;
-        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (current - 1 + relaxAutoStopButtons.length) % relaxAutoStopButtons.length;
-        else if (e.key === "Home") next = 0;
-        else if (e.key === "End") next = relaxAutoStopButtons.length - 1;
-        if (next === null) return;
-        e.preventDefault();
-        configureRelaxAutoStop(Number(relaxAutoStopButtons[next].dataset.min));
-        relaxAutoStopButtons[next].focus();
-    });
+    // Radio pattern: one tab stop (selectRelaxAutoStop owns tabindex);
+    // arrow movement is handled by the shared navigation handler below
+    // the Settings tabs wiring.
 
     function configureRelaxAutoStop(minutes) {
         if (minutes !== preferredAutoStopMinutes) {
@@ -7864,18 +7853,34 @@
     settingsTabButtons.forEach((btn) => {
         btn.addEventListener("click", () => switchSettingsTab(btn.dataset.stab));
     });
-    document.querySelector('[role="tablist"]')?.addEventListener("keydown", (e) => {
-        const current = settingsTabButtons.indexOf(document.activeElement);
-        if (current < 0) return;
-        let next = null;
-        if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (current + 1) % settingsTabButtons.length;
-        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (current - 1 + settingsTabButtons.length) % settingsTabButtons.length;
-        else if (e.key === "Home") next = 0;
-        else if (e.key === "End") next = settingsTabButtons.length - 1;
-        if (next === null) return;
-        e.preventDefault();
-        switchSettingsTab(settingsTabButtons[next].dataset.stab);
-        settingsTabButtons[next].focus();
+    // Arrow/Home/End navigation for the two radio-like groups in this
+    // window (Settings tabs and the Relax Auto-Stop options), in one
+    // delegated handler scoped by where focus actually is. A single lookup
+    // table keeps one interpretation of each navigation key per window;
+    // native arrow behavior inside fields and selects always wins.
+    const ARROW_NAV_ACTIONS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: "first", End: "last" };
+    document.addEventListener("keydown", (e) => {
+        const navAction = ARROW_NAV_ACTIONS[e.key];
+        if (navAction === undefined) return;
+        const active = document.activeElement;
+        if (!active || active === document.body) return;
+        if (active.closest?.("input, select, textarea, [contenteditable]")) return;
+        const groups = [
+            { buttons: settingsTabButtons, hit: active.closest?.('[role="tablist"]'), apply: (btn) => switchSettingsTab(btn.dataset.stab) },
+            { buttons: relaxAutoStopButtons, hit: active.closest?.(".ast-group"), apply: (btn) => configureRelaxAutoStop(Number(btn.dataset.min)) },
+        ];
+        for (const group of groups) {
+            if (!group.hit) continue;
+            const current = group.buttons.indexOf(active);
+            if (current < 0) return;
+            const next = navAction === "first" ? 0
+                : navAction === "last" ? group.buttons.length - 1
+                : (current + navAction + group.buttons.length) % group.buttons.length;
+            e.preventDefault();
+            group.apply(group.buttons[next]);
+            group.buttons[next].focus();
+            return;
+        }
     });
     document.querySelectorAll("[data-open-voice-settings]").forEach((button) => {
         button.addEventListener("click", () => {

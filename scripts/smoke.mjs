@@ -952,7 +952,8 @@ function smokeTurn5Semantics() {
   if (panelCount !== 7) problems.push(`src/main/index.html: expected 7 role="tabpanel" panels, found ${panelCount}`);
   for (const snippet of [
     'setAttribute("aria-selected", String(isActive))',
-    'settingsTabButtons[next].focus()',
+    'ARROW_NAV_ACTIONS',
+    'group.buttons[next].focus()',
     'function syncPressedGroups()',
     'syncPressedGroups();',
     'day.setAttribute("aria-pressed", String(dayOn))',
