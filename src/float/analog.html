@@ -20,18 +20,18 @@
     <body data-tint="cyan">
         <div class="analog-plate" id="analog-plate">
         <div class="float-analog-shell" id="analog-shell">
-            <canvas id="analog-canvas" width="266" height="266"></canvas>
+            <canvas id="analog-canvas" width="266" height="266" role="img" aria-label="Clock">
 
             <!-- Quick Controls overlay (Reveals smoothly on hover) -->
             <div class="analog-overlay" id="analog-overlay">
-                <button class="analog-ov-btn btn-menu" id="btn-analog-menu" data-tooltip="Menu and settings" data-i18n-attr="data-tooltip:float.menuTooltip" data-tooltip-dir="bottom" data-tooltip-align="left">
+                <button class="analog-ov-btn btn-menu" id="btn-analog-menu" data-tooltip="Menu and settings" data-i18n-attr="data-tooltip:float.menuTooltip, aria-label:float.menuTooltip" data-tooltip-dir="bottom" data-tooltip-align="left">
                     <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="1.5"></circle>
                         <circle cx="12" cy="5" r="1.5"></circle>
                         <circle cx="12" cy="19" r="1.5"></circle>
                     </svg>
                 </button>
-                <button class="analog-ov-btn btn-close" id="btn-analog-close" data-tooltip="Close" data-i18n-attr="data-tooltip:float.close" data-tooltip-dir="bottom" data-tooltip-align="right">
+                <button class="analog-ov-btn btn-close" id="btn-analog-close" data-tooltip="Close" data-i18n-attr="data-tooltip:float.close, aria-label:float.close" data-tooltip-dir="bottom" data-tooltip-align="right">
                     <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -39,7 +39,7 @@
                 </button>
 
                 <div class="analog-dial-cycler">
-                    <button class="analog-ov-btn" id="btn-dial-prev" data-tooltip="Previous design" data-i18n-attr="data-tooltip:float.prevSkin">
+                    <button class="analog-ov-btn" id="btn-dial-prev" data-tooltip="Previous design" data-i18n-attr="data-tooltip:float.prevSkin, aria-label:float.prevSkin">
                         <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="15 18 9 12 15 6"></polyline>
                         </svg>
@@ -47,7 +47,7 @@
                     <div class="analog-dial-badge" id="analog-dial-badge" data-tooltip="Design" data-i18n-attr="data-tooltip:float.skin">
                         <span id="analog-badge-text">1/10</span>
                     </div>
-                    <button class="analog-ov-btn" id="btn-dial-next" data-tooltip="Next design" data-i18n-attr="data-tooltip:float.nextSkin">
+                    <button class="analog-ov-btn" id="btn-dial-next" data-tooltip="Next design" data-i18n-attr="data-tooltip:float.nextSkin, aria-label:float.nextSkin">
                         <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>

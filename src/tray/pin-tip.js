@@ -71,8 +71,9 @@
     });
   }
 
-  function applyState(state) {
+  function applyState(state, markReady) {
     const s = state || {};
+    if (markReady) document.body.classList.add("pin-ready");
     if (window.CCTint) {
       window.CCTint.apply(s.theme || "cyan");
     }
@@ -140,14 +141,14 @@
   });
 
   if (listen) {
-    listen("tray-pin-tip-state", (event) => applyState(event.payload)).catch(() => {});
+    listen("tray-pin-tip-state", (event) => applyState(event.payload, true)).catch(() => {});
   }
 
   if (invoke) {
     invoke("get_tray_pin_tip_state")
-      .then((state) => applyState(state))
-      .catch(() => applyState({}));
+      .then((state) => applyState(state, true))
+      .catch(() => applyState({}, true));
   } else {
-    applyState({});
+    applyState({}, true);
   }
 })();

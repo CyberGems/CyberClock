@@ -27,8 +27,8 @@
                 <span class="ab-title-ico" data-ico="info"></span>
                 <span class="ab-title-text" id="ab-title-text" data-i18n="about.windowTitle">About...</span>
                 <div class="ab-title-spacer"></div>
-                <button type="button" class="ab-title-btn" id="ab-minimize" data-i18n-attr="data-tooltip:about.minimize" data-tooltip="Minimize" data-tooltip-dir="bottom" data-ico="minimize"></button>
-                <button type="button" class="ab-title-btn ab-close" id="ab-close" data-i18n-attr="data-tooltip:about.close" data-tooltip="Close" data-tooltip-dir="bottom" data-tooltip-align="right" data-ico="x"></button>
+                <button type="button" class="ab-title-btn" id="ab-minimize" data-i18n-attr="data-tooltip:about.minimize, aria-label:about.minimize" data-tooltip="Minimize" data-tooltip-dir="bottom" data-ico="minimize"></button>
+                <button type="button" class="ab-title-btn ab-close" id="ab-close" data-i18n-attr="data-tooltip:about.close, aria-label:about.close" data-tooltip="Close" data-tooltip-dir="bottom" data-tooltip-align="right" data-ico="x"></button>
             </div>
 
             <!-- ── Scrollable content ── -->
@@ -83,28 +83,28 @@
             <div class="ab-footer">
                 <button type="button" class="ab-footer-copy" id="ab-footer-copy" data-i18n-attr="data-tooltip:about.copy" data-tooltip="Visit CyberGems website" data-tooltip-align="left">© CyberGems • 2026</button>
                 <div class="ab-footer-links">
-                    <button type="button" class="ab-footer-btn" id="ab-link-website" data-i18n-attr="data-tooltip:about.linkWebsite" data-tooltip="Visit CyberGems website">
+                    <button type="button" class="ab-footer-btn" id="ab-link-website" data-i18n-attr="data-tooltip:about.linkWebsite, aria-label:about.linkWebsite" data-tooltip="Visit CyberGems website">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M10 3l-2 6 4 12 4-12-2-6"/></svg>
                     </button>
-                    <button type="button" class="ab-footer-btn" id="ab-link-docs" data-i18n-attr="data-tooltip:about.linkDocs" data-tooltip="Open online documentation">
+                    <button type="button" class="ab-footer-btn" id="ab-link-docs" data-i18n-attr="data-tooltip:about.linkDocs, aria-label:about.linkDocs" data-tooltip="Open online documentation">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
                     </button>
-                    <button type="button" class="ab-footer-btn" id="ab-link-github" data-i18n-attr="data-tooltip:about.linkGithub" data-tooltip="View project on GitHub">
+                    <button type="button" class="ab-footer-btn" id="ab-link-github" data-i18n-attr="data-tooltip:about.linkGithub, aria-label:about.linkGithub" data-tooltip="View project on GitHub">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
                     </button>
-                    <button type="button" class="ab-footer-btn" id="ab-link-issues" data-i18n-attr="data-tooltip:about.linkIssues" data-tooltip="Report a bug or open an issue">
+                    <button type="button" class="ab-footer-btn" id="ab-link-issues" data-i18n-attr="data-tooltip:about.linkIssues, aria-label:about.linkIssues" data-tooltip="Report a bug or open an issue">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="14" x="8" y="6" rx="4"/><path d="m19 7-3 2"/><path d="m5 7 3 2"/><path d="m19 19-3-2"/><path d="m5 19 3-2"/><path d="M20 13h-4"/><path d="M4 13h4"/><path d="m10 4 1 2"/><path d="m14 4-1 2"/></svg>
                     </button>
-                    <button type="button" class="ab-footer-btn" id="ab-link-diag" data-i18n-attr="data-tooltip:about.linkDiag" data-tooltip="Copy diagnostic information">
+                    <button type="button" class="ab-footer-btn" id="ab-link-diag" data-i18n-attr="data-tooltip:about.linkDiag, aria-label:about.linkDiag" data-tooltip="Copy diagnostic information">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2h6v3H9z M9 10h6 M9 14h4"/></svg>
                     </button>
-                    <button type="button" class="ab-footer-btn" id="ab-link-releases" data-i18n-attr="data-tooltip:about.linkReleases" data-tooltip="View releases and changelogs">
+                    <button type="button" class="ab-footer-btn" id="ab-link-releases" data-i18n-attr="data-tooltip:about.linkReleases, aria-label:about.linkReleases" data-tooltip="View releases and changelogs">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.002 2.002 0 0 0 2.872 0l7.168-7.168a2.001 2.001 0 0 0 0-2.872z" /><circle cx="7.5" cy="7.5" r="1" class="ab-tag-dot"/></svg>
                     </button>
                     <button type="button" class="ab-footer-btn" id="ab-link-star" data-i18n-attr="data-tooltip:github.star, aria-label:github.star" data-tooltip="Star on GitHub" aria-label="Star on GitHub">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>
                     </button>
-                    <button type="button" class="ab-footer-btn ab-heart" id="ab-link-donate" data-i18n-attr="data-tooltip:about.linkDonate" data-tooltip="Donate to project" data-tooltip-align="right">
+                    <button type="button" class="ab-footer-btn ab-heart" id="ab-link-donate" data-i18n-attr="data-tooltip:about.linkDonate, aria-label:about.linkDonate" data-tooltip="Donate to project" data-tooltip-align="right">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                     </button>
                 </div>

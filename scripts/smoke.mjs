@@ -792,8 +792,76 @@ function smokeKeyboardFocusAccess() {
   console.log('SMOKE PASS keyboard/focus access (button nav, inert hidden surfaces, labelled switches)');
 }
 
+/**
+ * Secondary windows: contrast floor, shared focus ring, accessible names.
+ *
+ * Pins the turn-3 mechanisms across windows: the raised `--text-lo` token,
+ * the shared `:focus-visible` rule in base.css (and no global suppression in
+ * mini.css), inert tray flyouts, the pin-tip paint gate, aria-labelled icon
+ * buttons in the float/about/mini-menu markup, aria-pressed/labeled skin
+ * pills and chips in the mini menu, the Start/Pause label swap in the float
+ * timer, and the dial badge acting as a real button.
+ */
+function smokeSecondaryFocusAndNames() {
+  const problems = [];
+  const read = (rel) => fs.readFileSync(rel, 'utf8');
+  const themesCss = read('src/shared/themes.css');
+  const baseCss = read('src/shared/base.css');
+  const miniCss = read('src/mini/mini.css');
+  const trayHtml = read('src/tray/menu.html');
+  const trayJs = read('src/tray/tray.js');
+  const pinTipJs = read('src/tray/pin-tip.js');
+  const pinTipCss = read('src/tray/pin-tip.css');
+  const menuJs = read('src/mini/menu.js');
+  const floatJs = read('src/float/float.js');
+  const mainJs = read('src/main/app.js');
+  const mainCss = read('src/main/app.css');
+  const aboutJs = read('src/about/about.js');
+
+  if (!themesCss.includes('--text-lo: #768294')) problems.push('src/shared/themes.css: --text-lo is not the raised AA token');
+  if (!baseCss.includes('button:focus-visible') || !baseCss.includes('[tabindex]:focus-visible')) {
+    problems.push('src/shared/base.css: missing the shared :focus-visible ring');
+  }
+  if (miniCss.includes('*:focus-visible { outline: none; }')) {
+    problems.push('src/mini/mini.css: still suppresses every focus-visible outline');
+  }
+  const inertFlyouts = trayHtml.match(/aria-hidden="true" inert/g) ?? [];
+  if (inertFlyouts.length !== 4) problems.push(`src/tray/menu.html: expected 4 inert tray flyouts, found ${inertFlyouts.length}`);
+  if (!trayJs.includes('panel.inert = !isOpen')) problems.push('src/tray/tray.js: flyouts do not toggle inert with open state');
+  if (!pinTipCss.includes('body.pin-ready .card')) problems.push('src/tray/pin-tip.css: card is not gated behind body.pin-ready');
+  if (/applyState\(\{\}\)/.test(pinTipJs)) problems.push('src/tray/pin-tip.js: still paints the fallback state before the backend state lands');
+  if (!pinTipJs.includes('classList.add("pin-ready")')) problems.push('src/tray/pin-tip.js: never marks the card ready');
+  if (!read('src/float/analog.html').includes('role="img"')) problems.push('src/float/analog.html: canvas has no role="img"');
+  for (const [rel, snippet] of [
+    ['src/float/cal.html', 'aria-label:float.prevMonth'],
+    ['src/float/float.html', 'aria-label:float.start'],
+    ['src/about/index.html', 'aria-label:about.linkDiag'],
+    ['src/mini/menu.html', 'aria-label:gallery.close'],
+  ]) {
+    if (!read(rel).includes(snippet)) problems.push(`${rel}: missing "${snippet}"`);
+  }
+  const pressedCount = menuJs.split('setAttribute("aria-pressed"').length - 1;
+  if (pressedCount < 8) problems.push(`src/mini/menu.js: expected aria-pressed syncs for pills and chips, found ${pressedCount}`);
+  if (!menuJs.includes('card.setAttribute("aria-label", nameText)')) problems.push('src/mini/menu.js: gallery cards are not labelled');
+  if (!floatJs.includes('window.ccI18n.t(running ? "float.pause" : "float.start")')) {
+    problems.push('src/float/float.js: Start button label does not swap Start/Pause with state');
+  }
+  if (!aboutJs.includes('if (e.key === "Escape") closeAbout();')) problems.push('src/about/about.js: Escape does not close the dialog');
+  if (!mainJs.includes('dialBadge.addEventListener("click"')) problems.push('src/main/app.js: dial badge is not wired as a button');
+  if (!mainCss.includes('opacity: 0.45;')) problems.push('src/main/app.css: dial cycler is not resting partially visible');
+
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL secondary-window focus/names regressed:');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS secondary focus and names (contrast token, shared ring, inert flyouts, pin-tip gate, labelled controls)');
+}
+
 smokeOnboardingLanguageOptions();
 smokeAboutPortableFlag();
 smokeKeyboardFocusAccess();
+smokeSecondaryFocusAndNames();
 
 smokeNoTrackedIgnoredFiles();

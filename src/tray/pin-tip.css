@@ -35,6 +35,17 @@ body {
   overflow: hidden;
 }
 
+/* Nothing paints until the backend state lands: the fallback strings are
+   in the system language, and showing them first flashed English copy (and
+   resized the buttons) for users on another language. */
+.card {
+  visibility: hidden;
+}
+
+body.pin-ready .card {
+  visibility: visible;
+}
+
 .head {
   display: flex;
   align-items: center;

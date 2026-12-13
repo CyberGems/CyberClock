@@ -1267,6 +1267,19 @@
         outline-offset: 2px;
     }
 
+    /* Keyboard focus ring for the rest of the menu, including the div
+       rows and gallery cards that menu.js makes focusable. */
+    .ctx-tab:focus-visible,
+    .ctx-item:focus-visible,
+    .switch-row:focus-visible,
+    .gallery-card:focus-visible,
+    .typo-btn:focus-visible,
+    .gallery-close-btn:focus-visible,
+    .gallery-format-btn:focus-visible {
+        outline: 2px solid var(--accent-a);
+        outline-offset: 2px;
+    }
+
     /* ── Suite Tooltip Override: Solid Opaque Obsidian (No Bleed/Overlap) ── */
     [data-tooltip]::after {
         background: #0c101a !important;

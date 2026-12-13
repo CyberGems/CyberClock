@@ -10,6 +10,7 @@
     let isAot = false;
     let rafId = null;
     let lastRenderTime = 0;
+    let lastCanvasLabelSec = -1;
     const FRAME_MS = 1000 / 30; // 30fps smooth render
 
     // Offscreen Face Cache
@@ -177,6 +178,7 @@
         const showBrand = cfg.clockShowBrand !== false;
         const brandText = cfg.clockBrandText || "";
 
+        const now = new Date();
         window.CCAnalog.renderClock(ctx, W, H, {
             dialScale: 0.46,
             colors,
@@ -184,8 +186,17 @@
             faceCanvas: cachedFaceCanvas,
             showBrand,
             brandText,
-            date: new Date(),
+            date: now,
         });
+
+        // The canvas carries the time only as pixels; announce it by name,
+        // refreshed once per second instead of on every frame.
+        const labelSec = now.getSeconds();
+        if (labelSec !== lastCanvasLabelSec) {
+            lastCanvasLabelSec = labelSec;
+            const locale = window.ccI18n ? window.ccI18n.intlLocale(window.ccI18n.getEffectiveLang()) : undefined;
+            canvas.setAttribute("aria-label", now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+        }
     }
 
     // ── Context Menu (Central Floating Popup) ────────────────────

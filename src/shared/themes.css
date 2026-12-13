@@ -19,7 +19,10 @@
 
   --text-hi: #f2f5f8;
   --text-md: #96a2b4;
-  --text-lo: #5c687a;
+  /* Raised from #5c687a (3.5:1 on --bg-00, below AA): #768294 reaches
+     5.1:1 / 4.9:1 / 4.6:1 on --bg-00/01/02 while staying a clear step
+     below --text-md for dim labels and counters. */
+  --text-lo: #768294;
 
   /* ── Type system ──────────────────────────────────────
      One role per face, used across every window:

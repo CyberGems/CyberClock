@@ -188,6 +188,18 @@ body {
 }
 .btn-icon:hover { color: var(--accent-a); text-shadow: var(--glow-sm); }
 
+/* Shared keyboard focus ring. Windows that draw their own ring on a
+   specific control keep it (their selectors are more specific); this is
+   the floor every button, field and focusable element gets. */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent-a);
+  outline-offset: 2px;
+}
+
 /* ── Panel / Card ───────────────────────────────────────── */
 .panel {
   background: var(--bg-01);
