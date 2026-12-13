@@ -289,11 +289,16 @@
             VIEW_ORDER.indexOf(to) > VIEW_ORDER.indexOf(from) ? 1 : -1;
 
         curView = to;
-        document
-            .querySelectorAll(".nav-item")
-            .forEach((el) =>
-                el.classList.toggle("active", el.dataset.view === to),
-            );
+        document.querySelectorAll(".nav-item").forEach((el) => {
+            const isCurrent = el.dataset.view === to;
+            el.classList.toggle("active", isCurrent);
+            if (isCurrent) el.setAttribute("aria-current", "page");
+            else el.removeAttribute("aria-current");
+        });
+        // The outgoing view keeps animating out but leaves the tab order at
+        // once; the incoming one becomes inert-free when the transition
+        // commits below, so focus can never land in a fading view.
+        fromEl.inert = true;
 
         // Position incoming view off-screen
         toEl.style.transform = `translateX(${dir * 55}px) scale(0.96)`;
@@ -316,7 +321,9 @@
         setTimeout(() => {
             // Commit CSS class state
             fromEl.classList.remove("active");
+            fromEl.inert = true;
             toEl.classList.add("active");
+            toEl.inert = false;
             // Clear inline styles so CSS takes over cleanly
             [fromEl, toEl].forEach((el) => {
                 el.style.transform = "";
@@ -2266,6 +2273,39 @@
         updateDialDesignUI(next);
     }
 
+    // Settings switches and fields sit beside a visible row title, but most
+    // rows never associate the two: a screen reader announced an unnamed
+    // checkbox for every toggle. Copy the row title into aria-label for any
+    // control that has no accessible name of its own. Runs after every
+    // i18n apply, so the copied label always follows the active language.
+    function labelSettingsControls() {
+        const clean = (el) => (el?.textContent || "").trim().replace(/\s+/g, " ");
+        document.querySelectorAll(".s-row, .r-sched-row").forEach((row) => {
+            const lbl = row.querySelector(".s-lbl");
+            const titleEl = lbl?.querySelector(":scope > span") || lbl || row.querySelector(".r-sched-k");
+            const faceText = clean(row.querySelector(".mini-face-k"));
+            const rowText = clean(titleEl) || faceText;
+            row.querySelectorAll("input, select, textarea").forEach((ctrl) => {
+                if (ctrl.type === "hidden") return;
+                if (ctrl.getAttribute("aria-label") || ctrl.getAttribute("aria-labelledby")) return;
+                if (ctrl.id && row.querySelector(`label[for="${ctrl.id}"]`)) return;
+                const wrap = ctrl.closest("label");
+                if (wrap && (wrap.textContent || "").trim()) return;
+                // A switch can carry its own local caption beside it (the
+                // mini typography Bold/Italic pairs); prefer that, scoped by
+                // the row's face label when there is one ("Time Bold").
+                let localText = "";
+                const host = ctrl.closest("label.s-tog")?.parentElement;
+                const localSpan = host && [...host.children].find(
+                    (el) => el.tagName === "SPAN" && !el.classList.contains("s-row-ico") && clean(el),
+                );
+                if (localSpan) localText = clean(localSpan);
+                const text = localText ? (faceText ? `${faceText} ${localText}` : localText) : rowText;
+                if (text) ctrl.setAttribute("aria-label", text);
+            });
+        });
+    }
+
     function applySettings(s) {
         cfg = s;
         renderUpdateNotice();
@@ -2443,6 +2483,7 @@
         if (displayNameEl) displayNameEl.value = s.displayName || "";
         window.ccI18n.setLang(s.language || "auto");
         window.ccI18n.apply(document);
+        labelSettingsControls();
         syncOnboardingControls();
         const gripEl = document.getElementById("clock-grip");
         if (gripEl) {
@@ -5660,14 +5701,16 @@
         ).trim()
             ? ""
             : "none";
-        document.getElementById("note-overlay").classList.add("open");
+        const noteOverlay = document.getElementById("note-overlay");
+        noteOverlay.inert = false;
+        noteOverlay.classList.add("open");
         setTimeout(() => ta.focus(), 60);
     }
 
     function closeNoteModal() {
-        document
-            .getElementById("note-overlay")
-            .classList.remove("open");
+        const noteOverlay = document.getElementById("note-overlay");
+        noteOverlay.classList.remove("open");
+        noteOverlay.inert = true;
         noteEditKey = null;
     }
 
@@ -7606,7 +7649,9 @@
     function openSettings(targetTab, focusSelector) {
         settingsSearch.reset();
         settingsFeedback.reset();
-        document.getElementById("s-overlay").classList.add("open");
+        const settingsOverlay = document.getElementById("s-overlay");
+        settingsOverlay.inert = false;
+        settingsOverlay.classList.add("open");
         if (typeof renderTimeSyncSettings === "function") renderTimeSyncSettings();
         // Only explicit string tabs switch; raw event objects from direct
         // click bindings must never clear the active tab.
@@ -7684,6 +7729,7 @@
         const active = document.activeElement;
         if (active && overlay.contains(active)) active.blur();
         overlay.classList.remove("open");
+        overlay.inert = true;
         settingsSearch.reset();
         settingsFeedback.reset();
         // End the mini peek if it was running.

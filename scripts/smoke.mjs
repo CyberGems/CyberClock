@@ -737,7 +737,63 @@ function smokeAboutPortableFlag() {
   console.log('SMOKE PASS About portable flag is declared and loaded from the bridge');
 }
 
+/**
+ * Keyboard access: real nav buttons, inert hidden surfaces, labelled switches.
+ *
+ * The bottom nav used to be click-only `<div>`s, inactive views and closed
+ * overlays stayed tabbable behind `opacity: 0`, and Settings toggles were
+ * unnamed checkboxes with invisible focus. This pins the four mechanisms:
+ * `<button>` nav items with `aria-current`, `inert` on every hidden view and
+ * overlay (initial markup plus the JS toggles that show them), a
+ * `:focus-visible` ring on the switch track, and the row-title labelling pass
+ * that runs after each i18n apply.
+ */
+function smokeKeyboardFocusAccess() {
+  const problems = [];
+  const html = fs.readFileSync('src/main/index.html', 'utf8');
+  const appJs = fs.readFileSync('src/main/app.js', 'utf8');
+  const appCss = fs.readFileSync('src/main/app.css', 'utf8');
+
+  const navButtons = html.match(/<button type="button" class="nav-item/g) ?? [];
+  if (navButtons.length !== 5) {
+    problems.push(`src/main/index.html: expected 5 <button> nav items, found ${navButtons.length} (nav must be keyboard-reachable)`);
+  }
+  for (const id of ['view-alarms', 'view-timer', 'view-stopwatch', 'view-relax', 's-overlay', 'note-overlay']) {
+    if (!new RegExp(`id="${id}"[^>]*\\binert\\b`).test(html)) {
+      problems.push(`src/main/index.html: #${id} does not start inert (its controls would stay tabbable while hidden)`);
+    }
+  }
+  for (const snippet of [
+    'fromEl.inert = true',
+    'toEl.inert = false',
+    'settingsOverlay.inert = false',
+    'overlay.inert = true',
+    'noteOverlay.inert = false',
+    'noteOverlay.inert = true',
+    'setAttribute("aria-current", "page")',
+    'function labelSettingsControls()',
+    'labelSettingsControls();',
+  ]) {
+    if (!appJs.includes(snippet)) problems.push(`src/main/app.js: missing "${snippet}"`);
+  }
+  for (const snippet of ['.nav-item:focus-visible', '.s-tog input:focus-visible ~ .s-tog-tr']) {
+    if (!appCss.includes(snippet)) problems.push(`src/main/app.css: missing focus-visible rule "${snippet}"`);
+  }
+  for (const snippet of ['aria-label:timer.hours', 'aria-label:timer.mins', 'aria-label:timer.secs', 'aria-label:calendar.note']) {
+    if (!html.includes(snippet)) problems.push(`src/main/index.html: missing "${snippet}"`);
+  }
+
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL keyboard/focus access regressed:');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS keyboard/focus access (button nav, inert hidden surfaces, labelled switches)');
+}
+
 smokeOnboardingLanguageOptions();
 smokeAboutPortableFlag();
+smokeKeyboardFocusAccess();
 
 smokeNoTrackedIgnoredFiles();

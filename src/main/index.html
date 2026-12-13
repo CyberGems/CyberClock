@@ -179,26 +179,26 @@
             <div class="body-area">
                 <!-- FLOATING BOTTOM NAV BAR -->
                 <nav class="floating-nav">
-                    <div class="nav-item active" data-view="home">
+                    <button type="button" class="nav-item active" data-view="home" aria-current="page">
                         <span class="nav-icon"><span data-ico="clock"></span></span>
                         <span class="nav-lbl">Clock</span>
-                    </div>
-                    <div class="nav-item" data-view="alarms">
+                    </button>
+                    <button type="button" class="nav-item" data-view="alarms">
                         <span class="nav-icon"><span data-ico="bell"></span></span>
                         <span class="nav-lbl" data-i18n="nav.alarms">Alarms</span>
-                    </div>
-                    <div class="nav-item" data-view="timer">
+                    </button>
+                    <button type="button" class="nav-item" data-view="timer">
                         <span class="nav-icon"><span data-ico="timer"></span></span>
                         <span class="nav-lbl">Timer</span>
-                    </div>
-                    <div class="nav-item" data-view="stopwatch">
+                    </button>
+                    <button type="button" class="nav-item" data-view="stopwatch">
                         <span class="nav-icon"><span data-ico="stopwatch"></span></span>
                         <span class="nav-lbl" data-i18n="nav.watch">Watch</span>
-                    </div>
-                    <div class="nav-item" data-view="relax">
+                    </button>
+                    <button type="button" class="nav-item" data-view="relax">
                         <span class="nav-icon"><span data-ico="lotus"></span></span>
                         <span class="nav-lbl">Relax</span>
-                    </div>
+                    </button>
                 </nav>
 
                 <!-- VIEW CONTAINER -->
@@ -290,7 +290,7 @@
                     </div>
 
                     <!-- ALARMS -->
-                    <div class="view" id="view-alarms">
+                    <div class="view" id="view-alarms" inert>
                         <div class="alarms-shell">
                             <div class="alarms-head">
                                 <div class="alarms-intro">
@@ -618,7 +618,7 @@
                     </div>
 
                     <!-- TIMER -->
-                    <div class="view" id="view-timer">
+                    <div class="view" id="view-timer" inert>
                         <div class="t-display" id="t-disp">
                             <div class="module-title"><span data-i18n="timer.title">Timer</span></div>
                             <div class="t-seg-wrap">
@@ -682,6 +682,7 @@
                                     min="0"
                                     max="23"
                                     value="0"
+                                    data-i18n-attr="aria-label:timer.hours"
                                 />
                                 <span class="t-inp-lbl" data-i18n="timer.hours">HOURS</span>
                             </div>
@@ -700,6 +701,7 @@
                                     min="0"
                                     max="59"
                                     value="0"
+                                    data-i18n-attr="aria-label:timer.mins"
                                 />
                                 <span class="t-inp-lbl" data-i18n="timer.mins">MINS</span>
                             </div>
@@ -718,6 +720,7 @@
                                     min="0"
                                     max="59"
                                     value="0"
+                                    data-i18n-attr="aria-label:timer.secs"
                                 />
                                 <span class="t-inp-lbl" data-i18n="timer.secs">SECS</span>
                             </div>
@@ -758,7 +761,7 @@
                     </div>
 
                     <!-- STOPWATCH -->
-                    <div class="view" id="view-stopwatch">
+                    <div class="view" id="view-stopwatch" inert>
                         <div class="sw-upper">
                             <div class="sw-disp" id="sw-disp">
                                 <div class="module-title"><span data-i18n="stopwatch.title">Stopwatch</span></div>
@@ -830,7 +833,7 @@
                     </div>
 
                     <!-- RELAX -->
-                    <div class="view" id="view-relax">
+                    <div class="view" id="view-relax" inert>
                         <div class="relax-L">
                             <div class="track-grid" id="track-grid"></div>
                             <div class="r-player">
@@ -1024,7 +1027,7 @@
         <!-- end .app -->
 
         <!-- ═══ SETTINGS MODAL ════════════════════════════════════════ -->
-        <div class="s-overlay" id="s-overlay">
+        <div class="s-overlay" id="s-overlay" inert>
             <div class="s-modal">
                 <div class="s-tbar">
                     <div class="s-title">
@@ -2361,7 +2364,7 @@
         <!-- s-overlay -->
 
         <!-- ═══ NOTE MODAL (day note editor) ════════════════════════════ -->
-        <div class="note-overlay" id="note-overlay">
+        <div class="note-overlay" id="note-overlay" inert>
             <div class="note-modal">
                 <div class="note-head">
                     <span class="note-head-ico" data-ico="calendar"></span>
@@ -2377,7 +2380,7 @@
                         id="note-text"
                         maxlength="500"
                         spellcheck="false"
-                        data-i18n-attr="placeholder:calendar.notePlaceholder"
+                        data-i18n-attr="placeholder:calendar.notePlaceholder, aria-label:calendar.note"
                         placeholder="Write a note for this day…"
                     ></textarea>
                 </div>
