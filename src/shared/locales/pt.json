@@ -451,7 +451,7 @@
     "settings.appearance.timeFormat": "Formato da hora",
     "settings.appearance.showSeconds": "Mostrar segundos",
     "settings.appearance.textSize": "Tamanho do texto",
-    "settings.appearance.textSizeDesc": "Dimensiona o texto da interface no Modo completo, Configurações incluídas; os dígitos do relógio permanecem fixos",
+    "settings.appearance.textSizeDesc": "Escala o texto da interface em todos os lugares, incluindo widgets flutuantes e menus; os algarismos grandes do relógio permanecem inalterados",
     "settings.appearance.sizeSmall": "Pequeno",
     "settings.appearance.sizeNormal": "Normal",
     "settings.appearance.sizeLarge": "Grande",

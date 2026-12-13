@@ -76,6 +76,7 @@
     if (markReady) document.body.classList.add("pin-ready");
     if (window.CCTint) {
       window.CCTint.apply(s.theme || "cyan");
+      window.CCTint.applyUiScale?.(s.uiScale);
     }
     if (window.ccI18n) {
       window.ccI18n.setLang(s.language || "auto");

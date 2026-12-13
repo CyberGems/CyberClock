@@ -1784,7 +1784,6 @@
         });
         window.addEventListener("resize", repositionAlarmIconPopover);
 
-        document.getElementById("alarm-editor-cancel")?.addEventListener("click", closeAlarmEditor);
         document.getElementById("alarm-editor-close")?.addEventListener("click", closeAlarmEditor);
         document.getElementById("alarm-edit-repeat-count")?.addEventListener("change", syncAlarmSoundRepeat);
         document.getElementById("alarm-edit-repeat-until")?.addEventListener("change", syncAlarmSoundRepeat);
@@ -1844,7 +1843,6 @@
             if (cb) await cb();
         });
         document.getElementById("alarm-confirm-cancel")?.addEventListener("click", closeAlarmConfirm);
-        document.getElementById("alarm-confirm-close")?.addEventListener("click", closeAlarmConfirm);
         document.getElementById("alarm-confirm-overlay")?.addEventListener("click", (event) => {
             if (event.target.id === "alarm-confirm-overlay") closeAlarmConfirm();
         });
@@ -1855,8 +1853,7 @@
             if (event.key === "Enter" && confirmOpen) {
                 event.preventDefault();
                 event.stopPropagation();
-                const canceling = event.target?.id === "alarm-confirm-cancel"
-                    || event.target?.id === "alarm-confirm-close";
+                const canceling = event.target?.id === "alarm-confirm-cancel";
                 if (canceling) closeAlarmConfirm();
                 else document.getElementById("alarm-confirm-ok")?.click();
                 return;
@@ -5774,9 +5771,6 @@
         .getElementById("note-delete")
         .addEventListener("click", deleteNote);
     document
-        .getElementById("note-cancel")
-        .addEventListener("click", closeNoteModal);
-    document
         .getElementById("note-close")
         .addEventListener("click", closeNoteModal);
     document
@@ -7815,9 +7809,6 @@
         tbarSettings.addEventListener("click", () => openSettings());
     document
         .getElementById("s-close")
-        .addEventListener("click", closeSettings);
-    document
-        .getElementById("s-nav-close")
         .addEventListener("click", closeSettings);
     document
         .getElementById("s-overlay")

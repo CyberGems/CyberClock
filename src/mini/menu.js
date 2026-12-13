@@ -1039,6 +1039,7 @@
             if (cfg) {
                 // Accent tint
                 if (cfg.theme) window.CCTint.apply(cfg.theme);
+                window.CCTint.applyUiScale?.(cfg.uiScale);
 
                 if (window.ccI18n) {
                     window.ccI18n.setLang(cfg.language || "auto");

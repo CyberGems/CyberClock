@@ -11,6 +11,20 @@
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
+    // Clickable divs become keyboard-operable: focusable, announced as
+    // buttons, and activated with Enter/Space through their click handler.
+    function makeKeyboardActivatable(el) {
+        el.tabIndex = 0;
+        el.setAttribute("role", "button");
+        el.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                el.click();
+            }
+        });
+        return el;
+    }
+
     function renderTip(data) {
         if (!data || !tipEl) return;
         currentPayload = data;
@@ -19,6 +33,7 @@
 
         if (data.placement) document.body.dataset.placement = data.placement;
         if (window.CCTint && data.theme) window.CCTint.apply(data.theme);
+        window.CCTint?.applyUiScale?.(data.uiScale);
         if (window.ccI18n && data.language) window.ccI18n.setLang(data.language);
 
         const t = (key, vars) => (window.ccI18n ? window.ccI18n.t(key, vars) : key);
@@ -159,7 +174,7 @@
         }
 
         // 3. Date header (clicking opens the full calendar)
-        const dateDiv = document.createElement("div");
+        const dateDiv = makeKeyboardActivatable(document.createElement("div"));
         dateDiv.className = "mini-tip-date";
         dateDiv.textContent = data.dateStr || "";
         dateDiv.addEventListener("click", (e) => {
@@ -307,7 +322,7 @@
             }, 30);
         } else {
             if (data.note) {
-                const noteDiv = document.createElement("div");
+                const noteDiv = makeKeyboardActivatable(document.createElement("div"));
                 noteDiv.className = "mini-tip-note";
                 noteDiv.textContent = `📝 ${data.note.split("\n")[0].trim()}`;
                 noteDiv.addEventListener("click", (e) => {
@@ -317,7 +332,7 @@
                 });
                 tipEl.appendChild(noteDiv);
             } else {
-                const emptyDiv = document.createElement("div");
+                const emptyDiv = makeKeyboardActivatable(document.createElement("div"));
                 emptyDiv.className = "mini-tip-note empty";
                 emptyDiv.textContent = `🌸 ${t("mini.tip.noNotes")}`;
                 emptyDiv.addEventListener("click", (e) => {
@@ -327,7 +342,7 @@
                 });
                 tipEl.appendChild(emptyDiv);
 
-                const btnDiv = document.createElement("div");
+                const btnDiv = makeKeyboardActivatable(document.createElement("div"));
                 btnDiv.className = "mini-tip-action-btn";
                 btnDiv.textContent = t("mini.tip.createNote");
                 btnDiv.addEventListener("click", (e) => {

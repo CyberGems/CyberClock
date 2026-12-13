@@ -144,7 +144,7 @@ button, .cal-btn, .picker-btn, .picker-month-btn, .cal-day-cell, .cal-op-chip, .
 
 .cal-title {
     font-family: var(--font-display, "Space Grotesk", sans-serif);
-    font-size: 12px;
+    font-size: calc(12px * var(--ui-scale, 1));
     font-weight: 700;
     color: #ffffff;
     letter-spacing: 0.2px;
@@ -171,7 +171,7 @@ button, .cal-btn, .picker-btn, .picker-month-btn, .cal-day-cell, .cal-op-chip, .
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     text-align: center;
-    font-size: 10.5px;
+    font-size: calc(10.5px * var(--ui-scale, 1));
     font-weight: 600;
     color: #8fa0b5;
     letter-spacing: 0.3px;
@@ -199,7 +199,7 @@ button, .cal-btn, .picker-btn, .picker-month-btn, .cal-day-cell, .cal-op-chip, .
     align-items: center;
     justify-content: center;
     font-family: var(--font-mono, "JetBrains Mono", monospace);
-    font-size: 9px;
+    font-size: calc(9px * var(--ui-scale, 1));
     font-weight: 600;
     letter-spacing: 0;
     color: rgba(143, 160, 181, 0.72);
@@ -225,7 +225,7 @@ button, .cal-btn, .picker-btn, .picker-month-btn, .cal-day-cell, .cal-op-chip, .
     align-items: center;
     justify-content: center;
     font-family: var(--font-mono, "JetBrains Mono", monospace);
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-scale, 1));
     font-weight: 500;
     border-radius: 6px;
     cursor: pointer;
@@ -261,6 +261,12 @@ button, .cal-btn, .picker-btn, .picker-month-btn, .cal-day-cell, .cal-op-chip, .
     background: rgba(var(--rgb-accent), 0.14);
 }
 
+/* Clicked/activated day: the class existed in JS without ever being
+   styled, so the selection was invisible. */
+.cal-day-cell.cal-selected {
+    box-shadow: inset 0 0 0 1px var(--accent-a);
+}
+
 /* Day with note has an authentic glowing LED dot permanently under the number */
 .cal-note-dot {
     position: absolute;
@@ -287,7 +293,7 @@ button, .cal-btn, .picker-btn, .picker-month-btn, .cal-day-cell, .cal-op-chip, .
     max-width: 200px;
     min-width: 90px;
     padding: 6px 10px;
-    font-size: 11px;
+    font-size: calc(11px * var(--ui-scale, 1));
     font-family: var(--font-ui, "Outfit", sans-serif);
     line-height: 1.4;
     text-align: left;
@@ -366,7 +372,7 @@ button, .cal-btn, .picker-btn, .picker-month-btn, .cal-day-cell, .cal-op-chip, .
 .picker-year-label {
     font-family: var(--font-mono, "JetBrains Mono", monospace);
     font-weight: 700;
-    font-size: 14px;
+    font-size: calc(14px * var(--ui-scale, 1));
     color: #ffffff;
     letter-spacing: 1px;
 }
@@ -385,7 +391,7 @@ button, .cal-btn, .picker-btn, .picker-month-btn, .cal-day-cell, .cal-op-chip, .
     border-radius: 6px;
     color: #cbd5e1;
     font-family: var(--font-ui, "Outfit", sans-serif);
-    font-size: 11.5px;
+    font-size: calc(11.5px * var(--ui-scale, 1));
     font-weight: 600;
     letter-spacing: 0.3px;
     cursor: pointer;
