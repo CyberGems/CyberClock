@@ -542,3 +542,11 @@ test('only accepts the complete set of manifests for one CyberClock version', ()
     rmdirSync(directory);
   }
 });
+
+test('replacement reasons reject every ASCII control character', () => {
+  for (const code of [...Array(32).keys(), 127]) {
+    const { state, run } = fixture([queuedPull()]);
+    assert.throws(() => run({ replacement: { ...replacement, reason: `Reason${String.fromCharCode(code)}text` } }));
+    assert.deepEqual(writes(state), []);
+  }
+});

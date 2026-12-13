@@ -116,7 +116,7 @@ function validateReplacement(replacement) {
   if (!Number.isSafeInteger(replacement?.prNumber) || replacement.prNumber <= 0 ||
       typeof replacement.version !== 'string' || typeof replacement.reason !== 'string' ||
       !replacement.reason.trim() || replacement.reason.length > 1000 ||
-      /[\r\n\x00-\x1f\x7f]/.test(replacement.reason) || replacement.reason.includes('<!--')) {
+      Array.from(replacement.reason).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) || replacement.reason.includes('<!--')) {
     throw new Error('Queued replacement requires a positive PR number, an expected version and a single-line reason (up to 1000 characters).');
   }
   compareVersions(replacement.version, replacement.version);
