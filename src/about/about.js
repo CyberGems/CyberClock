@@ -84,6 +84,7 @@
         if (window.ccI18n) {
             window.ccI18n.setLang(s.language || "auto");
             window.ccI18n.apply(document);
+            window.cc.setWindowTitle?.("windowTitle.about");
         }
         const showSuite = s.showSuiteRecommendations !== false;
         const suiteLabel = document.getElementById("ab-suite-label");

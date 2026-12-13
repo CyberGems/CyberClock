@@ -35,6 +35,7 @@
         if (window.CCTint && data.theme) window.CCTint.apply(data.theme);
         window.CCTint?.applyUiScale?.(data.uiScale);
         if (window.ccI18n && data.language) window.ccI18n.setLang(data.language);
+        window.cc?.setWindowTitle?.("windowTitle.miniTip");
 
         const t = (key, vars) => (window.ccI18n ? window.ccI18n.t(key, vars) : key);
         tipEl.replaceChildren();

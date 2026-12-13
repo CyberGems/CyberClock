@@ -69,6 +69,19 @@
             return "";
         },
 
+        // Localize THIS window's native title (taskbar / Alt-Tab) from a
+        // catalog key: "CyberClock · <suffix>". No-op outside Tauri or
+        // when the key does not resolve.
+        setWindowTitle: (key) => {
+            try {
+                if (!HAS_TAURI || !window.ccI18n || !window.__TAURI__?.window?.getCurrentWindow) return;
+                const suffix = window.ccI18n.t(key);
+                if (!suffix || suffix === key) return;
+                const w = window.__TAURI__.window.getCurrentWindow();
+                Promise.resolve(w.setTitle(`CyberClock · ${suffix}`)).catch(() => {});
+            } catch (err) { /* not inside Tauri */ }
+        },
+
         // Click-through state of THIS window (mini setting or per-widget
         // entry; missing = interactive).
         ownClickThrough: (cfg) => {

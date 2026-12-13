@@ -441,6 +441,7 @@
         window.CCTint.apply(cfg.theme || "cyan");
         window.CCTint.applyUiScale?.(cfg.uiScale);
         window.ccI18n.setLang(cfg.language || "auto");
+        window.cc.setWindowTitle(KIND === "sw" ? "float.stopwatchTitle" : "float.timerTitle");
         const sh = shellEl();
         const activeDesign = getEffectiveDesign();
         sh.dataset.design = String(activeDesign);

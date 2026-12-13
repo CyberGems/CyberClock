@@ -7710,6 +7710,12 @@
         }
     }
     .ctx-item {
+        /* Items are real buttons now: reset the UA chrome. */
+        background: transparent;
+        border: none;
+        text-align: left;
+        width: 100%;
+        font: inherit;
         padding: 6px 10px;
         font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
         font-size: calc(12px * var(--ui-scale));

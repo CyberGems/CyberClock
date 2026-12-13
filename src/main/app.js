@@ -10111,9 +10111,14 @@
         menuEl.style.top = `${posY}px`;
     }
 
+    let ctxReturnFocus = null;
+
     function showFullContextMenu(x, y) {
         hideAllContextMenus();
-        if (fullCtxMenu) positionCtxMenu(fullCtxMenu, x, y);
+        if (!fullCtxMenu) return;
+        ctxReturnFocus = document.activeElement;
+        positionCtxMenu(fullCtxMenu, x, y);
+        fullCtxMenu.querySelector(".ctx-item")?.focus();
     }
 
     function hideAllContextMenus() {
@@ -10138,7 +10143,9 @@
                 alarm.enabled ? "Disable alarm" : "Enable alarm",
             );
         }
+        ctxReturnFocus = document.activeElement;
         positionCtxMenu(alarmCtxMenu, x, y);
+        alarmCtxMenu.querySelector(".ctx-item")?.focus();
     }
 
     document.addEventListener("contextmenu", (e) => {
@@ -10170,11 +10177,30 @@
         }
     });
 
-    // Close context menu on escape key
+    // Context menu keys: Escape closes and returns focus to the trigger,
+    // arrows/Home/End move between items, Tab closes and moves on.
     document.addEventListener("keydown", (e) => {
+        const openMenu = [fullCtxMenu, alarmCtxMenu].find((m) => m && m.style.display === "block");
         if (e.key === "Escape") {
             hideAllContextMenus();
+            if (openMenu) ctxReturnFocus?.focus?.();
+            return;
         }
+        if (!openMenu) return;
+        const items = [...openMenu.querySelectorAll(".ctx-item")];
+        const current = items.indexOf(document.activeElement);
+        if (current < 0) return;
+        const navAction = { ...ARROW_NAV_ACTIONS, Tab: "close" }[e.key];
+        if (navAction === "close") {
+            hideAllContextMenus();
+            return;
+        }
+        if (navAction === undefined) return;
+        e.preventDefault();
+        const next = navAction === "first" ? 0
+            : navAction === "last" ? items.length - 1
+            : (current + navAction + items.length) % items.length;
+        items[next].focus();
     });
 
     // Close context menu on blur (when clicking outside window)

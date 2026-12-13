@@ -163,6 +163,7 @@
         if (window.ccI18n) {
             window.ccI18n.setLang(cfg.language || "auto");
             window.ccI18n.apply(document);
+            window.cc.setWindowTitle("float.calTitle");
         }
 
         if (typeof cfg.floatCalAutoRotate === "boolean") {

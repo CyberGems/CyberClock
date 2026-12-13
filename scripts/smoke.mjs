@@ -1097,4 +1097,56 @@ function smokeTurn7Cleanup() {
 
 smokeTurn7Cleanup();
 
+/**
+ * Turn 8 pins: context menus as real menus, Mini tablist tabs, and localized
+ * native window titles through the bridge helper.
+ */
+function smokeTurn8MenusTabsTitles() {
+  const problems = [];
+  const read = (rel) => fs.readFileSync(rel, 'utf8');
+  const html = read('src/main/index.html');
+  const appJs = read('src/main/app.js');
+  const menuHtml = read('src/mini/menu.html');
+  const menuJs = read('src/mini/menu.js');
+  const bridge = read('src/shared/tauri-bridge.js');
+
+  const ctxButtons = html.match(/<button type="button" role="menuitem" class="ctx-item/g) ?? [];
+  if (ctxButtons.length !== 12) problems.push(`src/main/index.html: expected 12 menuitem buttons, found ${ctxButtons.length}`);
+  if (!html.includes('id="full-ctx-menu" role="menu"') || !html.includes('id="alarm-ctx-menu" role="menu"')) {
+    problems.push('src/main/index.html: context menus lack role="menu"');
+  }
+  for (const snippet of [
+    'fullCtxMenu.querySelector(".ctx-item")?.focus()',
+    'alarmCtxMenu.querySelector(".ctx-item")?.focus()',
+    'ctxReturnFocus?.focus?.()',
+    'ARROW_NAV_ACTIONS[e.key]',
+  ]) {
+    if (!appJs.includes(snippet)) problems.push(`src/main/app.js: missing "${snippet}"`);
+  }
+  const tabCount = menuHtml.match(/role="tab" aria-selected=/g)?.length ?? 0;
+  if (tabCount !== 10) problems.push(`src/mini/menu.html: expected 10 role="tab" buttons, found ${tabCount}`);
+  const panelCount = menuHtml.match(/role="tabpanel"/g)?.length ?? 0;
+  if (panelCount !== 10) problems.push(`src/mini/menu.html: expected 10 role="tabpanel" panels, found ${panelCount}`);
+  if (!menuJs.includes('MINI_TAB_NAV')) problems.push('src/mini/menu.js: missing MINI_TAB_NAV arrow handling');
+  const selectedSyncs = menuJs.split('setAttribute("aria-selected"').length - 1;
+  if (selectedSyncs < 10) problems.push(`src/mini/menu.js: expected aria-selected syncs at restore+click sites, found ${selectedSyncs}`);
+  if (!bridge.includes('setWindowTitle: (key) =>')) problems.push('src/shared/tauri-bridge.js: missing setWindowTitle helper');
+  for (const lang of ['en', 'es', 'de', 'fr', 'it', 'pt']) {
+    const catalog = JSON.parse(read(`src/shared/locales/${lang}.json`));
+    for (const key of ['windowTitle.mini', 'windowTitle.menu', 'windowTitle.tray', 'windowTitle.about', 'windowTitle.miniTip']) {
+      if (!catalog[key]) problems.push(`src/shared/locales/${lang}.json: missing "${key}"`);
+    }
+  }
+
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL turn-8 menus/tabs/titles regressed:');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS turn-8 menus, tabs and localized window titles');
+}
+
+smokeTurn8MenusTabsTitles();
+
 smokeNoTrackedIgnoredFiles();
