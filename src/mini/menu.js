@@ -402,7 +402,9 @@
             if (relaxView) relaxView.style.display = "flex";
             const currentTab = savedActiveTab["relax"] || "actions";
             document.querySelectorAll("#ctx-relax-tabs .ctx-tab").forEach((b) => {
-                b.classList.toggle("on", b.dataset.tab === currentTab);
+                const isOn = b.dataset.tab === currentTab;
+                b.classList.toggle("on", isOn);
+                b.setAttribute("aria-selected", String(isOn));
             });
             const relaxActions = document.getElementById("relax-panel-actions");
             const relaxCustomize = document.getElementById("relax-panel-customize");
@@ -419,7 +421,9 @@
             if (analogView) analogView.style.display = "flex";
             const currentTab = savedActiveTab["analog"] || "actions";
             document.querySelectorAll("#ctx-analog-tabs .ctx-tab").forEach((b) => {
-                b.classList.toggle("on", b.dataset.tab === currentTab);
+                const isOn = b.dataset.tab === currentTab;
+                b.classList.toggle("on", isOn);
+                b.setAttribute("aria-selected", String(isOn));
             });
             const analogActions = document.getElementById("analog-panel-actions");
             const analogCustomize = document.getElementById("analog-panel-customize");
@@ -436,7 +440,9 @@
             if (calView) calView.style.display = "flex";
             const currentTab = savedActiveTab["cal"] || "actions";
             document.querySelectorAll("#ctx-cal-tabs .ctx-tab").forEach((b) => {
-                b.classList.toggle("on", b.dataset.tab === currentTab);
+                const isOn = b.dataset.tab === currentTab;
+                b.classList.toggle("on", isOn);
+                b.setAttribute("aria-selected", String(isOn));
             });
             const calActions = document.getElementById("cal-panel-actions");
             const calCustomize = document.getElementById("cal-panel-customize");
@@ -453,7 +459,9 @@
             if (customizePanel) customizePanel.style.display = "none";
             const currentTab = savedActiveTab[activeCaller.kind] || "actions";
             document.querySelectorAll("#ctx-timer-tabs .ctx-tab").forEach((b) => {
-                b.classList.toggle("on", b.dataset.tab === currentTab);
+                const isOn = b.dataset.tab === currentTab;
+                b.classList.toggle("on", isOn);
+                b.setAttribute("aria-selected", String(isOn));
             });
             const timerActions = document.getElementById("timer-panel-actions");
             const timerCustomize = document.getElementById("timer-panel-customize");
@@ -612,7 +620,9 @@
             if (tabs) tabs.style.display = "flex";
             const currentTab = savedActiveTab["mini"] || "actions";
             document.querySelectorAll("#ctx-tabs .ctx-tab").forEach((b) => {
-                b.classList.toggle("on", b.dataset.tab === currentTab);
+                const isOn = b.dataset.tab === currentTab;
+                b.classList.toggle("on", isOn);
+                b.setAttribute("aria-selected", String(isOn));
             });
             if (actionsPanel) actionsPanel.style.display = currentTab === "actions" ? "flex" : "none";
             if (customizePanel) customizePanel.style.display = currentTab === "customize" ? "flex" : "none";
@@ -1045,6 +1055,7 @@
                     window.ccI18n.setLang(cfg.language || "auto");
                     // Translate all data-i18n and data-i18n-attr elements
                     window.ccI18n.apply(document);
+                    window.cc.setWindowTitle("windowTitle.menu");
 
                     const collapseLbl = document.querySelector("#ctx-collapse .switch-lbl");
                     if (collapseLbl) collapseLbl.textContent = window.ccI18n.t("menu.collapseDate");
@@ -1532,7 +1543,11 @@
         tabBtn.addEventListener("click", () => {
             const target = tabBtn.dataset.tab;
             savedActiveTab["mini"] = target;
-            document.querySelectorAll("#ctx-tabs .ctx-tab").forEach((b) => b.classList.toggle("on", b === tabBtn));
+            document.querySelectorAll("#ctx-tabs .ctx-tab").forEach((b) => {
+                const isOn = b === tabBtn;
+                b.classList.toggle("on", isOn);
+                b.setAttribute("aria-selected", String(isOn));
+            });
             document.querySelectorAll("#tab-panel-actions, #tab-panel-customize").forEach((p) => {
                 const isTarget = p.id === `tab-panel-${target}`;
                 p.style.display = isTarget ? "flex" : "none";
@@ -1552,7 +1567,11 @@
             } else {
                 savedActiveTab["timer"] = target;
             }
-            document.querySelectorAll("#ctx-timer-tabs .ctx-tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === target));
+            document.querySelectorAll("#ctx-timer-tabs .ctx-tab").forEach((b) => {
+                const isOn = b.dataset.tab === target;
+                b.classList.toggle("on", isOn);
+                b.setAttribute("aria-selected", String(isOn));
+            });
             const actions = document.getElementById("timer-panel-actions");
             const customize = document.getElementById("timer-panel-customize");
             if (actions) actions.style.display = target === "actions" ? "flex" : "none";
@@ -1567,7 +1586,11 @@
             e.stopPropagation();
             const target = tabBtn.dataset.tab;
             savedActiveTab["relax"] = target;
-            document.querySelectorAll("#ctx-relax-tabs .ctx-tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === target));
+            document.querySelectorAll("#ctx-relax-tabs .ctx-tab").forEach((b) => {
+                const isOn = b.dataset.tab === target;
+                b.classList.toggle("on", isOn);
+                b.setAttribute("aria-selected", String(isOn));
+            });
             const actions = document.getElementById("relax-panel-actions");
             const customize = document.getElementById("relax-panel-customize");
             if (actions) actions.style.display = target === "actions" ? "flex" : "none";
@@ -1665,6 +1688,24 @@
         if (!row || row.tagName === "BUTTON" || row.tagName === "INPUT" || row.tagName === "SELECT" || row.tagName === "TEXTAREA") return;
         e.preventDefault();
         row.click();
+    });
+
+    // Tab bars: arrows move between the tabs and activate on the move.
+    const MINI_TAB_NAV = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: "first", End: "last" };
+    document.addEventListener("keydown", (e) => {
+        const navAction = MINI_TAB_NAV[e.key];
+        if (navAction === undefined) return;
+        const tabBtn = e.target.closest?.(".ctx-tab");
+        if (!tabBtn) return;
+        const tabs = [...tabBtn.closest(".ctx-tabs").querySelectorAll(".ctx-tab")];
+        const current = tabs.indexOf(tabBtn);
+        if (current < 0) return;
+        e.preventDefault();
+        const next = navAction === "first" ? 0
+            : navAction === "last" ? tabs.length - 1
+            : (current + navAction + tabs.length) % tabs.length;
+        tabs[next].click();
+        tabs[next].focus();
     });
 
     // Close on Escape key (or back to menu if gallery modal is open)
@@ -1823,7 +1864,11 @@
         tabBtn.addEventListener("click", () => {
             const target = tabBtn.dataset.tab;
             savedActiveTab["analog"] = target;
-            document.querySelectorAll("#ctx-analog-tabs .ctx-tab").forEach((b) => b.classList.toggle("on", b === tabBtn));
+            document.querySelectorAll("#ctx-analog-tabs .ctx-tab").forEach((b) => {
+                const isOn = b === tabBtn;
+                b.classList.toggle("on", isOn);
+                b.setAttribute("aria-selected", String(isOn));
+            });
             const act = document.getElementById("analog-panel-actions");
             const cust = document.getElementById("analog-panel-customize");
             if (act) act.style.display = target === "actions" ? "flex" : "none";
@@ -1878,7 +1923,11 @@
         tabBtn.addEventListener("click", () => {
             const target = tabBtn.dataset.tab;
             savedActiveTab["cal"] = target;
-            document.querySelectorAll("#ctx-cal-tabs .ctx-tab").forEach((b) => b.classList.toggle("on", b === tabBtn));
+            document.querySelectorAll("#ctx-cal-tabs .ctx-tab").forEach((b) => {
+                const isOn = b === tabBtn;
+                b.classList.toggle("on", isOn);
+                b.setAttribute("aria-selected", String(isOn));
+            });
             const act = document.getElementById("cal-panel-actions");
             const cust = document.getElementById("cal-panel-customize");
             if (act) act.style.display = target === "actions" ? "flex" : "none";

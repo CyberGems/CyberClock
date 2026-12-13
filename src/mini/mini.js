@@ -269,6 +269,7 @@
 
         window.ccI18n.setLang(s.language || "auto");
         window.ccI18n.apply(document);
+        window.cc.setWindowTitle("windowTitle.mini");
 
         const shell = document.getElementById("shell");
         if (shell) {

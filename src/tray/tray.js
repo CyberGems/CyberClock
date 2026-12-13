@@ -65,6 +65,7 @@
         // Language
         if (window.ccI18n) {
             window.ccI18n.setLang(state.language || "auto");
+            window.cc.setWindowTitle?.("windowTitle.tray");
         }
 
         // Version

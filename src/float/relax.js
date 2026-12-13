@@ -221,6 +221,7 @@
         if (window.ccI18n) {
             window.ccI18n.setLang(s.language || "auto");
             window.ccI18n.apply(document);
+            window.cc.setWindowTitle("float.relaxTitle");
         }
         const op = typeof s.floatRelaxOpacity === "number" ? s.floatRelaxOpacity : 1;
         const ownCtp = window.cc.ownClickThrough(s);
