@@ -2,6 +2,28 @@
 
 All notable changes to CyberClock are documented here.
 
+## [1.18.3] - 2026-12-13
+
+### 🇺🇸 English
+
+- Complete the keyboard pass in every window: visible focus rings, named icon-only controls in the floating widgets, About, tray and Mini menu, keyboard-operable Mini menu rows and skin gallery, and a dial cycler that rests partially visible with a badge button that cycles dials.
+- Make the Settings tabs a real tablist navigable with the arrow keys, announce the selected option in every option group (text size, formats, dial style, layouts, backup keep-count, tints, onboarding choices, alarm days), and give the Relax Auto-Stop group proper radio behavior with arrow keys.
+- Raise the dim secondary text tone to WCAG AA contrast on the page and panel backgrounds, and name the tray flyouts, floating-widget buttons, skin pills and schedule fields so screen readers announce them correctly in all six languages.
+- Respect the Windows reduced-motion preference across the whole app instead of only in a few components.
+- Stop Escape from discarding a running floating timer or stopwatch: an active widget stays open, an idle one still closes on Escape.
+- Show the tray pin tip directly in your language instead of flashing the system-language fallback first, and give the Mini tip note field the styled text context menu.
+- Localize the schedule hour, minute and AM/PM field names in English, Spanish, German, French, Italian and Brazilian Portuguese.
+
+### 🇪🇸 Español
+
+- Completa el paso de teclado en todas las ventanas: anillos de foco visibles, controles de solo icono con nombre en los widgets flotantes, Acerca de, la bandeja y el menú Mini, filas del menú Mini y galería de skins operables por teclado, y un ciclado de esferas parcialmente visible en reposo con un botón de contador que cambia de esfera.
+- Convierte las pestañas de Configuración en una tablist real navegable con las flechas, anuncia la opción seleccionada en cada grupo de opciones (tamaño de texto, formatos, estilo de esfera, diseños, copias a conservar, tintes, elecciones del asistente, días de alarma) y da al grupo Auto Stop de Relax un comportamiento de radio adecuado con las flechas.
+- Eleva el tono del texto secundario atenuado al contraste AA de WCAG sobre los fondos de página y panel, y nombra los desplegables de la bandeja, los botones de los widgets flotantes, las píldoras de skins y los campos de horario para que los lectores de pantalla los anuncien correctamente en los seis idiomas.
+- Respeta la preferencia de movimiento reducido de Windows en toda la app en lugar de solo en unos pocos componentes.
+- Impide que Escape descarte un temporizador o cronómetro flotante en marcha: el widget activo permanece abierto, y el inactivo sí se cierra con Escape.
+- Muestra el consejo de fijar la bandeja directamente en tu idioma en lugar de destellar primero el idioma del sistema, y dota al campo de nota del consejo Mini del menú contextual de texto con estilo.
+- Localiza los nombres de los campos de hora, minuto y AM/PM de los horarios en inglés, español, alemán, francés, italiano y portugués de Brasil.
+
 ## [1.18.2] - 2026-12-12
 
 ### 🇺🇸 English

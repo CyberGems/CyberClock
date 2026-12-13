@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Fixes the first-run language picker so every language shows its name and applies instantly, repairs the About diagnostic copy, and gives the main window full keyboard access: focusable nav, hidden views out of the tab order, and named switches with visible focus.
+Brings full keyboard access to every window: visible focus, named controls, tabbed Settings navigable by arrows, and announced option groups — plus higher-contrast dim text, reduced-motion support, a safer Escape for floating timers, and localized schedule labels.
 <!-- changelog-summary:end -->
 
 > **New to CyberClock?** A cyber-neon Windows clock with analog and digital views, calendar notes, alarms, timers, relaxation tools, and compact floating modes.
@@ -18,18 +18,18 @@ Fixes the first-run language picker so every language shows its name and applies
 
 ### ✨ Key Features & Highlights
 
-- 🌐 **First-run language picker fixed**: The onboarding wizard now shows all six languages by their native names, marks the active one, and applies your choice to the whole interface the moment you click.
-- ⌨️ **Keyboard access throughout the main window**: The bottom navigation is made of real buttons with a visible focus ring, hidden views and closed dialogs leave the tab order, and every Settings switch is named after its row with a focus ring you can actually see.
-- ♿ **Fields with proper names**: Timer duration inputs and the calendar note field now expose accessible names, so screen readers announce them correctly in every language.
-- 🛠️ **About diagnostics repaired**: Copying the diagnostic information from About works again instead of failing silently.
-- 🔔 **Update notice, complete**: The in-app update notice lists every release highlight, and the tray update signal now uses the suite-style notice button.
+- ⌨️ **Keyboard access in every window**: Visible focus rings everywhere, a Settings tablist you drive with the arrow keys, Mini menu rows and the skin gallery operable from the keyboard, and a dial cycler you can finally see at rest — its badge now cycles dials too.
+- ♿ **Controls with proper names**: Floating-widget buttons, About links, skin pills, option groups and schedule hour/minute fields announce their names and selected state to screen readers, in all six languages.
+- 🌗 **Easier dim text, calmer motion**: Secondary text now meets WCAG AA contrast, and the Windows reduced-motion preference is respected across the whole app.
+- 🛑 **Escape is safe**: Pressing Escape on a running floating timer or stopwatch no longer throws the run away; idle widgets still close with Escape.
+- 🌐 **Your language, first frame**: The tray pin tip appears directly in your language, and the Mini tip note field gains the styled text editing menu.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Corrige el selector de idioma del primer arranque para que cada idioma muestre su nombre y se aplique al instante, repara el diagnóstico del panel Acerca de y da a la ventana principal acceso completo por teclado: navegación enfocable, vistas ocultas fuera del orden de tabulación e interruptores con nombre y foco visible.
+Lleva el acceso completo por teclado a todas las ventanas: foco visible, controles con nombre, pestañas de Configuración navegables con flechas y grupos de opciones anunciados, además de texto atenuado de mayor contraste, soporte de movimiento reducido, un Escape más seguro para los temporizadores flotantes y etiquetas de horario localizadas.
 
 > **¿Nuevo en CyberClock?** Un reloj Windows cyber-neón con vistas analógica y digital, notas de calendario, alarmas, temporizadores, herramientas de relax y modos flotantes compactos.
 
@@ -37,11 +37,11 @@ Corrige el selector de idioma del primer arranque para que cada idioma muestre s
 
 ### ✨ Novedades destacadas
 
-- 🌐 **Selector de idioma del primer arranque, corregido**: El asistente muestra ahora los seis idiomas con su nombre nativo, marca el activo y aplica tu elección a toda la interfaz en el momento en que haces clic.
-- ⌨️ **Acceso por teclado en toda la ventana principal**: La navegación inferior está formada por botones reales con anillo de foco visible, las vistas ocultas y los diálogos cerrados salen del orden de tabulación, y cada interruptor de Configuración lleva el nombre de su fila con un anillo de foco que sí se ve.
-- ♿ **Campos con nombre adecuado**: Los campos de duración del temporizador y el campo de nota del calendario exponen ahora nombres accesibles, para que los lectores de pantalla los anuncien correctamente en cada idioma.
-- 🛠️ **Diagnóstico de Acerca de, reparado**: Copiar la información de diagnóstico desde el panel Acerca de funciona de nuevo en lugar de fallar en silencio.
-- 🔔 **Aviso de actualización, completo**: El aviso dentro de la app enumera todas las novedades de la versión, y la señal de actualización de la bandeja usa ahora el botón de aviso estilo suite.
+- ⌨️ **Acceso por teclado en todas las ventanas**: Anillos de foco visibles en todo, una lista de pestañas de Configuración que recorres con las flechas, filas del menú Mini y galería de skins operables por teclado, y un ciclado de esferas visible en reposo cuyo contador también cambia de esfera.
+- ♿ **Controles con nombre adecuado**: Los botones de los widgets flotantes, los enlaces de Acerca de, las píldoras de skins, los grupos de opciones y los campos de hora/minuto de los horarios anuncian su nombre y su estado a los lectores de pantalla, en los seis idiomas.
+- 🌗 **Texto atenuado más legible y movimiento sereno**: El texto secundario alcanza ahora el contraste AA de WCAG, y la preferencia de movimiento reducido de Windows se respeta en toda la app.
+- 🛑 **Escape es seguro**: Pulsar Escape en un temporizador o cronómetro flotante en marcha ya no tira la medición; los widgets inactivos siguen cerrándose con Escape.
+- 🌐 **Tu idioma, desde el primer fotograma**: El consejo de fijar la bandeja aparece directamente en tu idioma, y el campo de nota del consejo Mini gana el menú de edición de texto con estilo.
 
 ### ℹ️ Antes de instalar
 
