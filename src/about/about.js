@@ -80,6 +80,7 @@
     function applySettings(s) {
         currentSettings = s || {};
         window.CCTint.apply(s.theme || "cyan");
+        window.CCTint.applyUiScale?.(s.uiScale);
         if (window.ccI18n) {
             window.ccI18n.setLang(s.language || "auto");
             window.ccI18n.apply(document);

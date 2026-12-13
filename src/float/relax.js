@@ -214,7 +214,10 @@
     function applySettings(s) {
         if (!s) return;
         cfg = s;
-        if (s.theme && window.CCTint) window.CCTint.apply(s.theme);
+        if (s.theme && window.CCTint) {
+            window.CCTint.apply(s.theme);
+            window.CCTint.applyUiScale?.(s.uiScale);
+        }
         if (window.ccI18n) {
             window.ccI18n.setLang(s.language || "auto");
             window.ccI18n.apply(document);

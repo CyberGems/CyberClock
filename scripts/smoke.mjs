@@ -994,4 +994,61 @@ function smokeTurn5Semantics() {
 
 smokeTurn5Semantics();
 
+/**
+ * Turn 6: keyboard access in the mini tip and float calendar, single cancel
+ * per dialog, and --ui-scale reaching the secondary windows.
+ *
+ * Pins: makeKeyboardActivatable wiring on the tip's clickable rows, the
+ * calendar grid roving tabindex with its nav lookup and the now-styled
+ * .cal-selected state, the removed duplicate cancel/close ids, the shared
+ * applyUiScale helper reaching every secondary window (with ui_scale in the
+ * tray payload), scaled font-size calc()s in the text-dominant stylesheets,
+ * and the updated Text Size description mentioning scaled surfaces.
+ */
+function smokeTurn6FocusDuplicatesScale() {
+  const problems = [];
+  const read = (rel) => fs.readFileSync(rel, 'utf8');
+  const tipJs = read('src/mini/tip.js');
+  const calJs = read('src/float/cal.js');
+  const calCss = read('src/float/cal.css');
+  const html = read('src/main/index.html');
+  const tintJs = read('src/shared/tint.js');
+  const trayJs = read('src/tray/tray.js');
+  const libRs = read('src-tauri/src/lib.rs');
+
+  const activatable = tipJs.split('makeKeyboardActivatable(document.createElement("div"))').length - 1;
+  if (activatable !== 4) problems.push(`src/mini/tip.js: expected 4 keyboard-activatable rows, found ${activatable}`);
+  for (const snippet of ['CAL_GRID_NAV', 'tabbableCell.tabIndex = 0', 'cells[next].focus()']) {
+    if (!calJs.includes(snippet)) problems.push(`src/float/cal.js: missing "${snippet}"`);
+  }
+  if (!calCss.includes('.cal-day-cell.cal-selected')) problems.push('src/float/cal.css: .cal-selected has no style');
+  for (const id of ['alarm-editor-cancel', 'note-cancel', 'alarm-confirm-close', 's-nav-close']) {
+    if (html.includes(`id="${id}"`)) problems.push(`src/main/index.html: duplicate cancel/close #${id} returned`);
+  }
+  for (const snippet of ['function applyUiScale(value)', 'applyUiScale?.(state.ui_scale)']) {
+    const src = snippet.includes('state.ui_scale') ? trayJs : tintJs;
+    if (!src.includes(snippet)) problems.push(`missing "${snippet}"`);
+  }
+  if (!libRs.includes('ui_scale: settings.ui_scale')) problems.push('src-tauri/src/lib.rs: tray state does not carry ui_scale');
+  for (const rel of ['src/tray/tray.css', 'src/about/about.css', 'src/mini/menu.css']) {
+    const css = read(rel);
+    if (!css.includes('font-size: calc(')) problems.push(`${rel}: no scaled font-size calc() found`);
+    if (/font-size:\s*\d+(\.\d+)?px/.test(css)) problems.push(`${rel}: unscaled px font-size remains`);
+  }
+  const en = JSON.parse(read('src/shared/locales/en.json'));
+  if (!en['settings.appearance.textSizeDesc']?.includes('floating widgets')) {
+    problems.push('src/shared/locales/en.json: textSizeDesc does not mention scaled secondary surfaces');
+  }
+
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL turn-6 focus/duplicates/scale pins regressed:');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS turn-6 focus, single-cancel dialogs and secondary-window text scale');
+}
+
+smokeTurn6FocusDuplicatesScale();
+
 smokeNoTrackedIgnoredFiles();

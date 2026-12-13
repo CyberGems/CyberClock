@@ -124,6 +124,7 @@
 
         if (cfg.theme && window.CCTint) {
             window.CCTint.apply(cfg.theme);
+            window.CCTint.applyUiScale?.(cfg.uiScale);
             invalidateFaceCache();
         }
         if (window.ccI18n) {

@@ -82,7 +82,7 @@ button {
 }
 
 .relax-kicker {
-    font-size: 9px;
+    font-size: calc(9px * var(--ui-scale, 1));
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: rgba(255, 255, 255, 0.42);
@@ -90,7 +90,7 @@ button {
 }
 
 .relax-track {
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-scale, 1));
     font-weight: 560;
     letter-spacing: 0.01em;
     color: #f4f7fb;
@@ -317,7 +317,7 @@ button {
 
 .elapsed {
     margin-left: auto;
-    font-size: 12px;
+    font-size: calc(12px * var(--ui-scale, 1));
     font-family: var(--font-display);
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.06em;
@@ -392,7 +392,7 @@ button {
     align-items: baseline;
     gap: 8px;
     margin-bottom: 6px;
-    font-size: 11px;
+    font-size: calc(11px * var(--ui-scale, 1));
     color: var(--text-md);
 }
 
@@ -409,7 +409,7 @@ button {
     margin-top: 7px;
     padding-top: 7px;
     border-top: 1px solid var(--border);
-    font-size: 11px;
+    font-size: calc(11px * var(--ui-scale, 1));
     color: var(--text-md);
 }
 
@@ -445,7 +445,7 @@ button {
     border-radius: 5px;
     background: var(--bg-02);
     color: var(--text-md);
-    font-size: 11px;
+    font-size: calc(11px * var(--ui-scale, 1));
 }
 
 .layer-remove:hover,
@@ -461,7 +461,7 @@ button {
 .auto-stop-label {
     margin: 0 2px 6px;
     color: var(--text-md);
-    font-size: 11px;
+    font-size: calc(11px * var(--ui-scale, 1));
 }
 
 .auto-stop-choices {
@@ -476,7 +476,7 @@ button {
     border-radius: 5px;
     background: var(--bg-02);
     color: var(--text-md);
-    font-size: 11px;
+    font-size: calc(11px * var(--ui-scale, 1));
 }
 
 .auto-stop-choices button:hover,
@@ -494,7 +494,7 @@ button {
 }
 
 .playback-status {
-    font-size: 11px;
+    font-size: calc(11px * var(--ui-scale, 1));
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--text-md);

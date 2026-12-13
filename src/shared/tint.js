@@ -185,5 +185,15 @@
         return preset.id;
     }
 
-    window.CCTint = { PRESETS, DEFAULT_ID, resolve, normalizeSeed, apply };
+    // Text-size scale for windows beyond the main one: themes.css holds
+    // the 1 default on :root, each window stamps its setting here so its
+    // font-size calc()s follow the same 0.9/1/1.1 tiers as Full Mode.
+    function applyUiScale(value) {
+        const scale = Number(value);
+        const clamped = Number.isFinite(scale) ? Math.min(1.15, Math.max(0.85, scale)) : 1;
+        document.documentElement.style.setProperty("--ui-scale", String(clamped));
+        return clamped;
+    }
+
+    window.CCTint = { PRESETS, DEFAULT_ID, resolve, normalizeSeed, apply, applyUiScale };
 })();

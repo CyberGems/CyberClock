@@ -265,6 +265,7 @@
         if (s.showWidgetHints === false && typeof hideActionTicker === "function") hideActionTicker();
         calNotes = s.calendarNotes || {};
         window.CCTint.apply(s.theme || "cyan");
+        window.CCTint.applyUiScale?.(s.uiScale);
 
         window.ccI18n.setLang(s.language || "auto");
         window.ccI18n.apply(document);
@@ -386,6 +387,7 @@
             design: cfg ? (cfg.miniDesign || cfg.dialDesign || "1") : "1",
             theme: cfg ? cfg.theme : "cyan",
             language: cfg ? cfg.language : "auto",
+            uiScale: cfg ? cfg.uiScale : 1,
             placement: initialPlacement
         };
     }

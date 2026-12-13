@@ -451,7 +451,7 @@
     "settings.appearance.timeFormat": "Time Format",
     "settings.appearance.showSeconds": "Show Seconds",
     "settings.appearance.textSize": "Text Size",
-    "settings.appearance.textSizeDesc": "Scales interface text in Full Mode, Settings included; clock digits stay fixed",
+    "settings.appearance.textSizeDesc": "Scales interface text everywhere, including floating widgets and menus; big clock digits stay fixed",
     "settings.appearance.sizeSmall": "Small",
     "settings.appearance.sizeNormal": "Normal",
     "settings.appearance.sizeLarge": "Large",
