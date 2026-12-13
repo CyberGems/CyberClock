@@ -534,6 +534,7 @@
     }
     .nav-item {
         height: 40px;
+        font: inherit;
         padding: 0 16px;
         border-radius: 20px;
         display: flex;
@@ -574,6 +575,10 @@
     .nav-item.active::before {
         opacity: 1;
         transform: scaleX(1);
+    }
+    .nav-item:focus-visible {
+        outline: 2px solid var(--accent-a);
+        outline-offset: 2px;
     }
     .nav-icon {
         width: 18px;
@@ -7091,6 +7096,10 @@
     .s-tog input:checked ~ .s-tog-tr {
         background: var(--accent-a);
         box-shadow: 0 0 12px rgba(var(--rgb-accent), 0.4);
+    }
+    .s-tog input:focus-visible ~ .s-tog-tr {
+        outline: 2px solid var(--accent-a);
+        outline-offset: 2px;
     }
     .s-tog-th {
         position: absolute;
