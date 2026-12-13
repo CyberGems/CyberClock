@@ -1051,4 +1051,50 @@ function smokeTurn6FocusDuplicatesScale() {
 
 smokeTurn6FocusDuplicatesScale();
 
+/**
+ * Turn 7 cleanup pins: localized bottom-nav labels, named calendar header
+ * and clear-sound controls, keyboard-visible tooltips, themed lap/relax
+ * scrollbars, inert auto-hidden nav, and no native title attributes or
+ * stale version fallback left in the markup.
+ */
+function smokeTurn7Cleanup() {
+  const problems = [];
+  const read = (rel) => fs.readFileSync(rel, 'utf8');
+  const html = read('src/main/index.html');
+  const appJs = read('src/main/app.js');
+  const appCss = read('src/main/app.css');
+  const baseCss = read('src/shared/base.css');
+
+  for (const snippet of ['data-i18n="nav.clock"', 'data-i18n="nav.timer"', 'data-i18n="nav.relax"']) {
+    if (!html.includes(snippet)) problems.push(`src/main/index.html: missing "${snippet}"`);
+  }
+  if (!html.includes('data-tooltip:banner.dismiss, aria-label:banner.dismiss')) {
+    problems.push('src/main/index.html: drift dismiss does not use the tooltip/aria catalog wiring');
+  }
+  if (html.includes('title="Dismiss notice"')) problems.push('src/main/index.html: drift dismiss still uses native title');
+  if (!html.includes('id="cal-prev" data-i18n-attr="aria-label:float.prevMonth"')) {
+    problems.push('src/main/index.html: calendar prev button has no localized aria-label');
+  }
+  const fclrButtons = html.match(/<button type="button" class="s-fclr"/g) ?? [];
+  if (fclrButtons.length !== 3) problems.push(`src/main/index.html: expected 3 button clear-sound controls, found ${fclrButtons.length}`);
+  if (!appJs.includes('nav.inert = !nearBottom')) problems.push('src/main/app.js: auto-hidden nav does not toggle inert with reveal');
+  if (!appJs.includes('floatingNavEl.inert = hideCalendar')) problems.push('src/main/app.js: solo-clock toggle does not inert the nav');
+  if (!baseCss.includes(':focus-visible::after')) problems.push('src/shared/base.css: tooltips never show on keyboard focus');
+  for (const snippet of ['.lap-list::-webkit-scrollbar-thumb', '.relax-L::-webkit-scrollbar-thumb', '.relax-R::-webkit-scrollbar-thumb']) {
+    if (!appCss.includes(snippet)) problems.push(`src/main/app.css: missing themed scrollbar "${snippet}"`);
+  }
+  if (read('src/tray/menu.html').includes('v1.7.0')) problems.push('src/tray/menu.html: stale version fallback returned');
+  if (read('src/shared/relax-mixes.js').includes('button.title = name')) problems.push('src/shared/relax-mixes.js: mix buttons still use native title');
+
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL turn-7 cleanup pins regressed:');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS turn-7 cleanup (nav labels, named header/clear controls, focus tooltips, themed scrollbars, inert solo nav)');
+}
+
+smokeTurn7Cleanup();
+
 smokeNoTrackedIgnoredFiles();

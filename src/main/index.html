@@ -169,7 +169,7 @@
                         <span class="btn-sync-icon" data-ico="refresh"></span>
                         <span data-i18n="banner.syncNow">Sync now</span>
                     </button>
-                    <button type="button" class="clock-drift-btn-close" id="btn-drift-dismiss" title="Dismiss notice" data-i18n-attr="title:banner.dismiss">
+                    <button type="button" class="clock-drift-btn-close" id="btn-drift-dismiss" data-tooltip="Dismiss notice" data-tooltip-dir="left" data-i18n-attr="data-tooltip:banner.dismiss, aria-label:banner.dismiss">
                         <span data-ico="x"></span>
                     </button>
                 </div>
@@ -181,7 +181,7 @@
                 <nav class="floating-nav">
                     <button type="button" class="nav-item active" data-view="home" aria-current="page">
                         <span class="nav-icon"><span data-ico="clock"></span></span>
-                        <span class="nav-lbl">Clock</span>
+                        <span class="nav-lbl" data-i18n="nav.clock">Clock</span>
                     </button>
                     <button type="button" class="nav-item" data-view="alarms">
                         <span class="nav-icon"><span data-ico="bell"></span></span>
@@ -189,7 +189,7 @@
                     </button>
                     <button type="button" class="nav-item" data-view="timer">
                         <span class="nav-icon"><span data-ico="timer"></span></span>
-                        <span class="nav-lbl">Timer</span>
+                        <span class="nav-lbl" data-i18n="nav.timer">Timer</span>
                     </button>
                     <button type="button" class="nav-item" data-view="stopwatch">
                         <span class="nav-icon"><span data-ico="stopwatch"></span></span>
@@ -197,7 +197,7 @@
                     </button>
                     <button type="button" class="nav-item" data-view="relax">
                         <span class="nav-icon"><span data-ico="lotus"></span></span>
-                        <span class="nav-lbl">Relax</span>
+                        <span class="nav-lbl" data-i18n="nav.relax">Relax</span>
                     </button>
                 </nav>
 
@@ -243,9 +243,9 @@
                                 <button class="cal-today-btn" id="cal-today" data-i18n="calendar.today">
                                     Today
                                 </button>
-                                <button class="cal-nav" id="cal-prev">‹</button>
-                                <button class="cal-nav" id="cal-next">›</button>
-                                <button class="cal-nav" id="cal-float-btn" data-tooltip="Floating calendar" data-i18n-attr="data-tooltip:tooltip.floatingCalendar" data-tooltip-dir="bottom" data-tooltip-align="right">
+                                <button class="cal-nav" id="cal-prev" data-i18n-attr="aria-label:float.prevMonth">‹</button>
+                                <button class="cal-nav" id="cal-next" data-i18n-attr="aria-label:float.nextMonth">›</button>
+                                <button class="cal-nav" id="cal-float-btn" aria-label="Floating calendar" data-tooltip="Floating calendar" data-i18n-attr="data-tooltip:tooltip.floatingCalendar, aria-label:tooltip.floatingCalendar" data-tooltip-dir="bottom" data-tooltip-align="right">
                                     <svg class="cc-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <rect x="2.5" y="4" width="19" height="16" rx="2.5" />
                                         <rect x="11.5" y="11" width="8" height="6.5" rx="1.5" fill="currentColor" fill-opacity="0.35" />
@@ -1176,7 +1176,7 @@
                                             </button>
                                         </div>
                                         <div class="s-flbl" id="s-full-flbl" style="display: none">
-                                            <span id="s-full-fname"></span><span class="s-fclr" id="s-full-fclr"><span data-ico="x"></span></span>
+                                            <span id="s-full-fname"></span><button type="button" class="s-fclr" id="s-full-fclr" aria-label="Remove custom sound" data-i18n-attr="aria-label:alarms.tooltip.removeSound"><span data-ico="x"></span></button>
                                         </div>
                                     </div>
                                     <input class="s-chime-interval" type="radio" name="s-chime-interval" id="s-full-en" />
@@ -1207,7 +1207,7 @@
                                             </button>
                                         </div>
                                         <div class="s-flbl" id="s-half-flbl" style="display: none">
-                                            <span id="s-half-fname"></span><span class="s-fclr" id="s-half-fclr"><span data-ico="x"></span></span>
+                                            <span id="s-half-fname"></span><button type="button" class="s-fclr" id="s-half-fclr" aria-label="Remove custom sound" data-i18n-attr="aria-label:alarms.tooltip.removeSound"><span data-ico="x"></span></button>
                                         </div>
                                     </div>
                                     <input class="s-chime-interval" type="radio" name="s-chime-interval" id="s-half-en" />
@@ -1238,7 +1238,7 @@
                                             </button>
                                         </div>
                                         <div class="s-flbl" id="s-quart-flbl" style="display: none">
-                                            <span id="s-quart-fname"></span><span class="s-fclr" id="s-quart-fclr"><span data-ico="x"></span></span>
+                                            <span id="s-quart-fname"></span><button type="button" class="s-fclr" id="s-quart-fclr" aria-label="Remove custom sound" data-i18n-attr="aria-label:alarms.tooltip.removeSound"><span data-ico="x"></span></button>
                                         </div>
                                     </div>
                                     <input class="s-chime-interval" type="radio" name="s-chime-interval" id="s-quart-en" />
@@ -1972,26 +1972,26 @@
                             <div class="s-sec-t" data-i18n="settings.mini.designMode">Design Mode</div>
                             <div class="s-row" style="flex-wrap: wrap; gap: 8px; padding: 8px 0;">
                                 <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;">
-                                    <button class="s-fmt" data-mini-design="1" data-tooltip="1: Deep Space" data-i18n-attr="data-tooltip:settings.mini.skin.1" data-tooltip-dir="bottom">1</button>
-                                    <button class="s-fmt" data-mini-design="2" data-tooltip="2: Holo Display" data-i18n-attr="data-tooltip:settings.mini.skin.2" data-tooltip-dir="bottom">2</button>
-                                    <button class="s-fmt" data-mini-design="3" data-tooltip="3: Digital Matrix" data-i18n-attr="data-tooltip:settings.mini.skin.3" data-tooltip-dir="bottom">3</button>
-                                    <button class="s-fmt" data-mini-design="4" data-tooltip="4: Glass Orb" data-i18n-attr="data-tooltip:settings.mini.skin.4" data-tooltip-dir="bottom">4</button>
-                                    <button class="s-fmt" data-mini-design="5" data-tooltip="5: Neon Circuit" data-i18n-attr="data-tooltip:settings.mini.skin.5" data-tooltip-dir="bottom">5</button>
-                                    <button class="s-fmt" data-mini-design="6" data-tooltip="6: Zen Minimal" data-i18n-attr="data-tooltip:settings.mini.skin.6" data-tooltip-dir="bottom">6</button>
-                                    <button class="s-fmt" data-mini-design="7" data-tooltip="7: Sunset Pulse" data-i18n-attr="data-tooltip:settings.mini.skin.7" data-tooltip-dir="bottom">7</button>
-                                    <button class="s-fmt" data-mini-design="8" data-tooltip="8: Frost Crystal" data-i18n-attr="data-tooltip:settings.mini.skin.8" data-tooltip-dir="bottom">8</button>
-                                    <button class="s-fmt" data-mini-design="9" data-tooltip="9: Neo Tokyo" data-i18n-attr="data-tooltip:settings.mini.skin.9" data-tooltip-dir="bottom">9</button>
-                                    <button class="s-fmt" data-mini-design="10" data-tooltip="10: Obsidian" data-i18n-attr="data-tooltip:settings.mini.skin.10" data-tooltip-dir="bottom">10</button>
-                                    <button class="s-fmt" data-mini-design="11" data-tooltip="11: Synthwave" data-i18n-attr="data-tooltip:settings.mini.skin.11" data-tooltip-dir="bottom">11</button>
-                                    <button class="s-fmt" data-mini-design="12" data-tooltip="12: Quantum" data-i18n-attr="data-tooltip:settings.mini.skin.12" data-tooltip-dir="bottom">12</button>
-                                    <button class="s-fmt" data-mini-design="13" data-tooltip="13: Cyber Deck" data-i18n-attr="data-tooltip:settings.mini.skin.13" data-tooltip-dir="bottom">13</button>
-                                    <button class="s-fmt" data-mini-design="14" data-tooltip="14: Apex Aero" data-i18n-attr="data-tooltip:settings.mini.skin.14" data-tooltip-dir="bottom">14</button>
-                                    <button class="s-fmt" data-mini-design="15" data-tooltip="15: Abyssal Bio" data-i18n-attr="data-tooltip:settings.mini.skin.15" data-tooltip-dir="bottom">15</button>
-                                    <button class="s-fmt" data-mini-design="16" data-tooltip="16: Titanium Mech" data-i18n-attr="data-tooltip:settings.mini.skin.16" data-tooltip-dir="bottom">16</button>
-                                    <button class="s-fmt" data-mini-design="17" data-tooltip="17: Deep Nebula" data-i18n-attr="data-tooltip:settings.mini.skin.17" data-tooltip-dir="bottom">17</button>
-                                    <button class="s-fmt" data-mini-design="18" data-tooltip="18: Emerald Terminal" data-i18n-attr="data-tooltip:settings.mini.skin.18" data-tooltip-dir="bottom">18</button>
-                                    <button class="s-fmt" data-mini-design="19" data-tooltip="19: Cyber Ruby" data-i18n-attr="data-tooltip:settings.mini.skin.19" data-tooltip-dir="bottom">19</button>
-                                    <button class="s-fmt" data-mini-design="20" data-tooltip="20: Copper Dial" data-i18n-attr="data-tooltip:settings.mini.skin.20" data-tooltip-dir="bottom">20</button>
+                                    <button class="s-fmt" data-mini-design="1" data-tooltip="1: Deep Space" data-i18n-attr="data-tooltip:settings.mini.skin.1, aria-label:settings.mini.skin.1" data-tooltip-dir="bottom">1</button>
+                                    <button class="s-fmt" data-mini-design="2" data-tooltip="2: Holo Display" data-i18n-attr="data-tooltip:settings.mini.skin.2, aria-label:settings.mini.skin.2" data-tooltip-dir="bottom">2</button>
+                                    <button class="s-fmt" data-mini-design="3" data-tooltip="3: Digital Matrix" data-i18n-attr="data-tooltip:settings.mini.skin.3, aria-label:settings.mini.skin.3" data-tooltip-dir="bottom">3</button>
+                                    <button class="s-fmt" data-mini-design="4" data-tooltip="4: Glass Orb" data-i18n-attr="data-tooltip:settings.mini.skin.4, aria-label:settings.mini.skin.4" data-tooltip-dir="bottom">4</button>
+                                    <button class="s-fmt" data-mini-design="5" data-tooltip="5: Neon Circuit" data-i18n-attr="data-tooltip:settings.mini.skin.5, aria-label:settings.mini.skin.5" data-tooltip-dir="bottom">5</button>
+                                    <button class="s-fmt" data-mini-design="6" data-tooltip="6: Zen Minimal" data-i18n-attr="data-tooltip:settings.mini.skin.6, aria-label:settings.mini.skin.6" data-tooltip-dir="bottom">6</button>
+                                    <button class="s-fmt" data-mini-design="7" data-tooltip="7: Sunset Pulse" data-i18n-attr="data-tooltip:settings.mini.skin.7, aria-label:settings.mini.skin.7" data-tooltip-dir="bottom">7</button>
+                                    <button class="s-fmt" data-mini-design="8" data-tooltip="8: Frost Crystal" data-i18n-attr="data-tooltip:settings.mini.skin.8, aria-label:settings.mini.skin.8" data-tooltip-dir="bottom">8</button>
+                                    <button class="s-fmt" data-mini-design="9" data-tooltip="9: Neo Tokyo" data-i18n-attr="data-tooltip:settings.mini.skin.9, aria-label:settings.mini.skin.9" data-tooltip-dir="bottom">9</button>
+                                    <button class="s-fmt" data-mini-design="10" data-tooltip="10: Obsidian" data-i18n-attr="data-tooltip:settings.mini.skin.10, aria-label:settings.mini.skin.10" data-tooltip-dir="bottom">10</button>
+                                    <button class="s-fmt" data-mini-design="11" data-tooltip="11: Synthwave" data-i18n-attr="data-tooltip:settings.mini.skin.11, aria-label:settings.mini.skin.11" data-tooltip-dir="bottom">11</button>
+                                    <button class="s-fmt" data-mini-design="12" data-tooltip="12: Quantum" data-i18n-attr="data-tooltip:settings.mini.skin.12, aria-label:settings.mini.skin.12" data-tooltip-dir="bottom">12</button>
+                                    <button class="s-fmt" data-mini-design="13" data-tooltip="13: Cyber Deck" data-i18n-attr="data-tooltip:settings.mini.skin.13, aria-label:settings.mini.skin.13" data-tooltip-dir="bottom">13</button>
+                                    <button class="s-fmt" data-mini-design="14" data-tooltip="14: Apex Aero" data-i18n-attr="data-tooltip:settings.mini.skin.14, aria-label:settings.mini.skin.14" data-tooltip-dir="bottom">14</button>
+                                    <button class="s-fmt" data-mini-design="15" data-tooltip="15: Abyssal Bio" data-i18n-attr="data-tooltip:settings.mini.skin.15, aria-label:settings.mini.skin.15" data-tooltip-dir="bottom">15</button>
+                                    <button class="s-fmt" data-mini-design="16" data-tooltip="16: Titanium Mech" data-i18n-attr="data-tooltip:settings.mini.skin.16, aria-label:settings.mini.skin.16" data-tooltip-dir="bottom">16</button>
+                                    <button class="s-fmt" data-mini-design="17" data-tooltip="17: Deep Nebula" data-i18n-attr="data-tooltip:settings.mini.skin.17, aria-label:settings.mini.skin.17" data-tooltip-dir="bottom">17</button>
+                                    <button class="s-fmt" data-mini-design="18" data-tooltip="18: Emerald Terminal" data-i18n-attr="data-tooltip:settings.mini.skin.18, aria-label:settings.mini.skin.18" data-tooltip-dir="bottom">18</button>
+                                    <button class="s-fmt" data-mini-design="19" data-tooltip="19: Cyber Ruby" data-i18n-attr="data-tooltip:settings.mini.skin.19, aria-label:settings.mini.skin.19" data-tooltip-dir="bottom">19</button>
+                                    <button class="s-fmt" data-mini-design="20" data-tooltip="20: Copper Dial" data-i18n-attr="data-tooltip:settings.mini.skin.20, aria-label:settings.mini.skin.20" data-tooltip-dir="bottom">20</button>
                                 </div>
                             </div>
                             <div class="s-row">

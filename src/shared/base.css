@@ -388,6 +388,7 @@ input[type=range]::-webkit-slider-thumb:hover { box-shadow: var(--glow-md); }
   0%, 80% { opacity: 1; }
   100% { opacity: 0; }
 }
+[data-tooltip]:not([data-tooltip=""]):focus-visible::after,
 [data-tooltip]:not([data-tooltip=""]):hover::after {
   opacity: 1;
   transform: translate(-50%, 0);
@@ -396,6 +397,7 @@ input[type=range]::-webkit-slider-thumb:hover { box-shadow: var(--glow-md); }
   animation-delay: 0.35s;
 }
 html.cc-tooltips-off [data-tooltip]::after,
+html.cc-tooltips-off [data-tooltip]:focus-visible::after,
 html.cc-tooltips-off [data-tooltip]:hover::after {
   content: none !important;
   display: none !important;
@@ -408,6 +410,7 @@ html.cc-tooltips-off [data-tooltip]:hover::after {
   top: calc(100% + 8px);
   transform: translate(-50%, -6px);
 }
+[data-tooltip-dir="bottom"]:not([data-tooltip=""]):focus-visible::after,
 [data-tooltip-dir="bottom"]:not([data-tooltip=""]):hover::after {
   transform: translate(-50%, 0);
   transition-delay: 0.35s;
@@ -419,6 +422,7 @@ html.cc-tooltips-off [data-tooltip]:hover::after {
   top: 50%;
   transform: translateY(-50%) translateX(6px);
 }
+[data-tooltip-dir="left"]:not([data-tooltip=""]):focus-visible::after,
 [data-tooltip-dir="left"]:not([data-tooltip=""]):hover::after {
   transform: translateY(-50%) translateX(0);
   transition-delay: 0.35s;
@@ -431,6 +435,7 @@ html.cc-tooltips-off [data-tooltip]:hover::after {
   right: 0;
   transform: translate(0, 6px);
 }
+[data-tooltip-align="right"]:not([data-tooltip=""]):focus-visible::after,
 [data-tooltip-align="right"]:not([data-tooltip=""]):hover::after {
   transform: translate(0, 0);
 }
@@ -441,6 +446,7 @@ html.cc-tooltips-off [data-tooltip]:hover::after {
   right: 0;
   transform: translate(0, -6px);
 }
+[data-tooltip-dir="bottom"][data-tooltip-align="right"]:not([data-tooltip=""]):focus-visible::after,
 [data-tooltip-dir="bottom"][data-tooltip-align="right"]:not([data-tooltip=""]):hover::after {
   transform: translate(0, 0);
 }
@@ -451,6 +457,7 @@ html.cc-tooltips-off [data-tooltip]:hover::after {
   right: auto;
   transform: translate(0, 6px);
 }
+[data-tooltip-align="left"]:not([data-tooltip=""]):focus-visible::after,
 [data-tooltip-align="left"]:not([data-tooltip=""]):hover::after {
   transform: translate(0, 0);
 }
@@ -461,6 +468,7 @@ html.cc-tooltips-off [data-tooltip]:hover::after {
   right: auto;
   transform: translate(0, -6px);
 }
+[data-tooltip-dir="bottom"][data-tooltip-align="left"]:not([data-tooltip=""]):focus-visible::after,
 [data-tooltip-dir="bottom"][data-tooltip-align="left"]:not([data-tooltip=""]):hover::after {
   transform: translate(0, 0);
 }
