@@ -74,6 +74,7 @@
     let updateStatus = "idle";
     let currentSettings = {};
     let updateMsStore = false;
+    let updatePortable = false;
 
     // ── Theme / language / suite showcase ──
     function applySettings(s) {
@@ -113,6 +114,11 @@
         window.cc.isMsStore().then((value) => {
             updateMsStore = !!value;
             renderUpdateState();
+        }).catch(() => {});
+    }
+    if (window.cc && window.cc.isPortable) {
+        window.cc.isPortable().then((value) => {
+            updatePortable = !!value;
         }).catch(() => {});
     }
 

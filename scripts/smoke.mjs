@@ -662,4 +662,82 @@ function smokeWikiLinks() {
 
 smokeWikiLinks();
 
+/**
+ * The onboarding language grid must read the registry's option shape.
+ *
+ * `LANGUAGE_OPTIONS` entries are `{ value, label }` (`src/shared/languages.js`).
+ * The wizard once read `opt.code` / `opt.nativeName` instead, so every language
+ * button rendered empty, never showed as active, and saved `undefined` on
+ * click — first-run users could not pick a language in the wizard. This loads
+ * the real registry mirror, checks the shape the wizard depends on, and pins
+ * the wizard source to that shape so the two cannot drift apart again silently.
+ */
+function smokeOnboardingLanguageOptions() {
+  const problems = [];
+  const appJs = fs.readFileSync('src/main/app.js', 'utf8');
+  if (!/btn\.dataset\.onbLang = opt\.value;/.test(appJs)) {
+    problems.push('src/main/app.js: onboarding language buttons do not set dataset.onbLang from opt.value');
+  }
+  if (!/btn\.textContent = opt\.label;/.test(appJs)) {
+    problems.push('src/main/app.js: onboarding language buttons do not render opt.label (they would show empty)');
+  }
+  if (!/saveSettings\(\{ language: opt\.value \}\)/.test(appJs)) {
+    problems.push('src/main/app.js: onboarding language click does not save { language: opt.value }');
+  }
+  if (appJs.includes('opt.nativeName') || appJs.includes('opt.code')) {
+    problems.push('src/main/app.js: still reads opt.code/opt.nativeName, which LANGUAGE_OPTIONS does not provide');
+  }
+
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync('src/shared/languages.js', 'utf8'), sandbox);
+  const options = sandbox.ccLanguages?.LANGUAGE_OPTIONS;
+  if (!Array.isArray(options) || options.length === 0) {
+    problems.push('src/shared/languages.js: LANGUAGE_OPTIONS did not load any entries');
+  } else {
+    for (const opt of options) {
+      if (!opt.value || typeof opt.label !== 'string' || !opt.label.trim()) {
+        problems.push(`src/shared/languages.js: option ${JSON.stringify(opt.value)} has no usable value/label pair`);
+      }
+    }
+  }
+
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL the onboarding language grid reads a registry shape that does not exist:');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log(`SMOKE PASS onboarding language options (${options.length} entries, value/label shape pinned in app.js)`);
+}
+
+/**
+ * The About diagnostic copy must not read an undeclared portable flag.
+ *
+ * `copyDiagnosticInfo` branches on `updatePortable`, which was never declared
+ * or loaded, so the diagnostic button threw a ReferenceError. The flag travels
+ * the same path as the Microsoft Store one: declared beside it and filled from
+ * `window.cc.isPortable()`.
+ */
+function smokeAboutPortableFlag() {
+  const about = fs.readFileSync('src/about/about.js', 'utf8');
+  const problems = [];
+  if (!/let updatePortable = false;/.test(about)) {
+    problems.push('src/about/about.js: updatePortable is not declared (copyDiagnosticInfo would throw)');
+  }
+  if (!/window\.cc\.isPortable\(\)/.test(about)) {
+    problems.push('src/about/about.js: never loads the portable flag via window.cc.isPortable()');
+  }
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL the About diagnostic copy reads state that is never loaded:');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS About portable flag is declared and loaded from the bridge');
+}
+
+smokeOnboardingLanguageOptions();
+smokeAboutPortableFlag();
+
 smokeNoTrackedIgnoredFiles();
