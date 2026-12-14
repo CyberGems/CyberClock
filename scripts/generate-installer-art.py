@@ -135,8 +135,9 @@ def compose_small(icon_path):
 
 
 def compose_header(icon_path):
-    """NSIS MUI2 header image: white canvas matching the header band, the
-    brand arc echo at the left edge and the logo centered at true aspect."""
+    """NSIS MUI2 header image: white canvas matching the header band and the
+    logo centered at true aspect. No decorative arc: at scaled DPI the wizard
+    stretches the bitmap unevenly and the thin curves read as glitch lines."""
     icon = load_icon(icon_path)
 
     target = HEADER_SIZE[1] - 12
@@ -144,23 +145,6 @@ def compose_header(icon_path):
     icon = icon.resize((max(1, int(icon.width * scale)), max(1, int(icon.height * scale))), Image.Resampling.LANCZOS)
 
     canvas = Image.new("RGBA", HEADER_SIZE, (255, 255, 255, 255))
-    draw = ImageDraw.Draw(canvas)
-
-    # Brand arc echo: a pale curve entering from the left edge, mirroring the
-    # sidebar plate so both installer images share the same visual language.
-    cx = -HEADER_SIZE[1] * 0.9
-    cy = HEADER_SIZE[1] * 0.5
-    radius = HEADER_SIZE[1] * 1.15
-    for offset, line_width in ((0, 2), (7, 1)):
-        points = []
-        for step in range(0, 3610):
-            angle = math.radians(step / 10)
-            x = cx + (radius + offset) * math.cos(angle)
-            y = cy + (radius + offset) * math.sin(angle)
-            if 0 <= x <= HEADER_SIZE[0] and 0 <= y <= HEADER_SIZE[1]:
-                points.append((x, y))
-        if len(points) > 1:
-            draw.line(points, fill=ARC_COLOR, width=line_width, joint="curve")
 
     # Soft cyan glow behind the logo
     cx = HEADER_SIZE[0] // 2
