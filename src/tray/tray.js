@@ -424,15 +424,32 @@
         return document.querySelector(`.tray-flyout[data-flyout-panel="${name}"]`);
     }
 
+    // Aligns the flyout with the row that opened it, clamped inside its slot so
+    // a long flyout on a low row never spills past the stage's bottom edge.
+    // The pin-tip demo panel keeps its edge anchoring on purpose.
+    function positionFlyoutAtTrigger(panel, trigger) {
+        if (!panel || !trigger || !panel.parentElement) return;
+        const triggerRect = trigger.getBoundingClientRect();
+        const slotRect = panel.parentElement.getBoundingClientRect();
+        const maxTop = Math.max(0, slotRect.height - panel.offsetHeight);
+        const top = Math.min(Math.max(triggerRect.top - slotRect.top, 0), maxTop);
+        panel.style.top = `${top}px`;
+        panel.style.bottom = "auto";
+    }
+
     function setActiveFlyout(name) {
         activeFlyout = name || null;
+        const activeTrigger = activeFlyout === "pin-tip" ? "help" : activeFlyout;
         document.querySelectorAll(".tray-flyout[data-flyout-panel]").forEach((panel) => {
             const isOpen = panel.dataset.flyoutPanel === activeFlyout;
+            if (isOpen && activeFlyout !== "pin-tip") {
+                const trigger = document.querySelector(`.tray-nav-item[data-flyout="${activeTrigger}"]`);
+                positionFlyoutAtTrigger(panel, trigger);
+            }
             panel.classList.toggle("is-open", isOpen);
             panel.setAttribute("aria-hidden", isOpen ? "false" : "true");
             panel.inert = !isOpen;
         });
-        const activeTrigger = activeFlyout === "pin-tip" ? "help" : activeFlyout;
         document.querySelectorAll(".tray-nav-item[data-flyout]").forEach((trigger) => {
             const isOpen = trigger.dataset.flyout === activeTrigger;
             trigger.classList.toggle("is-flyout-open", isOpen);
