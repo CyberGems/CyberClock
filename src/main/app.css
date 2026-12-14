@@ -2775,6 +2775,37 @@
         gap: 14px;
         overflow: auto;
     }
+    /* Same slim themed scrollbar as the alarms/settings lists. */
+    .lap-list,
+    .relax-L,
+    .relax-R {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(var(--rgb-accent), 0.72) transparent;
+    }
+    .lap-list::-webkit-scrollbar,
+    .relax-L::-webkit-scrollbar,
+    .relax-R::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+    .lap-list::-webkit-scrollbar-track,
+    .relax-L::-webkit-scrollbar-track,
+    .relax-R::-webkit-scrollbar-track {
+        background: transparent;
+        border-radius: 3px;
+    }
+    .lap-list::-webkit-scrollbar-thumb,
+    .relax-L::-webkit-scrollbar-thumb,
+    .relax-R::-webkit-scrollbar-thumb {
+        background: rgba(var(--rgb-accent), 0.72);
+        border: 0;
+        border-radius: 3px;
+    }
+    .lap-list::-webkit-scrollbar-thumb:hover,
+    .relax-L::-webkit-scrollbar-thumb:hover,
+    .relax-R::-webkit-scrollbar-thumb:hover {
+        background: var(--accent-a);
+    }
 
     /* Relax label font: modern geometric sans for UI copy;
        numerals stay mono for the clock-y feel. */
@@ -7283,6 +7314,13 @@
         gap: 6px;
     }
     .s-fclr {
+        /* A real button now (was a clickable span): reset the UA chrome. */
+        background: none;
+        border: none;
+        padding: 0;
+        font: inherit;
+        display: inline-flex;
+        align-items: center;
         cursor: pointer;
         color: var(--text-md);
         font-size: calc(12px * var(--ui-scale));
@@ -7672,6 +7710,12 @@
         }
     }
     .ctx-item {
+        /* Items are real buttons now: reset the UA chrome. */
+        background: transparent;
+        border: none;
+        text-align: left;
+        width: 100%;
+        font: inherit;
         padding: 6px 10px;
         font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
         font-size: calc(12px * var(--ui-scale));

@@ -199,7 +199,7 @@
                         button.className = "relax-mix-load";
                         button.type = "button";
                         button.textContent = name;
-                        button.title = name;
+                        button.dataset.tooltip = name;
                         button.addEventListener("click", () => {
                             actions.load(name);
                             panel.hidePopover();

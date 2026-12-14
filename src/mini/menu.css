@@ -84,7 +84,7 @@
         border-radius: 4px;
         color: #ffffff;
         font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-        font-size: 11.5px;
+        font-size: calc(11.5px * var(--ui-scale, 1));
         font-weight: 700;
         letter-spacing: 0.5px;
         padding: 2px 4px;
@@ -103,7 +103,7 @@
         box-shadow: 0 0 8px rgba(var(--rgb-accent), 0.35);
     }
     .ctx-timer-edit-icon {
-        font-size: 11px;
+        font-size: calc(11px * var(--ui-scale, 1));
         color: rgba(255, 255, 255, 0.35);
         pointer-events: none;
         margin-left: -20px;
@@ -113,7 +113,7 @@
         opacity: 0;
     }
     .ctx-timer-skin-badge {
-        font-size: 9.5px;
+        font-size: calc(9.5px * var(--ui-scale, 1));
         font-weight: 600;
         padding: 2px 6px;
         border-radius: 4px;
@@ -140,7 +140,7 @@
         background: transparent;
         border: none;
         color: var(--accent-a, #00d4ff);
-        font-size: 10px;
+        font-size: calc(10px * var(--ui-scale, 1));
         font-weight: 600;
         cursor: pointer;
         padding: 0;
@@ -161,7 +161,7 @@
         border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 4px;
         color: rgba(255, 255, 255, 0.7);
-        font-size: 10px;
+        font-size: calc(10px * var(--ui-scale, 1));
         font-weight: 600;
         padding: 4px 0;
         text-align: center;
@@ -200,19 +200,19 @@
     }
     .ctx-brand-widget {
         font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-        font-size: 11.5px;
+        font-size: calc(11.5px * var(--ui-scale, 1));
         font-weight: 700;
         letter-spacing: 0.2px;
         color: var(--accent-a, #00d4ff);
     }
     .ctx-brand-sep {
         color: rgba(255, 255, 255, 0.38);
-        font-size: 12px;
+        font-size: calc(12px * var(--ui-scale, 1));
         font-weight: 500;
     }
     .ctx-brand-mark {
         font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-        font-size: 11px;
+        font-size: calc(11px * var(--ui-scale, 1));
         font-weight: 600;
         letter-spacing: 0.4px;
         color: rgba(255, 255, 255, 0.72);
@@ -234,7 +234,7 @@
         border: none;
         border-radius: 6px;
         font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-        font-size: 11.5px;
+        font-size: calc(11.5px * var(--ui-scale, 1));
         font-weight: 600;
         letter-spacing: 0.3px;
         color: rgba(255, 255, 255, 0.65);
@@ -265,7 +265,7 @@
     .ctx-item {
         padding: 6px 10px;
         font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
-        font-size: 12px;
+        font-size: calc(12px * var(--ui-scale, 1));
         font-weight: 400;
         color: rgba(255, 255, 255, 0.85);
         cursor: pointer;
@@ -341,7 +341,7 @@
         flex: 1;
     }
     .ctx-item .shortcut {
-        font-size: 11px;
+        font-size: calc(11px * var(--ui-scale, 1));
         color: rgba(255, 255, 255, 0.3);
         margin-left: auto;
         padding-left: 20px;
@@ -350,7 +350,7 @@
         width: 14px;
         text-align: center;
         flex-shrink: 0;
-        font-size: 11px;
+        font-size: calc(11px * var(--ui-scale, 1));
         color: var(--accent-a, #00d4ff);
         visibility: hidden;
     }
@@ -420,7 +420,7 @@
     }
     .ctx-section-title {
         font-family: "Space Grotesk", system-ui, sans-serif;
-        font-size: 9px;
+        font-size: calc(9px * var(--ui-scale, 1));
         font-weight: 700;
         letter-spacing: 1px;
         color: var(--accent-a);
@@ -445,7 +445,7 @@
         border-radius: 6px;
         height: 28px;
         font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-        font-size: 11px;
+        font-size: calc(11px * var(--ui-scale, 1));
         font-weight: 600;
         color: rgba(255, 255, 255, 0.7);
         cursor: pointer;
@@ -517,7 +517,7 @@
         outline: none;
         color: var(--accent-a);
         font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-        font-size: 10px;
+        font-size: calc(10px * var(--ui-scale, 1));
         font-weight: 600;
         cursor: pointer;
         padding: 2px 4px;
@@ -570,7 +570,7 @@
         border-radius: 4px;
         height: 24px;
         font-family: "JetBrains Mono", monospace;
-        font-size: 10px;
+        font-size: calc(10px * var(--ui-scale, 1));
         font-weight: 600;
         cursor: pointer;
         transition: all 0.15s;
@@ -605,7 +605,7 @@
     }
     .typo-k {
         font-family: "Space Grotesk", system-ui, sans-serif;
-        font-size: 9px;
+        font-size: calc(9px * var(--ui-scale, 1));
         font-weight: 700;
         letter-spacing: 0.6px;
         text-transform: uppercase;
@@ -630,7 +630,7 @@
         border-radius: 5px;
         color: rgba(255, 255, 255, 0.9);
         font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-        font-size: 10.5px;
+        font-size: calc(10.5px * var(--ui-scale, 1));
         padding: 0 6px;
         outline: none;
         cursor: pointer;
@@ -663,7 +663,7 @@
         border-radius: 5px;
         color: rgba(255, 255, 255, 0.7);
         font-family: "JetBrains Mono", monospace;
-        font-size: 11px;
+        font-size: calc(11px * var(--ui-scale, 1));
         cursor: pointer;
         transition: all 0.14s ease;
     }
@@ -729,7 +729,7 @@
     }
     .gallery-title {
         font-family: "Space Grotesk", system-ui, sans-serif;
-        font-size: 12px;
+        font-size: calc(12px * var(--ui-scale, 1));
         font-weight: 700;
         color: var(--accent-a);
         letter-spacing: 0.5px;
@@ -737,7 +737,7 @@
     }
     .gallery-subtitle {
         font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-        font-size: 9.5px;
+        font-size: calc(9.5px * var(--ui-scale, 1));
         color: rgba(255, 255, 255, 0.55);
     }
     .gallery-close-btn {
@@ -750,7 +750,7 @@
         border: 0;
         border-radius: 6px;
         color: var(--text-md);
-        font-size: 12px;
+        font-size: calc(12px * var(--ui-scale, 1));
         cursor: pointer;
         transition: background-color 0.15s ease, color 0.15s ease;
         -webkit-app-region: no-drag !important;
@@ -772,7 +772,7 @@
     }
     .gallery-format-lbl {
         font-family: "Space Grotesk", system-ui, sans-serif;
-        font-size: 11px;
+        font-size: calc(11px * var(--ui-scale, 1));
         font-weight: 700;
         color: rgba(255, 255, 255, 0.65);
         letter-spacing: 0.8px;
@@ -794,7 +794,7 @@
         border-radius: 4px;
         color: rgba(255, 255, 255, 0.7);
         font-family: "Space Grotesk", system-ui, sans-serif;
-        font-size: 11.5px;
+        font-size: calc(11.5px * var(--ui-scale, 1));
         font-weight: 600;
         letter-spacing: 0.4px;
         padding: 3px 10px;
@@ -863,7 +863,7 @@
     }
     .gallery-card-badge {
         font-family: "JetBrains Mono", monospace;
-        font-size: 8.5px;
+        font-size: calc(8.5px * var(--ui-scale, 1));
         font-weight: 700;
         padding: 1px 4px;
         border-radius: 3px;
@@ -877,7 +877,7 @@
     }
     .gallery-card-name {
         font-family: "Space Grotesk", system-ui, sans-serif;
-        font-size: 10px;
+        font-size: calc(10px * var(--ui-scale, 1));
         font-weight: 600;
         color: #ffffff;
         white-space: nowrap;
@@ -905,7 +905,7 @@
         top: 2px;
         right: 4px;
         font-family: "JetBrains Mono", monospace;
-        font-size: 7.5px;
+        font-size: calc(7.5px * var(--ui-scale, 1));
         font-weight: 700;
         letter-spacing: 0.5px;
         color: rgba(255, 255, 255, 0.35);
@@ -924,14 +924,14 @@
         flex-shrink: 0;
     }
     .preview-stacked .preview-time {
-        font-size: 12.5px;
+        font-size: calc(12.5px * var(--ui-scale, 1));
         font-weight: 600;
         letter-spacing: 0.6px;
         line-height: 1;
         white-space: nowrap;
     }
     .preview-stacked .preview-date {
-        font-size: 8px;
+        font-size: calc(8px * var(--ui-scale, 1));
         font-weight: 400;
         letter-spacing: 0.5px;
         text-transform: uppercase;
@@ -956,13 +956,13 @@
         white-space: nowrap;
     }
     .preview-inline .preview-time {
-        font-size: 10.5px;
+        font-size: calc(10.5px * var(--ui-scale, 1));
         font-weight: 600;
         letter-spacing: 0.4px;
         line-height: 1;
     }
     .preview-inline .preview-date {
-        font-size: 7.5px;
+        font-size: calc(7.5px * var(--ui-scale, 1));
         font-weight: 400;
         letter-spacing: 0.3px;
         text-transform: uppercase;
@@ -989,7 +989,7 @@
     }
     .slider-val {
         font-family: "JetBrains Mono", monospace;
-        font-size: 10px;
+        font-size: calc(10px * var(--ui-scale, 1));
         color: var(--text-md);
         width: 26px;
         text-align: right;
@@ -1063,7 +1063,7 @@
     }
     .switch-lbl {
         font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
-        font-size: 12px;
+        font-size: calc(12px * var(--ui-scale, 1));
         color: rgba(255, 255, 255, 0.85);
     }
 
@@ -1143,7 +1143,7 @@
         border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 4px;
         color: rgba(255, 255, 255, 0.7);
-        font-size: 10px;
+        font-size: calc(10px * var(--ui-scale, 1));
         font-weight: 600;
         padding: 4px 0;
         text-align: center;
@@ -1173,7 +1173,7 @@
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 12px;
         color: rgba(255, 255, 255, 0.75);
-        font-size: 9.5px;
+        font-size: calc(9.5px * var(--ui-scale, 1));
         font-weight: 600;
         cursor: pointer;
         transition: all 0.15s ease;
@@ -1205,7 +1205,7 @@
         background: rgba(255, 255, 255, 0.05);
         border: 1px solid rgba(255, 255, 255, 0.08);
         color: var(--text-md);
-        font-size: 9.5px;
+        font-size: calc(9.5px * var(--ui-scale, 1));
         font-weight: 600;
         cursor: pointer;
         text-align: center;
@@ -1241,7 +1241,7 @@
         background: rgba(255, 255, 255, 0.05);
         border: 1px solid rgba(255, 255, 255, 0.08);
         color: var(--text-md);
-        font-size: 9.5px;
+        font-size: calc(9.5px * var(--ui-scale, 1));
         font-weight: 600;
         cursor: pointer;
         text-align: center;

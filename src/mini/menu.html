@@ -65,12 +65,12 @@
 
                 <div class="ctx-sep"></div>
 
-                <div class="ctx-tabs" id="ctx-timer-tabs">
-                    <button type="button" class="ctx-tab on" data-tab="actions" data-i18n="menu.tabActions">Actions</button>
-                    <button type="button" class="ctx-tab" data-tab="customize" data-i18n="menu.tabCustomize">Customize</button>
+                <div class="ctx-tabs" id="ctx-timer-tabs" role="tablist">
+                    <button type="button" class="ctx-tab on" id="timer-tab-actions" role="tab" aria-selected="true" aria-controls="timer-panel-actions" data-tab="actions" data-i18n="menu.tabActions">Actions</button>
+                    <button type="button" class="ctx-tab" id="timer-tab-customize" role="tab" aria-selected="false" aria-controls="timer-panel-customize" data-tab="customize" data-i18n="menu.tabCustomize">Customize</button>
                 </div>
 
-                <div id="timer-panel-actions" style="display: flex; flex-direction: column;">
+                <div id="timer-panel-actions" role="tabpanel" aria-labelledby="timer-tab-actions" style="display: flex; flex-direction: column;">
                 <div class="ctx-item" id="ctx-float-full" data-action="full">
                     <span class="ico" data-ico="expand"></span>
                     <span class="label" data-i18n="tray.fullMode">Full Mode</span>
@@ -158,7 +158,7 @@
                 </div>
                 </div>
 
-                <div id="timer-panel-customize" style="display: none; flex-direction: column;">
+                <div id="timer-panel-customize" role="tabpanel" aria-labelledby="timer-tab-customize" style="display: none; flex-direction: column;">
                 <div class="ctx-section">
                     <div class="ctx-section-header">
                         <div class="ctx-section-title-wrap">
@@ -227,11 +227,11 @@
 
             <!-- VIEW: Floating Relax -->
             <div class="ctx-timer-view" id="ctx-relax-view" style="display: none;">
-                <div class="ctx-tabs" id="ctx-relax-tabs">
-                    <button type="button" class="ctx-tab on" data-tab="actions" data-i18n="float.tabActions">Actions</button>
-                    <button type="button" class="ctx-tab" data-tab="customize" data-i18n="float.tabStyle">Customize</button>
+                <div class="ctx-tabs" id="ctx-relax-tabs" role="tablist">
+                    <button type="button" class="ctx-tab on" id="relax-tab-actions" role="tab" aria-selected="true" aria-controls="relax-panel-actions" data-tab="actions" data-i18n="float.tabActions">Actions</button>
+                    <button type="button" class="ctx-tab" id="relax-tab-customize" role="tab" aria-selected="false" aria-controls="relax-panel-customize" data-tab="customize" data-i18n="float.tabStyle">Customize</button>
                 </div>
-                <div id="relax-panel-actions" style="display: flex; flex-direction: column;">
+                <div id="relax-panel-actions" role="tabpanel" aria-labelledby="relax-tab-actions" style="display: flex; flex-direction: column;">
                     <div class="ctx-item" data-action="full">
                         <span class="ico" data-ico="expand"></span>
                         <span class="label" data-i18n="float.openRelax">Open Relax</span>
@@ -318,7 +318,7 @@
                         <span class="label" data-i18n="float.close">Close</span>
                     </div>
                 </div>
-                <div id="relax-panel-customize" style="display: none; flex-direction: column;">
+                <div id="relax-panel-customize" role="tabpanel" aria-labelledby="relax-tab-customize" style="display: none; flex-direction: column;">
                     <div class="ctx-section">
                         <div class="ctx-section-header">
                             <div class="ctx-section-title-wrap">
@@ -355,11 +355,11 @@
 
             <!-- VIEW: Floating Analog Clock -->
             <div class="ctx-timer-view" id="ctx-analog-view" style="display: none;">
-                <div class="ctx-tabs" id="ctx-analog-tabs">
-                    <button type="button" class="ctx-tab on" data-tab="actions" data-i18n="float.tabActions">Actions</button>
-                    <button type="button" class="ctx-tab" data-tab="customize" data-i18n="float.tabStyle">Customize</button>
+                <div class="ctx-tabs" id="ctx-analog-tabs" role="tablist">
+                    <button type="button" class="ctx-tab on" id="analog-tab-actions" role="tab" aria-selected="true" aria-controls="analog-panel-actions" data-tab="actions" data-i18n="float.tabActions">Actions</button>
+                    <button type="button" class="ctx-tab" id="analog-tab-customize" role="tab" aria-selected="false" aria-controls="analog-panel-customize" data-tab="customize" data-i18n="float.tabStyle">Customize</button>
                 </div>
-                <div id="analog-panel-actions" style="display: flex; flex-direction: column;">
+                <div id="analog-panel-actions" role="tabpanel" aria-labelledby="analog-tab-actions" style="display: flex; flex-direction: column;">
                     <div class="ctx-item" data-action="full">
                         <span class="ico" data-ico="expand"></span>
                         <span class="label" data-i18n="float.fullMode">Open Full Mode</span>
@@ -437,7 +437,7 @@
                         <span class="label" data-i18n="float.close">Close</span>
                     </div>
                 </div>
-                <div id="analog-panel-customize" style="display: none; flex-direction: column;">
+                <div id="analog-panel-customize" role="tabpanel" aria-labelledby="analog-tab-customize" style="display: none; flex-direction: column;">
                     <div class="ctx-section">
                         <div class="ctx-section-header">
                             <div class="ctx-section-title-wrap">
@@ -474,11 +474,11 @@
 
             <!-- VIEW: Floating Calendar -->
             <div class="ctx-timer-view" id="ctx-cal-view" style="display: none;">
-                <div class="ctx-tabs" id="ctx-cal-tabs">
-                    <button type="button" class="ctx-tab on" data-tab="actions" data-i18n="float.tabActions">Actions</button>
-                    <button type="button" class="ctx-tab" data-tab="customize" data-i18n="float.tabStyle">Customize</button>
+                <div class="ctx-tabs" id="ctx-cal-tabs" role="tablist">
+                    <button type="button" class="ctx-tab on" id="cal-tab-actions" role="tab" aria-selected="true" aria-controls="cal-panel-actions" data-tab="actions" data-i18n="float.tabActions">Actions</button>
+                    <button type="button" class="ctx-tab" id="cal-tab-customize" role="tab" aria-selected="false" aria-controls="cal-panel-customize" data-tab="customize" data-i18n="float.tabStyle">Customize</button>
                 </div>
-                <div id="cal-panel-actions" style="display: flex; flex-direction: column;">
+                <div id="cal-panel-actions" role="tabpanel" aria-labelledby="cal-tab-actions" style="display: flex; flex-direction: column;">
                     <div class="ctx-item" data-action="full">
                         <span class="ico" data-ico="expand"></span>
                         <span class="label" data-i18n="float.fullMode">Open Full Mode</span>
@@ -547,7 +547,7 @@
                         <span class="label" data-i18n="float.close">Close</span>
                     </div>
                 </div>
-                <div id="cal-panel-customize" style="display: none; flex-direction: column;">
+                <div id="cal-panel-customize" role="tabpanel" aria-labelledby="cal-tab-customize" style="display: none; flex-direction: column;">
                     <div class="ctx-section">
                         <div class="ctx-section-header">
                             <div class="ctx-section-title-wrap">
@@ -592,13 +592,13 @@
             </div>
 
             <!-- TAB BAR -->
-            <div class="ctx-tabs" id="ctx-tabs">
-                <button class="ctx-tab on" id="tab-btn-actions" data-tab="actions" data-i18n="menu.tabActions">Actions</button>
-                <button class="ctx-tab" id="tab-btn-customize" data-tab="customize" data-i18n="menu.tabCustomize">Customize</button>
+            <div class="ctx-tabs" id="ctx-tabs" role="tablist">
+                <button class="ctx-tab on" id="tab-btn-actions" role="tab" aria-selected="true" aria-controls="tab-panel-actions" data-tab="actions" data-i18n="menu.tabActions">Actions</button>
+                <button class="ctx-tab" id="tab-btn-customize" role="tab" aria-selected="false" aria-controls="tab-panel-customize" data-tab="customize" data-i18n="menu.tabCustomize">Customize</button>
             </div>
 
             <!-- TAB 1: Actions & Windows -->
-            <div class="ctx-tab-panel on" id="tab-panel-actions">
+            <div class="ctx-tab-panel on" id="tab-panel-actions" role="tabpanel" aria-labelledby="tab-btn-actions">
                 <div class="ctx-item" data-action="full">
                     <span class="ico" data-ico="expand"></span>
                     <span class="label" data-i18n="tray.fullMode">Full Mode</span>
@@ -682,7 +682,7 @@
             </div>
 
             <!-- TAB 2: Customization & Appearance -->
-            <div class="ctx-tab-panel" id="tab-panel-customize" style="display: none;">
+            <div class="ctx-tab-panel" id="tab-panel-customize" role="tabpanel" aria-labelledby="tab-btn-customize" style="display: none;">
                 <!-- SECTION: Layout Form Factor -->
                 <div class="ctx-section">
                     <div class="ctx-section-title" data-i18n="settings.mini.layoutTitle">Layout</div>

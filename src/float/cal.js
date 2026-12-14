@@ -158,10 +158,12 @@
 
         if (cfg.theme && window.CCTint) {
             window.CCTint.apply(cfg.theme);
+            window.CCTint.applyUiScale?.(cfg.uiScale);
         }
         if (window.ccI18n) {
             window.ccI18n.setLang(cfg.language || "auto");
             window.ccI18n.apply(document);
+            window.cc.setWindowTitle("float.calTitle");
         }
 
         if (typeof cfg.floatCalAutoRotate === "boolean") {
@@ -267,6 +269,7 @@
             }
 
             cell.className = cls;
+            cell.tabIndex = -1;
             cell.addEventListener("click", () => {
                 document.querySelectorAll(".cal-day-cell.cal-selected").forEach(c => c.classList.remove("cal-selected"));
                 cell.classList.add("cal-selected");
@@ -313,6 +316,12 @@
             const key = isoKey(nextYear, nextMonth, next);
             gridEl.appendChild(createDayCell(next, key, true, isWeekend, false, rowIdx, colIdx));
         }
+
+        // Roving tabindex: the grid is a single tab stop (today when it is
+        // in view, otherwise the first cell); arrows move within it.
+        const dayCells = gridEl.querySelectorAll(".cal-day-cell");
+        const tabbableCell = gridEl.querySelector(".cal-day-cell.cal-today") || dayCells[0];
+        if (tabbableCell) tabbableCell.tabIndex = 0;
 
         if (shell) shell.classList.toggle("show-weeks", showWeeks);
         if (!showWeeks) return;
@@ -579,6 +588,32 @@
     if (btnClose) {
         btnClose.addEventListener("click", closeWindow);
     }
+
+    // Grid navigation: arrows walk the cells (one lookup table, scoped to
+    // the grid so the window-level month arrows below still own the keys
+    // everywhere else), Enter/Space activates the focused day.
+    const CAL_GRID_NAV = { ArrowRight: 1, ArrowDown: 7, ArrowLeft: -1, ArrowUp: -7 };
+    gridEl?.addEventListener("keydown", (e) => {
+        const cell = e.target.closest?.(".cal-day-cell");
+        if (!cell) return;
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            e.stopPropagation();
+            cell.click();
+            return;
+        }
+        const step = CAL_GRID_NAV[e.key];
+        if (step === undefined) return;
+        const cells = [...gridEl.querySelectorAll(".cal-day-cell")];
+        const current = cells.indexOf(cell);
+        if (current < 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const next = Math.min(cells.length - 1, Math.max(0, current + step));
+        cells.forEach((c) => { c.tabIndex = -1; });
+        cells[next].tabIndex = 0;
+        cells[next].focus();
+    });
 
     // ── Keyboard Navigation ──────────────────────────────────────
     window.addEventListener("keydown", (e) => {

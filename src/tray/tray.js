@@ -56,6 +56,7 @@
 
         // Theme and flyout orientation
         if (state.theme) applyTheme(state.theme);
+        window.CCTint.applyUiScale?.(state.ui_scale);
         if (stageEl) {
             stageEl.dataset.flyoutSide = state.flyout_side === "right" ? "right" : "left";
             stageEl.dataset.verticalAlign = state.vertical_align === "top" ? "top" : "bottom";
@@ -64,6 +65,7 @@
         // Language
         if (window.ccI18n) {
             window.ccI18n.setLang(state.language || "auto");
+            window.cc.setWindowTitle?.("windowTitle.tray");
         }
 
         // Version
