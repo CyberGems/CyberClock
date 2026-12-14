@@ -13,7 +13,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
  * with a portable-mode throwaway profile, seeds the settings file before each
  * launch, asserts the promised content in the running app before every
  * screenshot and publishes lossless WebP with --webp <dir> at the logged
- * dimensions (main 1480x860, mini 980x560).
+ * dimensions (main 1480x860, mini 980x560, tray-menu 1060x680).
  */
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -28,6 +28,18 @@ const LANGS = ['en', 'es']
 export const PUBLISH = {
   main: { width: 1480, height: 860 },
   mini: { width: 980, height: 560 },
+  'tray-menu': { width: 1060, height: 680 },
+}
+/** Title block of the tray-menu gallery composite, per capture language. */
+const TRAY_TEXTS = {
+  en: {
+    title: 'CyberClock System Tray Menu',
+    subtitle: 'Switch between Full and Mini Mode, toggle Relax audio, control click-through, and launch floating widgets',
+  },
+  es: {
+    title: 'Menú en la bandeja del sistema de CyberClock',
+    subtitle: 'Cambio directo entre Modo completo y Modo Mini, pausa de Relax, clic transparente y widgets flotantes',
+  },
 }
 const MINI_SCALE = 1.25
 const MINI_CANVAS = {
@@ -374,6 +386,105 @@ async function captureMiniBars(lang, outDir, manifest, webpOut) {
   if (webpOut) await exportWebsiteWebp(fs.readFileSync(composite), webpOut, 'mini', lang)
 }
 
+async function captureTray(lang, outDir, manifest, webpOut) {
+  const sharp = (await import('sharp')).default
+  seedSettings({
+    onboardingDone: true,
+    language: lang,
+    theme: 'azure',
+    windowMode: 'mini',
+    startInMiniMode: true,
+    startWithWindows: false,
+    hasSeenTrayPinTip: true,
+    restoreFloatWidgets: false,
+    openFloatWidgets: [],
+  })
+  killClock()
+  fs.writeFileSync(portableFlag, '', 'utf-8')
+  launch()
+  await waitVersion()
+  const host = await attach('mini/index.html')
+  await waitForDocument(host, 'document.readyState === "complete"', 'the mini window load')
+  await waitForDocument(host, '!!window.__TAURI__', 'the Tauri bridge')
+  await host.evaluate(`(async () => {
+    try { await window.__TAURI__.core.invoke('hide_tray_menu') } catch {}
+    return true
+  })()`)
+  await new Promise((r) => setTimeout(r, 300))
+  // Anchor left of center so the placement puts the flyout right of the card.
+  const anchor = await host.evaluate(`(() => {
+    const dpr = window.devicePixelRatio || 1
+    return {
+      x: Math.round(window.screen.availWidth * 0.25 * dpr),
+      y: Math.round(window.screen.availHeight * 0.45 * dpr),
+    }
+  })()`)
+  const opened = await host.evaluate(`(async () => {
+    try {
+      await window.__TAURI__.core.invoke('debug_show_tray_menu', { anchorX: ${anchor.x}, anchorY: ${anchor.y} })
+      return 'ok'
+    } catch (error) {
+      return String(error && error.message ? error.message : error)
+    }
+  })()`)
+  if (opened !== 'ok') throw new Error(`Capture assertion failed: debug_show_tray_menu refused (${opened}).`)
+  const tray = await attach('tray/menu.html')
+  await waitForDocument(tray, 'document.readyState === "complete"', 'the tray menu load')
+  await waitForDocument(tray, `document.querySelector('.tray-stage')?.dataset.flyoutSide === 'right'`, 'the tray flyout right placement')
+  await tray.evaluate(`document.querySelector('.tray-nav-item[data-flyout="new"]')?.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }))`)
+  await waitForDocument(tray, `document.querySelector('.tray-flyout[data-flyout-panel="new"]')?.classList.contains('is-open') === true`, 'the New tray flyout')
+  await new Promise((r) => setTimeout(r, 450))
+  // SUITE-CAPTURES: the flyout must sit aligned with the row that opened it
+  // (clamped inside its slot), never floating at the card edge. Measured on
+  // the same basis the app positions with: its inline top and offsetHeight.
+  await assertScene(tray, () => {
+    const trigger = document.querySelector('.tray-nav-item[data-flyout="new"]')
+    const panel = document.querySelector('.tray-flyout[data-flyout-panel="new"]')
+    if (!trigger || !panel || !panel.parentElement) return { ok: false, why: 'the New flyout or its trigger is missing' }
+    const slotRect = panel.parentElement.getBoundingClientRect()
+    const triggerRect = trigger.getBoundingClientRect()
+    const maxTop = Math.max(0, slotRect.height - panel.offsetHeight)
+    const expected = Math.min(Math.max(triggerRect.top - slotRect.top, 0), maxTop)
+    const actual = panel.style.top ? parseFloat(panel.style.top) : null
+    if (actual === null) return { ok: false, why: 'the flyout was not positioned at its trigger row' }
+    if (Math.abs(actual - expected) > 2) return { ok: false, why: `the New flyout top is ${actual}px, expected ${expected}px` }
+    return { ok: true }
+  }, 'tray flyout alignment')
+  const { data } = await tray.send('Page.captureScreenshot', { format: 'png', omitBackground: true })
+  const shot = Buffer.from(data, 'base64')
+  const target = PUBLISH['tray-menu']
+  const trimmed = await sharp(shot).trim().png().toBuffer({ resolveWithObject: true })
+  const scale = Math.min(900 / trimmed.info.width, 545 / trimmed.info.height, 1)
+  let layer = sharp(trimmed.data)
+  if (scale < 1) {
+    layer = layer.resize(Math.round(trimmed.info.width * scale), Math.round(trimmed.info.height * scale), { kernel: 'lanczos3' })
+  }
+  const layerBuffer = await layer.png().toBuffer({ resolveWithObject: true })
+  const { title, subtitle } = TRAY_TEXTS[lang]
+  const backdrop = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${target.width}" height="${target.height}" viewBox="0 0 ${target.width} ${target.height}">`
+    + `<defs><pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="rgba(126,166,255,0.05)" stroke-width="1"/></pattern>`
+    + `<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(38,140,165,0.20)"/><stop offset="100%" stop-color="rgba(38,140,165,0)"/></radialGradient></defs>`
+    + `<rect width="${target.width}" height="${target.height}" fill="#070b13"/>`
+    + `<rect width="${target.width}" height="${target.height}" fill="url(#grid)"/>`
+    + `<ellipse cx="${target.width * 0.68}" cy="${target.height * 0.44}" rx="340" ry="240" fill="url(#glow)"/>`
+    + `<text x="${target.width / 2}" y="60" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="700" fill="#eef3fa">${title}</text>`
+    + `<text x="${target.width / 2}" y="88" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#8fa0b3">${subtitle}</text>`
+    + `</svg>`,
+    'utf-8',
+  )
+  const png = path.join(outDir, `tray-menu-${lang}.png`)
+  await sharp(backdrop)
+    .composite([{ input: layerBuffer.data, left: Math.round((target.width - layerBuffer.info.width) / 2), top: 108 }])
+    .png()
+    .toFile(png)
+  const stat = fs.statSync(png)
+  manifest.push({ file: `tray-menu-${lang}.png`, lang, view: 'tray-menu', bytes: stat.size })
+  console.log(`Captured tray-menu-${lang}.png (${Math.round(stat.size / 1024)} KB)`)
+  if (webpOut) await exportWebsiteWebp(fs.readFileSync(png), webpOut, 'tray-menu', lang)
+  killClock()
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2))
   const outDir = path.resolve(process.cwd(), opts.out)
@@ -385,6 +496,7 @@ async function main() {
       console.log(`Capturing ${lang}...`)
       await captureMain(lang, outDir, manifest, webpOut)
       await captureMiniBars(lang, outDir, manifest, webpOut)
+      await captureTray(lang, outDir, manifest, webpOut)
     }
   } finally {
     killClock()
