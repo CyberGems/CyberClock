@@ -994,4 +994,159 @@ function smokeTurn5Semantics() {
 
 smokeTurn5Semantics();
 
+/**
+ * Turn 6: keyboard access in the mini tip and float calendar, single cancel
+ * per dialog, and --ui-scale reaching the secondary windows.
+ *
+ * Pins: makeKeyboardActivatable wiring on the tip's clickable rows, the
+ * calendar grid roving tabindex with its nav lookup and the now-styled
+ * .cal-selected state, the removed duplicate cancel/close ids, the shared
+ * applyUiScale helper reaching every secondary window (with ui_scale in the
+ * tray payload), scaled font-size calc()s in the text-dominant stylesheets,
+ * and the updated Text Size description mentioning scaled surfaces.
+ */
+function smokeTurn6FocusDuplicatesScale() {
+  const problems = [];
+  const read = (rel) => fs.readFileSync(rel, 'utf8');
+  const tipJs = read('src/mini/tip.js');
+  const calJs = read('src/float/cal.js');
+  const calCss = read('src/float/cal.css');
+  const html = read('src/main/index.html');
+  const tintJs = read('src/shared/tint.js');
+  const trayJs = read('src/tray/tray.js');
+  const libRs = read('src-tauri/src/lib.rs');
+
+  const activatable = tipJs.split('makeKeyboardActivatable(document.createElement("div"))').length - 1;
+  if (activatable !== 4) problems.push(`src/mini/tip.js: expected 4 keyboard-activatable rows, found ${activatable}`);
+  for (const snippet of ['CAL_GRID_NAV', 'tabbableCell.tabIndex = 0', 'cells[next].focus()']) {
+    if (!calJs.includes(snippet)) problems.push(`src/float/cal.js: missing "${snippet}"`);
+  }
+  if (!calCss.includes('.cal-day-cell.cal-selected')) problems.push('src/float/cal.css: .cal-selected has no style');
+  for (const id of ['alarm-editor-cancel', 'note-cancel', 'alarm-confirm-close', 's-nav-close']) {
+    if (html.includes(`id="${id}"`)) problems.push(`src/main/index.html: duplicate cancel/close #${id} returned`);
+  }
+  for (const snippet of ['function applyUiScale(value)', 'applyUiScale?.(state.ui_scale)']) {
+    const src = snippet.includes('state.ui_scale') ? trayJs : tintJs;
+    if (!src.includes(snippet)) problems.push(`missing "${snippet}"`);
+  }
+  if (!libRs.includes('ui_scale: settings.ui_scale')) problems.push('src-tauri/src/lib.rs: tray state does not carry ui_scale');
+  for (const rel of ['src/tray/tray.css', 'src/about/about.css', 'src/mini/menu.css']) {
+    const css = read(rel);
+    if (!css.includes('font-size: calc(')) problems.push(`${rel}: no scaled font-size calc() found`);
+    if (/font-size:\s*\d+(\.\d+)?px/.test(css)) problems.push(`${rel}: unscaled px font-size remains`);
+  }
+  const en = JSON.parse(read('src/shared/locales/en.json'));
+  if (!en['settings.appearance.textSizeDesc']?.includes('floating widgets')) {
+    problems.push('src/shared/locales/en.json: textSizeDesc does not mention scaled secondary surfaces');
+  }
+
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL turn-6 focus/duplicates/scale pins regressed:');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS turn-6 focus, single-cancel dialogs and secondary-window text scale');
+}
+
+smokeTurn6FocusDuplicatesScale();
+
+/**
+ * Turn 7 cleanup pins: localized bottom-nav labels, named calendar header
+ * and clear-sound controls, keyboard-visible tooltips, themed lap/relax
+ * scrollbars, inert auto-hidden nav, and no native title attributes or
+ * stale version fallback left in the markup.
+ */
+function smokeTurn7Cleanup() {
+  const problems = [];
+  const read = (rel) => fs.readFileSync(rel, 'utf8');
+  const html = read('src/main/index.html');
+  const appJs = read('src/main/app.js');
+  const appCss = read('src/main/app.css');
+  const baseCss = read('src/shared/base.css');
+
+  for (const snippet of ['data-i18n="nav.clock"', 'data-i18n="nav.timer"', 'data-i18n="nav.relax"']) {
+    if (!html.includes(snippet)) problems.push(`src/main/index.html: missing "${snippet}"`);
+  }
+  if (!html.includes('data-tooltip:banner.dismiss, aria-label:banner.dismiss')) {
+    problems.push('src/main/index.html: drift dismiss does not use the tooltip/aria catalog wiring');
+  }
+  if (html.includes('title="Dismiss notice"')) problems.push('src/main/index.html: drift dismiss still uses native title');
+  if (!html.includes('id="cal-prev" data-i18n-attr="aria-label:float.prevMonth"')) {
+    problems.push('src/main/index.html: calendar prev button has no localized aria-label');
+  }
+  const fclrButtons = html.match(/<button type="button" class="s-fclr"/g) ?? [];
+  if (fclrButtons.length !== 3) problems.push(`src/main/index.html: expected 3 button clear-sound controls, found ${fclrButtons.length}`);
+  if (!appJs.includes('nav.inert = !nearBottom')) problems.push('src/main/app.js: auto-hidden nav does not toggle inert with reveal');
+  if (!appJs.includes('floatingNavEl.inert = hideCalendar')) problems.push('src/main/app.js: solo-clock toggle does not inert the nav');
+  if (!baseCss.includes(':focus-visible::after')) problems.push('src/shared/base.css: tooltips never show on keyboard focus');
+  for (const snippet of ['.lap-list::-webkit-scrollbar-thumb', '.relax-L::-webkit-scrollbar-thumb', '.relax-R::-webkit-scrollbar-thumb']) {
+    if (!appCss.includes(snippet)) problems.push(`src/main/app.css: missing themed scrollbar "${snippet}"`);
+  }
+  if (read('src/tray/menu.html').includes('v1.7.0')) problems.push('src/tray/menu.html: stale version fallback returned');
+  if (read('src/shared/relax-mixes.js').includes('button.title = name')) problems.push('src/shared/relax-mixes.js: mix buttons still use native title');
+
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL turn-7 cleanup pins regressed:');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS turn-7 cleanup (nav labels, named header/clear controls, focus tooltips, themed scrollbars, inert solo nav)');
+}
+
+smokeTurn7Cleanup();
+
+/**
+ * Turn 8 pins: context menus as real menus, Mini tablist tabs, and localized
+ * native window titles through the bridge helper.
+ */
+function smokeTurn8MenusTabsTitles() {
+  const problems = [];
+  const read = (rel) => fs.readFileSync(rel, 'utf8');
+  const html = read('src/main/index.html');
+  const appJs = read('src/main/app.js');
+  const menuHtml = read('src/mini/menu.html');
+  const menuJs = read('src/mini/menu.js');
+  const bridge = read('src/shared/tauri-bridge.js');
+
+  const ctxButtons = html.match(/<button type="button" role="menuitem" class="ctx-item/g) ?? [];
+  if (ctxButtons.length !== 12) problems.push(`src/main/index.html: expected 12 menuitem buttons, found ${ctxButtons.length}`);
+  if (!html.includes('id="full-ctx-menu" role="menu"') || !html.includes('id="alarm-ctx-menu" role="menu"')) {
+    problems.push('src/main/index.html: context menus lack role="menu"');
+  }
+  for (const snippet of [
+    'fullCtxMenu.querySelector(".ctx-item")?.focus()',
+    'alarmCtxMenu.querySelector(".ctx-item")?.focus()',
+    'ctxReturnFocus?.focus?.()',
+    'ARROW_NAV_ACTIONS[e.key]',
+  ]) {
+    if (!appJs.includes(snippet)) problems.push(`src/main/app.js: missing "${snippet}"`);
+  }
+  const tabCount = menuHtml.match(/role="tab" aria-selected=/g)?.length ?? 0;
+  if (tabCount !== 10) problems.push(`src/mini/menu.html: expected 10 role="tab" buttons, found ${tabCount}`);
+  const panelCount = menuHtml.match(/role="tabpanel"/g)?.length ?? 0;
+  if (panelCount !== 10) problems.push(`src/mini/menu.html: expected 10 role="tabpanel" panels, found ${panelCount}`);
+  if (!menuJs.includes('MINI_TAB_NAV')) problems.push('src/mini/menu.js: missing MINI_TAB_NAV arrow handling');
+  const selectedSyncs = menuJs.split('setAttribute("aria-selected"').length - 1;
+  if (selectedSyncs < 10) problems.push(`src/mini/menu.js: expected aria-selected syncs at restore+click sites, found ${selectedSyncs}`);
+  if (!bridge.includes('setWindowTitle: (key) =>')) problems.push('src/shared/tauri-bridge.js: missing setWindowTitle helper');
+  for (const lang of ['en', 'es', 'de', 'fr', 'it', 'pt']) {
+    const catalog = JSON.parse(read(`src/shared/locales/${lang}.json`));
+    for (const key of ['windowTitle.mini', 'windowTitle.menu', 'windowTitle.tray', 'windowTitle.about', 'windowTitle.miniTip']) {
+      if (!catalog[key]) problems.push(`src/shared/locales/${lang}.json: missing "${key}"`);
+    }
+  }
+
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL turn-8 menus/tabs/titles regressed:');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS turn-8 menus, tabs and localized window titles');
+}
+
+smokeTurn8MenusTabsTitles();
+
 smokeNoTrackedIgnoredFiles();

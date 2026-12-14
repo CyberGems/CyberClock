@@ -1784,7 +1784,6 @@
         });
         window.addEventListener("resize", repositionAlarmIconPopover);
 
-        document.getElementById("alarm-editor-cancel")?.addEventListener("click", closeAlarmEditor);
         document.getElementById("alarm-editor-close")?.addEventListener("click", closeAlarmEditor);
         document.getElementById("alarm-edit-repeat-count")?.addEventListener("change", syncAlarmSoundRepeat);
         document.getElementById("alarm-edit-repeat-until")?.addEventListener("change", syncAlarmSoundRepeat);
@@ -1844,7 +1843,6 @@
             if (cb) await cb();
         });
         document.getElementById("alarm-confirm-cancel")?.addEventListener("click", closeAlarmConfirm);
-        document.getElementById("alarm-confirm-close")?.addEventListener("click", closeAlarmConfirm);
         document.getElementById("alarm-confirm-overlay")?.addEventListener("click", (event) => {
             if (event.target.id === "alarm-confirm-overlay") closeAlarmConfirm();
         });
@@ -1855,8 +1853,7 @@
             if (event.key === "Enter" && confirmOpen) {
                 event.preventDefault();
                 event.stopPropagation();
-                const canceling = event.target?.id === "alarm-confirm-cancel"
-                    || event.target?.id === "alarm-confirm-close";
+                const canceling = event.target?.id === "alarm-confirm-cancel";
                 if (canceling) closeAlarmConfirm();
                 else document.getElementById("alarm-confirm-ok")?.click();
                 return;
@@ -2448,6 +2445,11 @@
             homeView.classList.toggle("no-calendar", hideCalendar);
         }
         document.body.classList.toggle("home-no-calendar", hideCalendar);
+        // Solo-clock mode auto-hides the nav: while hidden it must also
+        // leave the tab order and pointer events entirely (inert), until
+        // the bottom-edge reveal below brings it back.
+        const floatingNavEl = document.querySelector(".floating-nav");
+        if (floatingNavEl) floatingNavEl.inert = hideCalendar && !floatingNavEl.classList.contains("nav-revealed");
         const stageEl = document.querySelector(".clock-stage");
         const panelEl = document.querySelector(".clock-panel");
         if (stageEl && panelEl) {
@@ -5774,9 +5776,6 @@
         .getElementById("note-delete")
         .addEventListener("click", deleteNote);
     document
-        .getElementById("note-cancel")
-        .addEventListener("click", closeNoteModal);
-    document
         .getElementById("note-close")
         .addEventListener("click", closeNoteModal);
     document
@@ -7815,9 +7814,6 @@
         tbarSettings.addEventListener("click", () => openSettings());
     document
         .getElementById("s-close")
-        .addEventListener("click", closeSettings);
-    document
-        .getElementById("s-nav-close")
         .addEventListener("click", closeSettings);
     document
         .getElementById("s-overlay")
@@ -10115,9 +10111,14 @@
         menuEl.style.top = `${posY}px`;
     }
 
+    let ctxReturnFocus = null;
+
     function showFullContextMenu(x, y) {
         hideAllContextMenus();
-        if (fullCtxMenu) positionCtxMenu(fullCtxMenu, x, y);
+        if (!fullCtxMenu) return;
+        ctxReturnFocus = document.activeElement;
+        positionCtxMenu(fullCtxMenu, x, y);
+        fullCtxMenu.querySelector(".ctx-item")?.focus();
     }
 
     function hideAllContextMenus() {
@@ -10142,7 +10143,9 @@
                 alarm.enabled ? "Disable alarm" : "Enable alarm",
             );
         }
+        ctxReturnFocus = document.activeElement;
         positionCtxMenu(alarmCtxMenu, x, y);
+        alarmCtxMenu.querySelector(".ctx-item")?.focus();
     }
 
     document.addEventListener("contextmenu", (e) => {
@@ -10174,11 +10177,30 @@
         }
     });
 
-    // Close context menu on escape key
+    // Context menu keys: Escape closes and returns focus to the trigger,
+    // arrows/Home/End move between items, Tab closes and moves on.
     document.addEventListener("keydown", (e) => {
+        const openMenu = [fullCtxMenu, alarmCtxMenu].find((m) => m && m.style.display === "block");
         if (e.key === "Escape") {
             hideAllContextMenus();
+            if (openMenu) ctxReturnFocus?.focus?.();
+            return;
         }
+        if (!openMenu) return;
+        const items = [...openMenu.querySelectorAll(".ctx-item")];
+        const current = items.indexOf(document.activeElement);
+        if (current < 0) return;
+        const navAction = { ...ARROW_NAV_ACTIONS, Tab: "close" }[e.key];
+        if (navAction === "close") {
+            hideAllContextMenus();
+            return;
+        }
+        if (navAction === undefined) return;
+        e.preventDefault();
+        const next = navAction === "first" ? 0
+            : navAction === "last" ? items.length - 1
+            : (current + navAction + items.length) % items.length;
+        items[next].focus();
     });
 
     // Close context menu on blur (when clicking outside window)
@@ -10568,10 +10590,13 @@
 
         // Auto-reveal bottom navigation bar when cursor approaches the bottom in solo-clock mode
         document.addEventListener("mousemove", (e) => {
-            if (document.body.classList.contains("home-no-calendar") && curView === "home") {
+            if (document.body.classList.contains("home-no-calendar")) {
                 const nearBottom = e.clientY >= window.innerHeight - 80;
                 const nav = document.querySelector(".floating-nav");
-                if (nav) nav.classList.toggle("nav-revealed", nearBottom);
+                if (nav) {
+                    nav.classList.toggle("nav-revealed", nearBottom);
+                    nav.inert = !nearBottom;
+                }
             }
         });
     });

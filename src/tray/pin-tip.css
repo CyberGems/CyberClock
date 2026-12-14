@@ -72,7 +72,7 @@ body.pin-ready .card {
 
 .title {
   margin: 0;
-  font-size: 14px;
+  font-size: calc(14px * var(--ui-scale, 1));
   font-weight: 700;
   line-height: 1.25;
   color: var(--text-hi);
@@ -108,7 +108,7 @@ body.pin-ready .card {
 
 .body-text {
   margin: 0;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--ui-scale, 1));
   line-height: 18px;
   color: var(--text-md);
 }
@@ -194,7 +194,7 @@ body.pin-ready .card {
 }
 
 .check-label {
-  font-size: 12px;
+  font-size: calc(12px * var(--ui-scale, 1));
   color: var(--text-md);
   transition: color 0.15s ease;
 }
@@ -215,7 +215,7 @@ body.pin-ready .card {
   padding: 0 12px;
   border-radius: 8px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: calc(12px * var(--ui-scale, 1));
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
@@ -380,7 +380,7 @@ body.pin-ready .card {
 }
 
 .tray-pin-anim-clock {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--ui-scale, 1));
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-md);

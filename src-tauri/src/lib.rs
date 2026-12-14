@@ -2064,6 +2064,7 @@ fn tray_pin_tip_state_payload(app: &AppHandle) -> serde_json::Value {
     serde_json::json!({
         "theme": settings.theme,
         "language": settings.language,
+        "uiScale": settings.ui_scale,
         "automatic": TRAY_PIN_TIP_AUTOMATIC.load(Ordering::Acquire),
     })
 }
@@ -6238,6 +6239,7 @@ pub struct TrayMenuState {
     pub update_version: Option<String>,
     pub theme: String,
     pub mini_zoom: f64,
+    pub ui_scale: f64,
     pub auto_update: bool,
     pub audio_muted: bool,
     pub mini_click_through: bool,
@@ -6563,6 +6565,7 @@ pub fn collect_tray_menu_state(app: &AppHandle) -> TrayMenuState {
         update_version,
         theme: settings.theme.clone(),
         mini_zoom: settings.mini_zoom,
+        ui_scale: settings.ui_scale,
         auto_update: settings.auto_update,
         audio_muted: settings.audio_muted,
         mini_click_through: settings.mini_click_through,

@@ -178,7 +178,7 @@ body.is-dragging * {
     border: 1px solid rgba(var(--rgb-accent), 0.3);
     border-radius: 12px;
     padding: 2px 8px;
-    font-size: 11px;
+    font-size: calc(11px * var(--ui-scale, 1));
     font-weight: 600;
     color: var(--accent-a, #00d4ff);
     letter-spacing: 0.5px;
