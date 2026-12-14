@@ -12,7 +12,7 @@
     "test": "node --test tests/update-utils.test.mjs tests/i18n-typography.test.mjs tests/i18n-inline-language-maps.test.mjs",
     "i18n:check": "node scripts/check-i18n.mjs",
     "i18n:sync": "node scripts/sync-locales.mjs && node scripts/sync-suite-data.mjs",
-    "installer-graphics": "node scripts/generate-installer-graphics.mjs",
+    "installer-graphics": "python scripts/generate-installer-art.py src-tauri/icons/icon.png src-tauri/nsis installerSidebar",
     "installer-header": "python scripts/generate-installer-art.py src-tauri/icons/icon.png src-tauri/nsis installerHeader --header",
     "tray:check": "node scripts/check-tray-rows.mjs",
     "tray:check:local": "pwsh -NoProfile -File scripts/run-tray-check.ps1",
