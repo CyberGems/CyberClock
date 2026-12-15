@@ -65,7 +65,10 @@ jobs:
             ForEach-Object { Write-Host "WebView2 folder: $($_.Name)" }
           Write-Host "Session: $env:SESSIONNAME"
 
-      - name: Start the debug build with remote debugging
+      # Start the debug build, wait for its windows and read the rows in ONE
+      # step: the runner ends the process tree of a step when it finishes, so a
+      # background app launched in an earlier step is gone by the next one.
+      - name: Start the debug build and read the suite rows
         shell: pwsh
         run: |
           # `npm` is a .cmd shim here and Start-Process cannot launch a shim.
@@ -79,21 +82,11 @@ jobs:
           npm run dev
           '@
           Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','start-dev.cmd' -NoNewWindow `
-            -RedirectStandardOutput dev.log -RedirectStandardError dev.err
-          $deadline = (Get-Date).AddMinutes(15)
-          while ((Get-Date) -lt $deadline) {
-            try {
-              $null = Invoke-WebRequest -Uri 'http://127.0.0.1:9222/json/list' -TimeoutSec 2 -ErrorAction Stop
-              Write-Host 'DevTools endpoint is up.'
-              break
-            } catch {
-              Start-Sleep -Seconds 5
-            }
-          }
-          if ((Get-Date) -ge $deadline) {
-            Write-Host '::error::The app never opened its DevTools endpoint.'
+            -RedirectStandardOutput dev.log -RedirectStandardError dev.err | Out-Null
+
+          function Show-Diagnostics {
             Write-Host 'What the app logged about the arguments that open the port:'
-            Select-String -Path dev.log -Pattern 'debug: WebView2' |
+            Select-String -Path dev.log -Pattern 'debug: WebView2' -ErrorAction SilentlyContinue |
               ForEach-Object { Write-Host "  $($_.Line)" }
             $browsers = Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" -ErrorAction SilentlyContinue
             if ($browsers) {
@@ -105,33 +98,55 @@ jobs:
             } else {
               Write-Host 'No msedgewebview2 process exists: the runtime never started.'
             }
-            Get-Content dev.log -Tail 60 -ErrorAction SilentlyContinue
-            Get-Content dev.err -Tail 60 -ErrorAction SilentlyContinue
-            exit 1
+            Get-Content dev.log -Tail 80 -ErrorAction SilentlyContinue
+            Get-Content dev.err -Tail 80 -ErrorAction SilentlyContinue
           }
 
-      # The check derives the dev server origin from the mini clock target; this
-      # step only fails early with a clear message if that window never opened.
-      - name: Wait for the mini clock window
-        shell: pwsh
-        run: |
-          $targets = Invoke-RestMethod -Uri 'http://127.0.0.1:9222/json/list'
-          $mini = $targets | Where-Object { $_.url -match '/mini/index\.html$' } | Select-Object -First 1
+          # The first build on a hosted runner can take several minutes; the port
+          # only appears once cargo has compiled and the app is running.
+          $deadline = (Get-Date).AddMinutes(15)
+          $up = $false
+          while ((Get-Date) -lt $deadline) {
+            try {
+              $null = Invoke-WebRequest -Uri 'http://127.0.0.1:9222/json/list' -TimeoutSec 2 -ErrorAction Stop
+              $up = $true
+              break
+            } catch {
+              Start-Sleep -Seconds 5
+            }
+          }
+          if (-not $up) {
+            Write-Host '::error::The app never opened its DevTools endpoint.'
+            Show-Diagnostics
+            exit 1
+          }
+          Write-Host 'DevTools endpoint is up.'
+
+          # The check derives the dev server origin from the mini clock target;
+          # fail early with a clear message if that window never opened.
+          $mini = $null
+          $miniDeadline = (Get-Date).AddMinutes(2)
+          while ((Get-Date) -lt $miniDeadline -and -not $mini) {
+            try {
+              $targets = Invoke-RestMethod -Uri 'http://127.0.0.1:9222/json/list' -TimeoutSec 2 -ErrorAction Stop
+              $mini = $targets | Where-Object { $_.url -match '/mini/index\.html$' } | Select-Object -First 1
+            } catch {
+              # The endpoint answered once already; retry briefly if it is busy.
+            }
+            if (-not $mini) { Start-Sleep -Seconds 2 }
+          }
           if (-not $mini) {
             Write-Host '::error::The mini clock window never appeared.'
+            Show-Diagnostics
             exit 1
           }
 
-      - name: Read the suite rows
-        shell: pwsh
-        run: node scripts/check-tray-rows.mjs
-
-      - name: Report failure logs
-        if: failure()
-        shell: pwsh
-        run: |
-          Get-Content dev.log -Tail 80 -ErrorAction SilentlyContinue
-          Get-Content dev.err -Tail 80 -ErrorAction SilentlyContinue
+          node scripts/check-tray-rows.mjs
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::error::The tray rows check failed with exit code $LASTEXITCODE."
+            Show-Diagnostics
+            exit 1
+          }
 
       - name: Stop the app
         if: always()
