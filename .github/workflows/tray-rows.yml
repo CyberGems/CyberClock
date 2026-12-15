@@ -13,8 +13,12 @@ name: Tray rows
 # The check itself: repeated local runs against the mini clock, with the About
 # window already open, print "TRAY mode: native window via icon press",
 # "ABOUT mode: native window", "ICON PASS toggle" and "ICON PASS left click",
-# and pass.
+# and pass. The same job passes on windows-latest.
 on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
