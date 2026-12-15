@@ -710,10 +710,29 @@ pub fn is_portable() -> bool {
     portable_data_dir().is_some()
 }
 
+/// Profile override for the suite's harnesses, from `CYBERCLOCK_USER_DATA_DIR`.
+///
+/// A capture or an end-to-end run must never read or write the profile of the
+/// copy the user has installed. Portable builds already redirect storage with
+/// a marker beside the executable; this variable does the same for a test run
+/// without leaving a marker behind, which is what makes a per-run throwaway
+/// profile possible. Debug builds only, and absolute paths only: a relative
+/// one would silently resolve against the process working directory.
+#[cfg(debug_assertions)]
+fn test_data_dir() -> Option<PathBuf> {
+    let raw = std::env::var_os("CYBERCLOCK_USER_DATA_DIR")?;
+    let path = PathBuf::from(raw);
+    path.is_absolute().then_some(path)
+}
+
 /// Shared local storage root. Installer builds keep the existing per-user
 /// AppConfig location; portable builds keep settings and imported sounds in
 /// a data folder beside the executable.
 pub fn storage_dir(app: &AppHandle) -> PathBuf {
+    #[cfg(debug_assertions)]
+    if let Some(dir) = test_data_dir() {
+        return dir;
+    }
     portable_data_dir().unwrap_or_else(|| {
         app.path()
             .app_config_dir()
@@ -1035,5 +1054,52 @@ mod tests {
         assert!(!still_pending.onboarding_done);
 
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The harness profile override is debug-only and absolute-only.
+    ///
+    /// A relative path would resolve against whatever directory the app was
+    /// started from, so it is rejected instead of being silently adopted.
+    #[cfg(debug_assertions)]
+    #[test]
+    fn the_test_profile_override_accepts_absolute_paths_only() {
+        struct Guard(Option<std::ffi::OsString>);
+        impl Guard {
+            fn set(value: Option<&str>) -> Self {
+                let previous = std::env::var_os("CYBERCLOCK_USER_DATA_DIR");
+                match value {
+                    Some(text) => std::env::set_var("CYBERCLOCK_USER_DATA_DIR", text),
+                    None => std::env::remove_var("CYBERCLOCK_USER_DATA_DIR"),
+                }
+                Guard(previous)
+            }
+        }
+        impl Drop for Guard {
+            fn drop(&mut self) {
+                match self.0.take() {
+                    Some(value) => std::env::set_var("CYBERCLOCK_USER_DATA_DIR", value),
+                    None => std::env::remove_var("CYBERCLOCK_USER_DATA_DIR"),
+                }
+            }
+        }
+
+        let _unset = Guard::set(None);
+        assert_eq!(test_data_dir(), None);
+
+        {
+            let _blank = Guard::set(Some("   "));
+            // A blank value becomes the working directory when converted, and
+            // is not absolute, so it is refused.
+            assert_eq!(test_data_dir(), None);
+        }
+
+        let _relative = Guard::set(Some(r"relative\profile"));
+        assert_eq!(test_data_dir(), None);
+
+        let _absolute = Guard::set(Some(r"C:\temp\cyberclock-e2e"));
+        assert_eq!(
+            test_data_dir(),
+            Some(std::path::PathBuf::from(r"C:\temp\cyberclock-e2e"))
+        );
     }
 }

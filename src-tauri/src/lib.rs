@@ -15,6 +15,56 @@ use tauri_plugin_dialog::DialogExt;
 
 use log::{info, warn};
 
+// ─────────────────────────────────────────────────────────────
+// Test WebView2 arguments
+// ─────────────────────────────────────────────────────────────
+
+/// wry's own default WebView2 arguments.
+///
+/// `additional_browser_args` replaces them instead of appending, so the test
+/// hook has to restore them before adding its own flags.
+const WRY_WEBVIEW2_DEFAULT_ARGS: &str =
+    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection";
+
+/// Extra WebView2 arguments for a test run, from `CYBERCLOCK_TEST_WEBVIEW2_ARGS`.
+///
+/// WebView2 reads `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` on its own, but a
+/// hosted GitHub runner starts the browser without the debugging port even
+/// though the variable reaches this process (see `.github/workflows/tray-rows.yml`).
+/// Passing the flags through the builder is the same core API, so the debug
+/// build accepts them here as an explicit opt-in. Release builds ignore the
+/// variable entirely.
+#[cfg(debug_assertions)]
+fn webview2_browser_args_override() -> Option<String> {
+    let value = std::env::var_os("CYBERCLOCK_TEST_WEBVIEW2_ARGS")?;
+    let text = value.to_string_lossy();
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    Some(format!("{WRY_WEBVIEW2_DEFAULT_ARGS} {trimmed}"))
+}
+
+/// Applies the test WebView2 arguments to any webview window builder.
+///
+/// WebView2 requires every webview of one browser profile to use the same
+/// browser arguments: a window created with a different set fails with
+/// `ERROR_INVALID_STATE` (0x8007139F). Applying the override to the main
+/// window alone would make the mini clock, the tray menu and the floating
+/// widgets unopenable, so every creation site routes through this helper.
+pub type TestWebviewBuilder<'a, M> = tauri::WebviewWindowBuilder<'a, tauri::Wry, M>;
+
+fn apply_test_webview2_args<M>(builder: TestWebviewBuilder<'_, M>) -> TestWebviewBuilder<'_, M>
+where
+    M: tauri::Manager<tauri::Wry>,
+{
+    #[cfg(debug_assertions)]
+    if let Some(args) = webview2_browser_args_override() {
+        return builder.additional_browser_args(&args);
+    }
+    builder
+}
+
 mod settings;
 #[cfg(windows)]
 mod speech;
@@ -1663,7 +1713,7 @@ fn spawn_float_window_with_slot(
         }
     }
 
-    let builder = WebviewWindowBuilder::new(app, &label, url)
+    let builder = apply_test_webview2_args(WebviewWindowBuilder::new(app, &label, url))
         .title(title)
         .inner_size(wide, tall)
         .position(pos_x, pos_y)
@@ -2270,6 +2320,7 @@ async fn load_main_window(app: &AppHandle) -> Result<WebviewWindow, String> {
             .find(|window| window.label == "main")
             .ok_or("Missing Full Mode window configuration")?;
         let window = WebviewWindowBuilder::from_config(app, config)
+            .map(apply_test_webview2_args)
             .and_then(|builder| builder.focused(false).build())
             .map_err(|error| error.to_string())?;
         configure_main_window(&window);
@@ -2371,6 +2422,7 @@ async fn load_auxiliary_window(app: &AppHandle, label: &'static str) -> Option<W
         .iter()
         .find(|window| window.label == label)?;
     match WebviewWindowBuilder::from_config(app, config)
+        .map(apply_test_webview2_args)
         .and_then(|builder| builder.focused(false).build())
     {
         Ok(window) => {
@@ -7169,9 +7221,10 @@ pub fn run() {
             // and whether the variable reached this process at all is the one
             // fact its CI job cannot see from the outside. Logged first, before
             // this setup creates a window, so the line explains the browser
-            // rather than trailing it. The hosted CI runner installs WebView2,
-            // passes this variable through, and still starts the browser without
-            // the port, which is why that job needs a self-hosted runner.
+            // rather than trailing it. A hosted runner starts the browser
+            // without the port even though this variable is present, so
+            // CYBERCLOCK_TEST_WEBVIEW2_ARGS passes the same flags through the
+            // builder instead (see webview2_browser_args_override).
             #[cfg(debug_assertions)]
             match std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS") {
                 Ok(value) if value.contains("remote-debugging-port") => {
@@ -7398,8 +7451,20 @@ pub fn run() {
     // store can be managed BEFORE the config windows are created (the
     // frontend's onInit invokes get_settings as soon as a window loads
     // — managing state inside setup() would be too late and panic).
+    //
+    // Tauri creates the windows declared in tauri.conf.json itself, outside
+    // `apply_test_webview2_args`. Stamp the test arguments into that config so
+    // those windows and the ones the app builds by hand end up with the same
+    // browser arguments; WebView2 rejects a profile whose windows differ.
+    let mut context = tauri::generate_context!();
+    #[cfg(debug_assertions)]
+    if let Some(args) = webview2_browser_args_override() {
+        for window in context.config_mut().app.windows.iter_mut() {
+            window.additional_browser_args = Some(args.clone());
+        }
+    }
     let app = builder
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("error while building tauri application");
     app.manage(init_settings_store(app.handle()));
     // Rotating safety net: snapshot the previous session's settings once
@@ -7672,5 +7737,259 @@ mod backup_zip_external_tests {
         let archive = dir.join("sample.zip");
         write_backup_zip(&archive, &json, &dir.join("alarm-sounds"), &names).unwrap();
         println!("SAMPLE_ARCHIVE={}", archive.display());
+    }
+}
+
+#[cfg(test)]
+mod webview2_args_tests {
+    #[cfg(debug_assertions)]
+    use super::{webview2_browser_args_override, WRY_WEBVIEW2_DEFAULT_ARGS};
+
+    /// Sets and restores the test variable so tests never leak into each other.
+    #[cfg(debug_assertions)]
+    struct ArgsGuard {
+        previous: Option<std::ffi::OsString>,
+    }
+
+    #[cfg(debug_assertions)]
+    impl ArgsGuard {
+        fn set(value: Option<&str>) -> Self {
+            let previous = std::env::var_os("CYBERCLOCK_TEST_WEBVIEW2_ARGS");
+            match value {
+                Some(text) => std::env::set_var("CYBERCLOCK_TEST_WEBVIEW2_ARGS", text),
+                None => std::env::remove_var("CYBERCLOCK_TEST_WEBVIEW2_ARGS"),
+            }
+            Self { previous }
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    impl Drop for ArgsGuard {
+        fn drop(&mut self) {
+            match self.previous.take() {
+                Some(value) => std::env::set_var("CYBERCLOCK_TEST_WEBVIEW2_ARGS", value),
+                None => std::env::remove_var("CYBERCLOCK_TEST_WEBVIEW2_ARGS"),
+            }
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    #[test]
+    fn the_test_arguments_are_inert_until_the_variable_is_set() {
+        let _guard = ArgsGuard::set(None);
+        assert_eq!(webview2_browser_args_override(), None);
+
+        {
+            let _blank = ArgsGuard::set(Some("  \t "));
+            assert_eq!(webview2_browser_args_override(), None);
+        }
+
+        let _args = ArgsGuard::set(Some("--remote-debugging-port=9337"));
+        let value = webview2_browser_args_override().expect("an explicit value is forwarded");
+        // The wry defaults are restored, then the test flag is appended.
+        assert!(value.starts_with(WRY_WEBVIEW2_DEFAULT_ARGS));
+        assert!(value.ends_with("--remote-debugging-port=9337"));
+    }
+
+    /// The constant above must match the wry source that compiled, otherwise the
+    /// desktop E2E would silently disable features the shipped build keeps.
+    ///
+    /// Reading the dependency source is the guard: a wry upgrade that changes
+    /// its default arguments fails here until the constant is updated.
+    #[cfg(debug_assertions)]
+    #[test]
+    fn the_webview2_default_arguments_match_the_wry_source() {
+        /// `name = "wry"` followed by its version in Cargo.lock.
+        fn locked_wry_version(lockfile: &str) -> Option<String> {
+            let mut in_wry = false;
+            for line in lockfile.lines() {
+                let line = line.trim();
+                if line.starts_with("name = ") {
+                    in_wry = line == r#"name = "wry""#;
+                } else if in_wry && line.starts_with("version = ") {
+                    return Some(
+                        line.trim_start_matches("version = ")
+                            .trim_matches('"')
+                            .to_string(),
+                    );
+                }
+            }
+            None
+        }
+
+        let manifest_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let lockfile = std::fs::read_to_string(manifest_dir.join("Cargo.lock"))
+            .expect("Cargo.lock sits next to the crate manifest");
+        let version = locked_wry_version(&lockfile).expect("wry is a locked dependency");
+
+        // The registry checkout of exactly that version, wherever CARGO_HOME is.
+        let cargo_home = std::env::var_os("CARGO_HOME")
+            .map(std::path::PathBuf::from)
+            .or_else(|| {
+                std::env::var_os("USERPROFILE")
+                    .or_else(|| std::env::var_os("HOME"))
+                    .map(|home| std::path::PathBuf::from(home).join(".cargo"))
+            })
+            .expect("a cargo home is resolvable");
+        let registry = cargo_home.join("registry").join("src");
+        let mut source = None;
+        for index in std::fs::read_dir(&registry).into_iter().flatten().flatten() {
+            let candidate = index
+                .path()
+                .join(format!("wry-{version}"))
+                .join("src")
+                .join("webview2")
+                .join("mod.rs");
+            if candidate.is_file() {
+                source = Some(candidate);
+                break;
+            }
+        }
+        let Some(source) = source else {
+            // A vendored or offline build has no registry checkout to compare
+            // against; skipping is honest, asserting on a guess is not.
+            eprintln!(
+                "skipping: wry-{version} source not found under {}",
+                registry.display()
+            );
+            return;
+        };
+
+        let text = std::fs::read_to_string(&source).expect("the wry source is readable");
+        let expected = format!("let default_args = \"{WRY_WEBVIEW2_DEFAULT_ARGS}\";");
+        assert!(
+            text.contains(&expected),
+            "wry-{version} no longer uses {WRY_WEBVIEW2_DEFAULT_ARGS} as its default WebView2 arguments; update WRY_WEBVIEW2_DEFAULT_ARGS"
+        );
+    }
+
+    /// WebView2 refuses a second window with different browser arguments
+    /// (`ERROR_INVALID_STATE`, 0x8007139F), so every creation site must route
+    /// through `apply_test_webview2_args`. Missing one is what made the aux
+    /// windows unopenable under the test hook in the sister app.
+    #[test]
+    fn every_webview_creation_site_applies_the_test_arguments() {
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut sites = 0;
+        for entry in std::fs::read_dir(&src).expect("the source tree is readable") {
+            let path = entry.expect("a source entry").path();
+            if path.extension().and_then(|value| value.to_str()) != Some("rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).expect("a source file is readable");
+            // This test names the constructors itself; scanning its own body
+            // would flag it. Only production code is checked.
+            let production = text.split("#[cfg(test)]").next().unwrap_or(&text);
+            for (index, line) in production.lines().enumerate() {
+                if !line.contains("WebviewWindowBuilder::new(")
+                    && !line.contains("WebviewWindowBuilder::from_config(")
+                {
+                    continue;
+                }
+                sites += 1;
+                // The helper either wraps the call or is applied to the builder
+                // a few lines later, so the window covers the creation
+                // expression plus the next few lines.
+                let window: Vec<&str> = production
+                    .lines()
+                    .skip(index.saturating_sub(1))
+                    .take(8)
+                    .collect();
+                assert!(
+                    window
+                        .iter()
+                        .any(|line| line.contains("apply_test_webview2_args")),
+                    "{}:{} creates a webview without apply_test_webview2_args, so the test hook would open it with different browser arguments",
+                    path.file_name().unwrap_or_default().to_string_lossy(),
+                    index + 1
+                );
+            }
+        }
+        assert!(
+            sites >= 3,
+            "expected every webview creation site to be scanned, found {sites}"
+        );
+    }
+
+    /// The mirror of the guard above: no window may set browser arguments by
+    /// itself.
+    ///
+    /// `apply_test_webview2_args` is the single place that decides them. A
+    /// direct `additional_browser_args` call would reopen the same
+    /// `ERROR_INVALID_STATE` failure from the other side, and it also replaces
+    /// the wry defaults, so the window would run a different feature set.
+    #[test]
+    fn no_webview_sets_browser_arguments_outside_the_helper() {
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+
+        /// Line range of `fn <name>`, from its `fn` keyword to its closing brace.
+        fn function_range<'a>(lines: &[&'a str], name: &str) -> Option<(usize, usize)> {
+            let start = lines
+                .iter()
+                .position(|line| line.contains(&format!("fn {name}")))?;
+            let mut depth = 0isize;
+            let mut opened = false;
+            for (offset, line) in lines.iter().enumerate().skip(start) {
+                for ch in line.chars() {
+                    match ch {
+                        '{' => {
+                            depth += 1;
+                            opened = true;
+                        }
+                        '}' => depth -= 1,
+                        _ => {}
+                    }
+                }
+                if opened && depth == 0 {
+                    return Some((start, offset));
+                }
+            }
+            None
+        }
+
+        // The helper is defined in this file; its range is resolved once, so a
+        // rename or a move fails loudly instead of silently allowing nothing.
+        let own_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("src")
+            .join("lib.rs");
+        let own = std::fs::read_to_string(&own_path).expect("lib.rs is readable");
+        let own_production = own.split("#[cfg(test)]").next().unwrap_or(&own);
+        let own_lines: Vec<&str> = own_production.lines().collect();
+        let helper = function_range(&own_lines, "apply_test_webview2_args")
+            .expect("apply_test_webview2_args must exist; update this guard if it was renamed");
+
+        let mut offenders = Vec::new();
+        for entry in std::fs::read_dir(&src).expect("the source tree is readable") {
+            let path = entry.expect("a source entry").path();
+            if path.extension().and_then(|value| value.to_str()) != Some("rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).expect("a source file is readable");
+            let production = text.split("#[cfg(test)]").next().unwrap_or(&text);
+            let is_own_file = path == own_path;
+            for (index, line) in production.lines().enumerate() {
+                // Doc comments describe the API; they do not call it.
+                let trimmed = line.trim_start();
+                if trimmed.starts_with("///") || trimmed.starts_with("//") {
+                    continue;
+                }
+                if !line.contains(".additional_browser_args(") {
+                    continue;
+                }
+                if is_own_file && index >= helper.0 && index <= helper.1 {
+                    continue;
+                }
+                offenders.push(format!(
+                    "{}:{}",
+                    path.file_name().unwrap_or_default().to_string_lossy(),
+                    index + 1
+                ));
+            }
+        }
+        assert!(
+            offenders.is_empty(),
+            "these lines set browser arguments outside apply_test_webview2_args: {}",
+            offenders.join(", ")
+        );
     }
 }
