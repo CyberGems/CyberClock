@@ -125,7 +125,7 @@ async function connect(url) {
   return new Session(socket)
 }
 
-async function waitVersion(timeoutMs = 45000) {
+async function waitVersion(timeoutMs = 900000) {
   const started = Date.now()
   for (;;) {
     try {
@@ -176,10 +176,17 @@ function launch() {
   // header is not a valid URL"); the dev server path is what the repo's own
   // tray check drives, so captures launch through it and size windows over
   // the bridge like the app does.
+  //
+  // CYBERCLOCK_TEST_WEBVIEW2_ARGS exists because a hosted runner starts
+  // WebView2 without the port even when WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
+  // reaches the process; the builder hook does work there. The wait below
+  // covers a cold `tauri dev` build on CI, where the port only appears after
+  // cargo compiles the app.
   const env = {
     ...process.env,
-    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`,
+    CYBERCLOCK_TEST_WEBVIEW2_ARGS: `--remote-debugging-port=${PORT}`,
   }
+  delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
   devChild = spawn('cmd.exe', ['/c', 'npm run dev'], { cwd: root, detached: true, stdio: 'ignore', env })
   devChild.unref()
   return devChild
@@ -264,7 +271,7 @@ async function captureMain(lang, outDir, manifest, webpOut) {
   launch()
   await waitVersion()
   const session = await attach('main/index.html')
-  await waitForDocument(session, 'document.readyState === "complete"', 'the main window load')
+  await waitForDocument(session, 'document.readyState === "complete" && !!window.__TAURI__', 'the main window load')
   // The published pair is a fixed size, so force it instead of trusting the
   // work-area placement of each capture machine.
   await session.evaluate(`window.__TAURI__.core.invoke('set_window_size', { width: ${PUBLISH.main.width}, height: ${PUBLISH.main.height} })`)
