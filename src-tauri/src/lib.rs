@@ -7236,6 +7236,10 @@ pub fn run() {
                 ),
                 Err(_) => warn!("debug: WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS is not set"),
             }
+            #[cfg(debug_assertions)]
+            if let Some(value) = webview2_browser_args_override() {
+                info!("debug: WebView2 test browser arguments {:?}", value);
+            }
             // Setup tray icon
             setup_tray(app.handle())?;
 
