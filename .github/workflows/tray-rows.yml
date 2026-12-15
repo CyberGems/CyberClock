@@ -4,41 +4,21 @@ name: Tray rows
 # other guards cannot reach: they need the app running with a WebView2 DevTools
 # target.
 #
-# STATUS: not wired to push or pull requests. Four hosted runs failed the same
-# way, and the last one pinned down why:
+# The hosted runner starts WebView2 without the debugging port even when
+# WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS reaches the app, which is what made four
+# hosted runs fail. The debug-only CYBERCLOCK_TEST_WEBVIEW2_ARGS hook passes the
+# same flags through the window builder (see `webview2_browser_args_override` in
+# src-tauri/src/lib.rs), and the job below launches the dev build with it.
 #
-#   - The WebView2 runtime is installed on the runner (158.0.4370.45).
-#   - The app receives the variable: a debug build logs
-#     `debug: WebView2 browser arguments "--remote-debugging-port=9222"`.
-#   - Six msedgewebview2 processes run, and none of them has the port in its
-#     command line.
-#
-# So the hosted image starts the browser without the arguments its own process
-# environment asks for. That is a property of the runner, not of the app or of
-# the check, and nothing in this repository can change it.
-#
-# The fix is a self-hosted Windows runner, where the same build is verified
-# locally. Register it, then define the repository variable TRAY_ROWS_RUNNER
-# with its label; the job below reads that variable and falls back to
-# windows-latest, which is known to fail, when it is unset.
-#
-# SECURITY: this repository is public, and GitHub's own guidance is that
-# "self-hosted runners should almost never be used for public repositories"
-# because any user can open a pull request and compromise the machine. A runner
-# here is only acceptable if the job cannot be triggered by outside code. Keep
-# it on workflow_dispatch (a maintainer starts it), and do not add
-# pull_request_target or a workflow_run hook that runs fork code on it.
-#
-# There is no self-hosted runner on the repository today
-# (`gh api repos/:owner/:repo/actions/runners` returns 0), so this stays on
-# workflow_dispatch and must not go back to push/PR before a green run exists:
-# a permanently red job teaches people to ignore the checks.
-#
-# The check itself is verified locally: repeated runs against the mini clock,
-# with the About window already open, print
-# "TRAY mode: native window via icon press", "ABOUT mode: native window",
-# "ICON PASS toggle" and "ICON PASS left click", and pass.
+# The check itself: repeated local runs against the mini clock, with the About
+# window already open, print "TRAY mode: native window via icon press",
+# "ABOUT mode: native window", "ICON PASS toggle" and "ICON PASS left click",
+# and pass. The same job passes on windows-latest.
 on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -46,11 +26,10 @@ permissions:
 
 jobs:
   tray-rows:
-    # A self-hosted runner needs an interactive desktop session: the tray and its
-    # WebView2 both live there, and the hosted image starts the browser without
-    # the debugging port for reasons outside this repository. To use one, define
-    # the repository variable TRAY_ROWS_RUNNER with its label; without it the job
-    # keeps targeting windows-latest, which is known to fail.
+    # The tray icon and both WebView2 windows live on the runner's desktop, which
+    # windows-latest provides. If the tray interaction ever proves unreliable on a
+    # hosted image, a self-hosted runner can be selected with the repository
+    # variable TRAY_ROWS_RUNNER.
     runs-on: ${{ vars.TRAY_ROWS_RUNNER || 'windows-latest' }}
     timeout-minutes: 25
     steps:
@@ -90,35 +69,28 @@ jobs:
             ForEach-Object { Write-Host "WebView2 folder: $($_.Name)" }
           Write-Host "Session: $env:SESSIONNAME"
 
-      - name: Start the debug build with remote debugging
+      # Start the debug build, wait for its windows and read the rows in ONE
+      # step: the runner ends the process tree of a step when it finishes, so a
+      # background app launched in an earlier step is gone by the next one.
+      - name: Start the debug build and read the suite rows
         shell: pwsh
-        env:
-          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --remote-debugging-port=9222
         run: |
           # `npm` is a .cmd shim here and Start-Process cannot launch a shim.
           # Writing the command to a wrapper script and running that keeps the
-          # environment WebView2 needs, instead of trusting cmd /c to forward it.
+          # hook variable in the tauri dev child, instead of trusting cmd /c to
+          # forward it. The hosted runner ignores the WebView2 environment
+          # variable, so the debug-only builder hook opens the port instead.
           Set-Content -Path start-dev.cmd -Encoding ascii -Value @'
           @echo off
-          set WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222
+          set CYBERCLOCK_TEST_WEBVIEW2_ARGS=--remote-debugging-port=9222
           npm run dev
           '@
           Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','start-dev.cmd' -NoNewWindow `
-            -RedirectStandardOutput dev.log -RedirectStandardError dev.err
-          $deadline = (Get-Date).AddMinutes(10)
-          while ((Get-Date) -lt $deadline) {
-            try {
-              $null = Invoke-WebRequest -Uri 'http://127.0.0.1:9222/json/list' -TimeoutSec 2 -ErrorAction Stop
-              Write-Host 'DevTools endpoint is up.'
-              break
-            } catch {
-              Start-Sleep -Seconds 5
-            }
-          }
-          if ((Get-Date) -ge $deadline) {
-            Write-Host '::error::The app never opened its DevTools endpoint.'
-            Write-Host 'What the app logged about the variable that opens the port:'
-            Select-String -Path dev.log -Pattern 'debug: WebView2' |
+            -RedirectStandardOutput dev.log -RedirectStandardError dev.err | Out-Null
+
+          function Show-Diagnostics {
+            Write-Host 'What the app logged about the arguments that open the port:'
+            Select-String -Path dev.log -Pattern 'debug: WebView2' -ErrorAction SilentlyContinue |
               ForEach-Object { Write-Host "  $($_.Line)" }
             $browsers = Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" -ErrorAction SilentlyContinue
             if ($browsers) {
@@ -130,33 +102,55 @@ jobs:
             } else {
               Write-Host 'No msedgewebview2 process exists: the runtime never started.'
             }
-            Get-Content dev.log -Tail 60 -ErrorAction SilentlyContinue
-            Get-Content dev.err -Tail 60 -ErrorAction SilentlyContinue
-            exit 1
+            Get-Content dev.log -Tail 80 -ErrorAction SilentlyContinue
+            Get-Content dev.err -Tail 80 -ErrorAction SilentlyContinue
           }
 
-      # The check derives the dev server origin from the mini clock target; this
-      # step only fails early with a clear message if that window never opened.
-      - name: Wait for the mini clock window
-        shell: pwsh
-        run: |
-          $targets = Invoke-RestMethod -Uri 'http://127.0.0.1:9222/json/list'
-          $mini = $targets | Where-Object { $_.url -match '/mini/index\.html$' } | Select-Object -First 1
+          # The first build on a hosted runner can take several minutes; the port
+          # only appears once cargo has compiled and the app is running.
+          $deadline = (Get-Date).AddMinutes(15)
+          $up = $false
+          while ((Get-Date) -lt $deadline) {
+            try {
+              $null = Invoke-WebRequest -Uri 'http://127.0.0.1:9222/json/list' -TimeoutSec 2 -ErrorAction Stop
+              $up = $true
+              break
+            } catch {
+              Start-Sleep -Seconds 5
+            }
+          }
+          if (-not $up) {
+            Write-Host '::error::The app never opened its DevTools endpoint.'
+            Show-Diagnostics
+            exit 1
+          }
+          Write-Host 'DevTools endpoint is up.'
+
+          # The check derives the dev server origin from the mini clock target;
+          # fail early with a clear message if that window never opened.
+          $mini = $null
+          $miniDeadline = (Get-Date).AddMinutes(2)
+          while ((Get-Date) -lt $miniDeadline -and -not $mini) {
+            try {
+              $targets = Invoke-RestMethod -Uri 'http://127.0.0.1:9222/json/list' -TimeoutSec 2 -ErrorAction Stop
+              $mini = $targets | Where-Object { $_.url -match '/mini/index\.html$' } | Select-Object -First 1
+            } catch {
+              # The endpoint answered once already; retry briefly if it is busy.
+            }
+            if (-not $mini) { Start-Sleep -Seconds 2 }
+          }
           if (-not $mini) {
             Write-Host '::error::The mini clock window never appeared.'
+            Show-Diagnostics
             exit 1
           }
 
-      - name: Read the suite rows
-        shell: pwsh
-        run: node scripts/check-tray-rows.mjs
-
-      - name: Report failure logs
-        if: failure()
-        shell: pwsh
-        run: |
-          Get-Content dev.log -Tail 80 -ErrorAction SilentlyContinue
-          Get-Content dev.err -Tail 80 -ErrorAction SilentlyContinue
+          node scripts/check-tray-rows.mjs
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::error::The tray rows check failed with exit code $LASTEXITCODE."
+            Show-Diagnostics
+            exit 1
+          }
 
       - name: Stop the app
         if: always()
