@@ -61,6 +61,52 @@
         return form[category] ?? form.other ?? form.one ?? Object.values(form)[0];
     }
 
+    /**
+     * Translate `key` for one language, interpolating `{name}` placeholders.
+     *
+     * With `{ count }` the engine resolves the `_<category>` family through
+     * `Intl.PluralRules` for that language, so a language that marks 0 as
+     * `one` (French, Portuguese) gets its own form instead of an English-style
+     * `count === 1`.
+     */
+    function translateInLang(lang, key, vars = {}) {
+        const catalog = LOCALES[lang] || LOCALES[DEFAULT_LANGUAGE] || {};
+
+        // Counted key: prefer the family form for this language.
+        let value;
+        if (typeof vars.count === "number") {
+            const hasFamily = catalog[`${key}_other`] !== undefined || catalog[`${key}_one`] !== undefined;
+            if (hasFamily) {
+                value = selectPlural(
+                    {
+                        one: catalog[`${key}_one`],
+                        many: catalog[`${key}_many`],
+                        other: catalog[`${key}_other`]
+                    },
+                    vars.count,
+                    lang
+                );
+            }
+        }
+
+        // Lookup key, fallback to the default dictionary, then to the key itself
+        if (value === undefined) {
+            value = catalog[key] ?? LOCALES[DEFAULT_LANGUAGE]?.[key] ?? key;
+        }
+
+        if (Array.isArray(value)) {
+            return value;
+        }
+
+        // String interpolation of {variable}
+        if (typeof value === "string") {
+            Object.keys(vars).forEach(vKey => {
+                value = value.replace(new RegExp(`{${vKey}}`, 'g'), vars[vKey]);
+            });
+        }
+        return value;
+    }
+
     window.ccI18n = {
         LOCALES,
 
@@ -104,52 +150,19 @@
             return legacy ? `${base} ${legacy[1]}` : stored;
         },
 
+        t: (key, vars = {}) => translateInLang(getEffectiveLang(), key, vars),
+
         /**
-         * Translate `key`, interpolating `{name}` placeholders.
-         *
-         * With `{ count }` the engine resolves the `_<category>` family through
-         * `Intl.PluralRules` for the active language, so a language that marks
-         * 0 as `one` (French, Portuguese) gets its own form instead of an
-         * English-style `count === 1`.
+         * Same as `t`, for a preview of one language that must not switch the
+         * whole UI (the voice test reads its sentence in the tested language).
          */
-        t: (key, vars = {}) => {
-            const lang = getEffectiveLang();
-            const catalog = LOCALES[lang] || LOCALES[DEFAULT_LANGUAGE] || {};
-
-            // Counted key: prefer the family form for this language.
-            let value;
-            if (typeof vars.count === "number") {
-                const hasFamily = catalog[`${key}_other`] !== undefined || catalog[`${key}_one`] !== undefined;
-                if (hasFamily) {
-                    value = selectPlural(
-                        {
-                            one: catalog[`${key}_one`],
-                            many: catalog[`${key}_many`],
-                            other: catalog[`${key}_other`]
-                        },
-                        vars.count,
-                        lang
-                    );
-                }
-            }
-
-            // Lookup key, fallback to the default dictionary, then to the key itself
-            if (value === undefined) {
-                value = catalog[key] ?? LOCALES[DEFAULT_LANGUAGE]?.[key] ?? key;
-            }
-
-            if (Array.isArray(value)) {
-                return value;
-            }
-
-            // String interpolation of {variable}
-            if (typeof value === "string") {
-                Object.keys(vars).forEach(vKey => {
-                    value = value.replace(new RegExp(`{${vKey}}`, 'g'), vars[vKey]);
-                });
-            }
-            return value;
-        },
+        tIn: (lang, key, vars = {}) => translateInLang(
+            !lang || lang === AUTO
+                ? getEffectiveLang()
+                : (registry.normalizeLanguage(lang) || DEFAULT_LANGUAGE),
+            key,
+            vars
+        ),
 
         apply: function (root = document) {
             // Translate textContent

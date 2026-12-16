@@ -87,51 +87,46 @@
     }
 
     function formatAnnouncementText(hour, minute, lang, style) {
-        // Preview a specific language: the engine normally reads the setting,
-        // but the voice test can pass one explicitly.
-        const restore = window.ccI18n ? window.ccI18n.getLang() : null;
-        if (window.ccI18n && lang && lang !== "auto" && lang !== restore) {
-            window.ccI18n.setLang(lang);
+        // Preview a specific language without switching the whole interface:
+        // tIn reads one catalog, so no languageChanged listener fires and the
+        // open views are not re-rendered in a language the user did not pick.
+        const preview = (key, vars) => !window.ccI18n
+            ? key
+            : (lang && lang !== "auto" ? window.ccI18n.tIn(lang, key, vars) : speak(key, vars));
+
+        const h24 = hour;
+        const m = minute;
+        const hStr = String(h24).padStart(2, "0");
+        const mStr = String(m).padStart(2, "0");
+
+        if (style === "cyber") {
+            return preview("voice.speak.cyber", { hour: hStr, minute: mStr });
         }
-        try {
-            const h24 = hour;
-            const m = minute;
-            const hStr = String(h24).padStart(2, "0");
-            const mStr = String(m).padStart(2, "0");
 
-            if (style === "cyber") {
-                return speak("voice.speak.cyber", { hour: hStr, minute: mStr });
-            }
+        let h12 = h24 % 12;
+        if (h12 === 0) h12 = 12;
 
-            let h12 = h24 % 12;
-            if (h12 === 0) h12 = 12;
-
-            if (style === "concise") {
-                if (m === 0) return speak("voice.speak.conciseOclock", { hour: h12 });
-                if (m < 10) return speak("voice.speak.conciseOh", { hour: h12, minute: m });
-                return speak("voice.speak.concise", { hour: h12, minute: m });
-            }
-
-            // Natural sentence: the day bucket picks the wording, and "one"
-            // gets its own form because Spanish and the Romance languages
-            // say "es la una" rather than "son las 1".
-            const bucket = h24 < 12 ? "Morning" : h24 < 19 ? "Afternoon" : "Evening";
-            const minuteKey = m === 0 ? "minuteOclock"
-                : m === 15 ? "minuteQuarter"
-                : m === 30 ? "minuteHalf"
-                : m === 45 ? "minuteThreeQuarters"
-                : m < 10 ? "minuteLow"
-                : "minute";
-            const minuteText = speak(`voice.speak.${minuteKey}`, { minute: m });
-            const template = h12 === 1
-                ? `voice.speak.naturalOne${bucket}`
-                : `voice.speak.natural${bucket}`;
-            return speak(template, { hour: h12, minute: minuteText });
-        } finally {
-            if (window.ccI18n && restore !== null && lang && lang !== "auto" && lang !== restore) {
-                window.ccI18n.setLang(restore);
-            }
+        if (style === "concise") {
+            if (m === 0) return preview("voice.speak.conciseOclock", { hour: h12 });
+            if (m < 10) return preview("voice.speak.conciseOh", { hour: h12, minute: m });
+            return preview("voice.speak.concise", { hour: h12, minute: m });
         }
+
+        // Natural sentence: the day bucket picks the wording, and "one"
+        // gets its own form because Spanish and the Romance languages
+        // say "es la una" rather than "son las 1".
+        const bucket = h24 < 12 ? "Morning" : h24 < 19 ? "Afternoon" : "Evening";
+        const minuteKey = m === 0 ? "minuteOclock"
+            : m === 15 ? "minuteQuarter"
+            : m === 30 ? "minuteHalf"
+            : m === 45 ? "minuteThreeQuarters"
+            : m < 10 ? "minuteLow"
+            : "minute";
+        const minuteText = preview(`voice.speak.${minuteKey}`, { minute: m });
+        const template = h12 === 1
+            ? `voice.speak.naturalOne${bucket}`
+            : `voice.speak.natural${bucket}`;
+        return preview(template, { hour: h12, minute: minuteText });
     }
 
     let announceGen = 0;
