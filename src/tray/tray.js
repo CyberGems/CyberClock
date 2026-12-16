@@ -319,6 +319,7 @@
                 window.cc.saveSettings({ audioMuted: next });
             }
         });
+        window.ccI18n.apply(document);
     }
 
     // Click-through submenu: one independent toggle per window. The mini
