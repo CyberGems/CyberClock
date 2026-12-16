@@ -462,6 +462,7 @@
             document.getElementById("float-prog").hidden = timerIdle();
         }
         applyTexts();
+        window.ccI18n.apply(document);
         if (KIND === "sw") swPaint(); else tPaint();
         syncSize(true);
         syncIdleState();

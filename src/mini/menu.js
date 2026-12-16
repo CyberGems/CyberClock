@@ -2034,6 +2034,10 @@
         window.cc.onSettingsUpdated((cfg) => {
             if (cfg) {
                 currentCfg = Object.assign(currentCfg || {}, cfg);
+                if (window.ccI18n) {
+                    window.ccI18n.setLang(cfg.language || "auto");
+                    window.ccI18n.apply(document);
+                }
                 const collapseOn = cfg.miniCollapseDate === true;
                 updateLayoutButtons(collapseOn ? "inline" : (cfg.miniLayout || "stacked"));
                 syncStackedLock(collapseOn);

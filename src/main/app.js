@@ -2508,12 +2508,14 @@
         if (typeof updateClockDriftBanner === "function") updateClockDriftBanner(s);
         if (typeof renderTimeSyncSettings === "function") renderTimeSyncSettings();
 
+        // Apply the language before rebuilding the selectors: the "system
+        // default" option is created with the language active at that moment.
+        window.ccI18n.setLang(s.language || "auto");
         window.ccI18n.populateLanguageSelects(document);
         const langEl = document.getElementById("s-lang");
         if (langEl) langEl.value = s.language || "auto";
         const displayNameEl = document.getElementById("s-display-name");
         if (displayNameEl) displayNameEl.value = s.displayName || "";
-        window.ccI18n.setLang(s.language || "auto");
         window.ccI18n.apply(document);
         labelSettingsControls();
         syncOnboardingControls();
@@ -10471,7 +10473,9 @@
     });
 
     window.ccI18n.onChange(() => {
-        settingsSearch.refresh();
+        // setLang notifies before the caller re-applies the catalog to the DOM;
+        // refresh the search index after that pass so it indexes the new labels.
+        queueMicrotask(() => settingsSearch.refresh());
         updateDialDesignUI(cfg.clockDesign || 1);
         renderUpdateNotice();
         // Views built by script do not re-render on their own: the alarm
