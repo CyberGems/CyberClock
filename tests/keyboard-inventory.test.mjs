@@ -22,6 +22,7 @@ const INVENTORY = [
   { chord: 'Ctrl+F', scope: 'focus settings search', source: appJs, anchors: ['event.key.toLowerCase() === "f"', 'settingsSearch.focus()'] },
   { chord: 'Ctrl+F', scope: 'focus settings search (search module)', source: settingsSearch, anchors: ['event.key.toLowerCase() === "f"', 'focus()'] },
   { chord: 'Escape', scope: 'close Settings', source: appJs, anchors: ['if (!overlay.classList.contains("open")', 'closeSettings()'] },
+  { chord: 'Tab trap', scope: 'Settings focus trap (CK-KB-002)', source: appJs, anchors: ['if (e.key !== "Tab" || e.defaultPrevented || e.isComposing) return;', 'if (!active || !overlay.contains(active))', '(e.shiftKey ? last : first).focus();'] },
   { chord: 'Escape (layered)', scope: 'clear settings query first', source: settingsSearch, anchors: ['event.key === "Escape" && input.value', 'reset(); focus()'] },
   { chord: 'Focus restore', scope: 'Settings close returns focus to opener (CK-KB-001)', source: appJs, anchors: ['settingsReturnFocus = active;', 'if (returnFocus && returnFocus.isConnected) returnFocus.focus();'] },
   { chord: 'Arrows/Home/End', scope: 'settings tablist navigation', source: appJs, anchors: ['const ARROW_NAV_ACTIONS', 'group.buttons[next].focus()'] },

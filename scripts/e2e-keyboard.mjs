@@ -297,6 +297,7 @@ const KEY = {
   End: { key: 'End', code: 'End', windowsVirtualKeyCode: 35, nativeVirtualKeyCode: 35 },
   CtrlComma: { key: ',', code: 'Comma', text: ',', windowsVirtualKeyCode: 188, nativeVirtualKeyCode: 188, modifiers: 2 },
   CtrlF: { key: 'f', code: 'KeyF', text: 'f', windowsVirtualKeyCode: 70, nativeVirtualKeyCode: 70, modifiers: 2 },
+  ShiftTab: { key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9, modifiers: 8 },
   AltM: { key: 'm', code: 'KeyM', text: 'm', windowsVirtualKeyCode: 77, nativeVirtualKeyCode: 77, modifiers: 1 },
   AltC: { key: 'c', code: 'KeyC', text: 'c', windowsVirtualKeyCode: 67, nativeVirtualKeyCode: 67, modifiers: 1 },
 };
@@ -393,6 +394,59 @@ async function exerciseKeyboardFlow(profile, port) {
       'Settings to open with Ctrl+,', 15000, 150,
     );
     await waitActiveId(session, 's-search-input', 'Settings search to take focus on open');
+
+    // Tab trap (CK-KB-002): Tab at the last overlay control wraps to the
+    // first, Shift+Tab at the first wraps to the last; focus never leaves.
+    const edgeIds = await session.evaluate(`
+      (() => {
+        const overlay = document.getElementById('s-overlay');
+        const focusables = [...overlay.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        )].filter((el) => el.getClientRects().length > 0);
+        if (focusables.length < 2) return null;
+        const describe = (el) => el.id || el.dataset?.stab || el.className || el.tagName;
+        focusables[focusables.length - 1].focus();
+        return {
+          first: describe(focusables[0]),
+          last: describe(focusables[focusables.length - 1]),
+          focusedIsLast: document.activeElement === focusables[focusables.length - 1],
+        };
+      })()
+    `);
+    assert(edgeIds?.focusedIsLast === true, `settings trap setup failed: ${JSON.stringify(edgeIds)}`);
+    await press(session, { key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 });
+    const afterTabWrap = await session.evaluate(`
+      (() => {
+        const overlay = document.getElementById('s-overlay');
+        const focusables = [...overlay.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        )].filter((el) => el.getClientRects().length > 0);
+        return {
+          inside: overlay.contains(document.activeElement),
+          isFirst: document.activeElement === focusables[0],
+          desc: document.activeElement?.id || document.activeElement?.dataset?.stab || '',
+        };
+      })()
+    `);
+    assert(afterTabWrap.inside === true && afterTabWrap.isFirst === true,
+      `Tab at the last settings control should wrap to the first, got ${JSON.stringify(afterTabWrap)}`);
+    await press(session, KEY.ShiftTab);
+    const afterShiftTabWrap = await session.evaluate(`
+      (() => {
+        const overlay = document.getElementById('s-overlay');
+        const focusables = [...overlay.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        )].filter((el) => el.getClientRects().length > 0);
+        return {
+          inside: overlay.contains(document.activeElement),
+          isLast: document.activeElement === focusables[focusables.length - 1],
+          desc: document.activeElement?.id || document.activeElement?.dataset?.stab || '',
+        };
+      })()
+    `);
+    assert(afterShiftTabWrap.inside === true && afterShiftTabWrap.isLast === true,
+      `Shift+Tab at the first settings control should wrap to the last, got ${JSON.stringify(afterShiftTabWrap)}`);
+    console.log('[keyboard-e2e] settings Tab trap wrapped at both edges');
 
     const tabMove = await session.evaluate(`
       (() => {
