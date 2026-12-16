@@ -112,23 +112,26 @@ test('Escape closes Settings, while Enter, handled keys and open selects do not'
     const start = app.indexOf('    // Escape closes Settings;');
     const end = app.indexOf('    // Space toggles', start);
     assert.ok(start >= 0 && end > start);
-    let listener, closed = 0, open = true;
+    const listeners = [];
+    let closed = 0, open = true;
     vm.runInNewContext(app.slice(start, end), {
         document: {
-            addEventListener: (_, fn) => { listener = fn; },
+            addEventListener: (_, fn) => { listeners.push(fn); },
             getElementById: () => ({ classList: { contains: () => open } }),
         },
         closeSettings: () => { closed++; },
     });
+    assert.ok(listeners.length >= 2, 'expected the Escape handler and the Tab trap in this block');
     const event = (key, extra = {}) => ({ key, target: { closest: () => null }, preventDefault() {}, ...extra });
-    listener(event('Enter'));
-    listener(event('Escape', { defaultPrevented: true }));
-    listener(event('Escape', { isComposing: true }));
-    listener(event('Escape', { target: { closest: () => ({}) } }));
+    const dispatch = (e) => { for (const fn of listeners) fn(e); };
+    dispatch(event('Enter'));
+    dispatch(event('Escape', { defaultPrevented: true }));
+    dispatch(event('Escape', { isComposing: true }));
+    dispatch(event('Escape', { target: { closest: () => ({}) } }));
     assert.equal(closed, 0);
-    listener(event('Escape'));
+    dispatch(event('Escape'));
     assert.equal(closed, 1);
     open = false;
-    listener(event('Escape'));
+    dispatch(event('Escape'));
     assert.equal(closed, 1);
 });

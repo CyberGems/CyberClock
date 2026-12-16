@@ -7847,6 +7847,33 @@
         closeSettings();
     });
 
+    // Tab trap while Settings is open (CK-KB-002): the background behind the
+    // overlay is not inert (view inert states belong to navigation), so the
+    // trap wraps focus at the overlay edges and pulls stray focus back in.
+    document.addEventListener("keydown", (e) => {
+        if (e.key !== "Tab" || e.defaultPrevented || e.isComposing) return;
+        const overlay = document.getElementById("s-overlay");
+        if (!overlay.classList.contains("open")) return;
+        if (e.target.closest?.("select:open")) return;
+        const focusables = [...overlay.querySelectorAll(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        )].filter((el) => el.getClientRects().length > 0);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        if (!active || !overlay.contains(active)) {
+            e.preventDefault();
+            (e.shiftKey ? last : first).focus();
+        } else if (e.shiftKey && active === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && active === last) {
+            e.preventDefault();
+            first.focus();
+        }
+    });
+
     // Space toggles play/pause while the Relax view is active. Skips
     // editable controls so typing (e.g. clock name) never triggers it.
     document.addEventListener("keydown", (e) => {
