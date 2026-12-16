@@ -718,7 +718,8 @@ fn maybe_schedule_tray_pin_after_onboarding(
 
 #[tauri::command]
 fn save_settings(app: AppHandle, settings: AppSettings) -> Result<AppSettings, String> {
-    let was_onboarding_done = load_settings(&app).onboarding_done;
+    let previous = load_settings(&app);
+    let was_onboarding_done = previous.onboarding_done;
     set_auto_update(settings.auto_update);
     EDGE_LIMITS_ENABLED.store(settings.mini_edge_limits, Ordering::Release);
     persist(&app, &settings)?;
@@ -733,6 +734,9 @@ fn save_settings(app: AppHandle, settings: AppSettings) -> Result<AppSettings, S
         restore_fullscreen_hidden_windows(&app);
     }
     let saved = load_settings(&app);
+    if saved.language != previous.language {
+        refresh_auxiliary_language(&app, &saved.language);
+    }
     maybe_schedule_tray_pin_after_onboarding(&app, was_onboarding_done, &saved);
     Ok(saved)
 }
@@ -742,7 +746,8 @@ fn save_settings(app: AppHandle, settings: AppSettings) -> Result<AppSettings, S
 /// concurrent writers cannot clobber each other.
 #[tauri::command]
 fn patch_settings(app: AppHandle, patch: serde_json::Value) -> Result<AppSettings, String> {
-    let was_onboarding_done = load_settings(&app).onboarding_done;
+    let previous = load_settings(&app);
+    let was_onboarding_done = previous.onboarding_done;
     let scheduler_changed = patch.get("relaxScheduler").is_some();
     let relax_preferences_only = patch.as_object().is_some_and(|fields| {
         fields.keys().all(|key| {
@@ -758,6 +763,9 @@ fn patch_settings(app: AppHandle, patch: serde_json::Value) -> Result<AppSetting
         })
     });
     let merged = settings::patch_settings(&app, patch)?;
+    if merged.language != previous.language {
+        refresh_auxiliary_language(&app, &merged.language);
+    }
     maybe_schedule_tray_pin_after_onboarding(&app, was_onboarding_done, &merged);
     // Editing a mix or its controls must not reset the next scheduled run.
     if relax_preferences_only {
@@ -2117,6 +2125,33 @@ fn tray_pin_tip_state_payload(app: &AppHandle) -> serde_json::Value {
         "uiScale": settings.ui_scale,
         "automatic": TRAY_PIN_TIP_AUTOMATIC.load(Ordering::Acquire),
     })
+}
+
+/// Re-sends localized state to auxiliary windows that are already visible, so
+/// a language change does not wait for the next time they are shown.
+fn refresh_auxiliary_language(app: &AppHandle, language: &str) {
+    if app
+        .get_webview_window("tray_pin_tip")
+        .is_some_and(|tip| tip.is_visible().unwrap_or(false))
+    {
+        let _ = app.emit("tray-pin-tip-state", tray_pin_tip_state_payload(app));
+    }
+
+    if MINI_TIP_OPEN.load(Ordering::Acquire) {
+        let payload = MINI_TIP_LAST_PAYLOAD.lock().ok().and_then(|mut last| {
+            let data = last.as_mut()?;
+            if let Some(obj) = data.as_object_mut() {
+                obj.insert(
+                    "language".to_string(),
+                    serde_json::Value::String(language.to_string()),
+                );
+            }
+            Some(data.clone())
+        });
+        if let Some(payload) = payload {
+            let _ = app.emit("tip:payload", payload);
+        }
+    }
 }
 
 fn position_tray_pin_tip(tip: &WebviewWindow, logical_h: f64) {
