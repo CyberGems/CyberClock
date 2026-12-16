@@ -7684,7 +7684,16 @@
         settingsSearch.reset();
     }
 
+    // Focus captured before Settings takes it, restored on close so Escape
+    // lands back on the opener instead of <body> (CK-KB-001).
+    let settingsReturnFocus = null;
+
     function openSettings(targetTab, focusSelector) {
+        const active = document.activeElement;
+        const overlayEl = document.getElementById("s-overlay");
+        if (active instanceof HTMLElement && active !== document.body && !(overlayEl && overlayEl.contains(active))) {
+            settingsReturnFocus = active;
+        }
         settingsSearch.reset();
         settingsFeedback.reset();
         const settingsOverlay = document.getElementById("s-overlay");
@@ -7772,6 +7781,9 @@
         settingsFeedback.reset();
         // End the mini peek if it was running.
         syncMiniPreview();
+        const returnFocus = settingsReturnFocus;
+        settingsReturnFocus = null;
+        if (returnFocus && returnFocus.isConnected) returnFocus.focus();
     }
 
     // Confirm completed saves only in the current modal session.

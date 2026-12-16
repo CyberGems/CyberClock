@@ -1,0 +1,82 @@
+// Static keyboard inventory guard (suite Keyboard Everywhere, layer 1).
+// Pins the documented local shortcuts to their dispatch sites, scans for
+// same-line two-modifier local chords (reserved for system-wide hotkeys),
+// and enumerates the global hotkey registration wiring. Runtime behaviour
+// is covered by scripts/e2e-keyboard.mjs.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const read = (rel) => fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
+const appJs = read('src/main/app.js');
+const settingsSearch = read('src/shared/settings-search.js');
+const libRs = read('src-tauri/src/lib.rs');
+
+const INVENTORY = [
+  { chord: 'Alt+F4', scope: 'main window quit', source: appJs, anchors: ['e.key === "F4" || e.code === "F4"', 'quitFromMainWindow()'] },
+  { chord: 'F1', scope: 'show About', source: appJs, anchors: ['e.key === "F1" || e.code === "F1"', 'window.cc.showAboutWindow()'] },
+  { chord: 'Ctrl+,', scope: 'toggle Settings', source: appJs, anchors: ['e.key === "," || e.code === "Comma"', 'openSettings()', 'closeSettings()'] },
+  { chord: 'Alt+M', scope: 'open More menu', source: appJs, anchors: ['e.code === "KeyM"', 'toggleTbarMoreMenu(true /* fromKeyboard */)'] },
+  { chord: 'Alt+C', scope: 'switch to Mini Mode', source: appJs, anchors: ['const isAltC = e.altKey', 'window.cc.goMini()'] },
+  { chord: 'Ctrl+F', scope: 'focus settings search', source: appJs, anchors: ['event.key.toLowerCase() === "f"', 'settingsSearch.focus()'] },
+  { chord: 'Ctrl+F', scope: 'focus settings search (search module)', source: settingsSearch, anchors: ['event.key.toLowerCase() === "f"', 'focus()'] },
+  { chord: 'Escape', scope: 'close Settings', source: appJs, anchors: ['if (!overlay.classList.contains("open")', 'closeSettings()'] },
+  { chord: 'Escape (layered)', scope: 'clear settings query first', source: settingsSearch, anchors: ['event.key === "Escape" && input.value', 'reset(); focus()'] },
+  { chord: 'Focus restore', scope: 'Settings close returns focus to opener (CK-KB-001)', source: appJs, anchors: ['settingsReturnFocus = active;', 'if (returnFocus && returnFocus.isConnected) returnFocus.focus();'] },
+  { chord: 'Arrows/Home/End', scope: 'settings tablist navigation', source: appJs, anchors: ['const ARROW_NAV_ACTIONS', 'group.buttons[next].focus()'] },
+  { chord: 'Arrows', scope: 'settings search result navigation', source: settingsSearch, anchors: ['buttons[next].focus()'] },
+  { chord: 'Arrows/Home/End', scope: 'More menu navigation', source: appJs, anchors: ['focusMoreMenuItem(nextIdx)', 'focusMoreMenuItem(items.length - 1)'] },
+  { chord: 'Escape', scope: 'close More menu with focus return', source: appJs, anchors: ['hideTbarMoreMenu(true)'] },
+];
+
+test('every documented local shortcut still exists at its dispatch site', () => {
+  const missing = [];
+  for (const entry of INVENTORY) {
+    for (const anchor of entry.anchors) {
+      if (!entry.source.includes(anchor)) missing.push(`${entry.chord} (${entry.scope}): missing anchor "${anchor}"`);
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
+// Two-modifier chords are reserved for system-wide hotkeys (suite scope
+// rule). Local guards written as `ctrlKey && !altKey && !shiftKey` are the
+// compliant shape: negated modifiers are stripped before the scan, and a
+// chord needs an actual `&&` joining two positive modifiers on one line.
+// The hotkey recorder builds display parts on separate lines, so it never
+// matches. Exemptions: none needed today; add one only with the platform
+// convention that fixes that exact chord.
+test('no local handler requires two modifiers on one line', () => {
+  const violations = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith('.js')) {
+        const lines = fs.readFileSync(full, 'utf8').split(/\r?\n/);
+        lines.forEach((line, index) => {
+          const positives = line.replace(/!(?:event|e)\.(?:ctrlKey|altKey|shiftKey|metaKey)/g, '');
+          if (/(?:ctrlKey|altKey|metaKey)\s*&&[^|\n]*(?:ctrlKey|altKey|shiftKey|metaKey)/.test(positives)
+            && !positives.includes('||')) {
+            violations.push(`${path.relative(process.cwd(), full)}:${index + 1}: ${line.trim()}`);
+          }
+        });
+      }
+    }
+  };
+  walk(new URL('../src', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+  assert.deepEqual(violations, []);
+});
+
+test('global hotkey registration wiring stays enumerated', () => {
+  for (const anchor of [
+    'fn register_app_hotkey',
+    '.global_shortcut()',
+    '.on_shortcut(shortcut.as_str()',
+    'unregister(old_sc.as_str())',
+    'tauri_plugin_global_shortcut::Builder::new().build()',
+  ]) {
+    assert.ok(libRs.includes(anchor), `lib.rs missing global hotkey anchor "${anchor}"`);
+  }
+});

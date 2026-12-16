@@ -1,0 +1,543 @@
+// Keyboard-only end-to-end test for CyberClock (Tauri + WebView2).
+//
+// Drives the real built debug app over a throwaway profile with trusted CDP
+// Input.dispatchKeyEvent key events and asserts final state: the timer view
+// activated and run from the keyboard, Settings opened with Ctrl+, (search
+// focus, tablist arrows, Ctrl+F, search filtering, layered Escape with opener
+// restore), the titlebar More menu opened with Alt+M (arrow/End movement,
+// Escape focus return) and Alt+C switching to Mini Mode persisted in
+// cyberclock-settings.json. Global hotkey toggling is NOT TESTED at runtime
+// (it hides the window outside the page; registration wiring is pinned by
+// tests/keyboard-inventory.test.mjs instead).
+//
+// Usage: node scripts/e2e-keyboard.mjs [--keep-profile]
+// Requires a built app: cargo build --manifest-path src-tauri/Cargo.toml
+import fs from 'node:fs';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const exePath = path.join(root, 'src-tauri', 'target', 'debug', 'cyberclock.exe');
+const SETTINGS_FILE = 'cyberclock-settings.json';
+const PROFILE_PREFIX = 'cyberclock-desktop-e2e-';
+const keepProfile = process.argv.includes('--keep-profile');
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+async function waitFor(check, message, timeoutMs = 30000, intervalMs = 250) {
+  const started = Date.now();
+  for (;;) {
+    const value = await Promise.resolve()
+      .then(() => check())
+      .catch(() => null);
+    if (value) return value;
+    if (Date.now() - started > timeoutMs) throw new Error(`Timed out: ${message}`);
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
+}
+
+/** One CDP session over the page websocket (mirrors check-tray-rows.mjs). */
+class Session {
+  constructor(socket) {
+    this.socket = socket;
+    this.nextId = 1;
+    this.pending = new Map();
+    socket.addEventListener('message', (event) => {
+      const message = JSON.parse(event.data);
+      const pending = this.pending.get(message.id);
+      if (!pending) return;
+      this.pending.delete(message.id);
+      clearTimeout(pending.timer);
+      if (message.error) pending.reject(new Error(message.error.message));
+      else pending.resolve(message.result);
+    });
+    socket.addEventListener('close', () => {
+      for (const pending of this.pending.values()) {
+        clearTimeout(pending.timer);
+        pending.reject(new Error('the DevTools session closed'));
+      }
+      this.pending.clear();
+    });
+  }
+
+  send(method, params = {}, timeoutMs = 15000) {
+    const id = this.nextId++;
+    this.socket.send(JSON.stringify({ id, method, params }));
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        if (!this.pending.has(id)) return;
+        this.pending.delete(id);
+        reject(new Error(`CDP ${method} timed out`));
+      }, timeoutMs);
+      this.pending.set(id, { resolve, reject, timer });
+    });
+  }
+
+  /** Evaluates an expression in the page and returns its value. */
+  async evaluate(expression) {
+    const result = await this.send('Runtime.evaluate', {
+      expression,
+      returnByValue: true,
+      awaitPromise: true,
+    });
+    if (result.exceptionDetails) {
+      throw new Error(result.exceptionDetails.exception?.description ?? 'the page threw');
+    }
+    return result.result?.value;
+  }
+
+  /** Evaluates `expression` until it is truthy, so the page has finished loading. */
+  async waitFor(expression, timeoutMs = 20000) {
+    const started = Date.now();
+    for (;;) {
+      const value = await this.evaluate(expression).catch(() => null);
+      if (value) return value;
+      if (Date.now() - started > timeoutMs) {
+        throw new Error(`Timed out in the page: ${expression}`);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  }
+
+  close() {
+    try {
+      this.socket.close();
+    } catch {
+      /* already closed */
+    }
+  }
+}
+
+async function endpoint(port, route) {
+  const response = await fetch(`http://127.0.0.1:${port}${route}`);
+  if (!response.ok) throw new Error(`CDP ${route} -> ${response.status}`);
+  return response.json();
+}
+
+async function connect(port, urlPart) {
+  const targets = await waitFor(
+    async () => {
+      const list = await endpoint(port, '/json/list');
+      const target = list.find(
+        (item) => item.type === 'page' && String(item.url).includes(urlPart),
+      );
+      return target ?? null;
+    },
+    `the ${urlPart} DevTools target`,
+    45000,
+    200,
+  );
+  const socket = new WebSocket(targets.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    socket.addEventListener('open', resolve, { once: true });
+    socket.addEventListener('error', () => reject(new Error(`cannot open ${targets.webSocketDebuggerUrl}`)), {
+      once: true,
+    });
+  });
+  const session = new Session(socket);
+  await session.send('Page.enable');
+  await session.send('Runtime.enable');
+  return session;
+}
+
+/**
+ * Reserves a free TCP port, then releases it for the app to bind.
+ *
+ * A fixed port would collide with a dev session the maintainer already has
+ * open, and the app would then talk to that instance instead of this run's.
+ */
+async function pickFreePort() {
+  const server = net.createServer();
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const { port } = server.address();
+  await new Promise((resolve) => server.close(resolve));
+  return port;
+}
+
+function createProfile() {
+  return fs.mkdtempSync(path.join(os.tmpdir(), PROFILE_PREFIX));
+}
+
+/**
+ * Seeds the profile the way a user leaves it after onboarding, in Full Mode and
+ * in English. `onboardingDone` keeps the wizard from owning the window, and
+ * `windowMode` is the starting point the test switches away from.
+ */
+function seedProfile(profile) {
+  fs.writeFileSync(
+    path.join(profile, SETTINGS_FILE),
+    JSON.stringify(
+      {
+        theme: 'cyan',
+        language: 'en',
+        onboardingDone: true,
+        windowMode: 'full',
+        clockFormat: '24h',
+        showSeconds: true,
+        closeAction: 'quit',
+      },
+      null,
+      2,
+    ),
+  );
+}
+
+function readSettings(profile) {
+  const file = path.join(profile, SETTINGS_FILE);
+  if (!fs.existsSync(file)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    // The app writes atomically (temp file + rename), so a partial read means
+    // the rename is still in flight; the polling caller retries.
+    return null;
+  }
+}
+
+/** Launches the real app over `profile`, isolated from the user's own copy. */
+function launchApp(profile, port) {
+  const env = { ...process.env };
+  env.CYBERCLOCK_USER_DATA_DIR = profile;
+  env.CYBERCLOCK_TEST_WEBVIEW2_ARGS = `--remote-debugging-port=${port}`;
+  delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
+  const child = spawn(exePath, [], { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  const log = { out: '', err: '' };
+  child.stdout.on('data', (chunk) => {
+    log.out += chunk.toString();
+  });
+  child.stderr.on('data', (chunk) => {
+    log.err += chunk.toString();
+  });
+  child.log = log;
+  child.exited = new Promise((resolve) => child.once('exit', (code) => resolve(code)));
+  return child;
+}
+
+async function waitForExit(child, timeoutMs = 20000) {
+  const code = await Promise.race([
+    child.exited,
+    new Promise((resolve) => setTimeout(() => resolve('timeout'), timeoutMs)),
+  ]);
+  if (code === 'timeout') throw new Error('the app did not exit after the close command');
+  return code;
+}
+
+async function removeProfile(profile) {
+  if (keepProfile) {
+    console.log(`Profile kept at ${profile}`);
+    return;
+  }
+  const started = Date.now();
+  for (;;) {
+    try {
+      fs.rmSync(profile, { recursive: true, force: true });
+      return;
+    } catch (error) {
+      if (Date.now() - started > 15000) {
+        console.warn(`Could not remove the test profile at ${profile}: ${error.message}`);
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+  }
+}
+
+/** Stops a run that is still alive so it cannot answer the next launch. */
+async function stopIfRunning(child) {
+  if (!child) return;
+  if (child.exitCode !== null) return;
+  child.kill();
+  await Promise.race([child.exited, new Promise((resolve) => setTimeout(resolve, 5000))]);
+}
+
+/**
+ * Waits for the app to log the profile it loaded.
+ *
+ * Unlike `waitFor`, a child that exits first is reported immediately with its
+ * output: that is what another copy holding the single-instance mutex looks
+ * like, and waiting out the timeout would hide the reason.
+ */
+async function waitForProfileLog(app, marker, timeoutMs = 30000) {
+  const started = Date.now();
+  for (;;) {
+    if (app.log.out.includes(marker)) return;
+    if (app.exitCode !== null) {
+      throw new Error(
+        `the app exited with code ${app.exitCode} before reporting its profile\n--- stdout ---\n${app.log.out}\n--- stderr ---\n${app.log.err}`,
+      );
+    }
+    if (Date.now() - started > timeoutMs) {
+      throw new Error(
+        `Timed out: the app to report the isolated profile in its startup log\n--- stdout ---\n${app.log.out}\n--- stderr ---\n${app.log.err}`,
+      );
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+}
+
+// Trusted CDP key events. WebView2 exposes no Input.enable, but
+// dispatchKeyEvent works: Enter/space activation needs `text` on the
+// keyDown (rawKeyDown does not activate native buttons), and printable
+// characters insert through the same keyDown text. DOM focus is positioned
+// through CDP evaluate (setup only); every asserted action is driven by
+// the key events below.
+const KEY = {
+  Enter: { key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 },
+  Escape: { key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 },
+  ArrowDown: { key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40, nativeVirtualKeyCode: 40 },
+  ArrowRight: { key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39, nativeVirtualKeyCode: 39 },
+  End: { key: 'End', code: 'End', windowsVirtualKeyCode: 35, nativeVirtualKeyCode: 35 },
+  CtrlComma: { key: ',', code: 'Comma', text: ',', windowsVirtualKeyCode: 188, nativeVirtualKeyCode: 188, modifiers: 2 },
+  CtrlF: { key: 'f', code: 'KeyF', text: 'f', windowsVirtualKeyCode: 70, nativeVirtualKeyCode: 70, modifiers: 2 },
+  AltM: { key: 'm', code: 'KeyM', text: 'm', windowsVirtualKeyCode: 77, nativeVirtualKeyCode: 77, modifiers: 1 },
+  AltC: { key: 'c', code: 'KeyC', text: 'c', windowsVirtualKeyCode: 67, nativeVirtualKeyCode: 67, modifiers: 1 },
+};
+
+async function press(session, spec) {
+  await session.send('Input.dispatchKeyEvent', { type: 'keyDown', ...spec });
+  await session.send('Input.dispatchKeyEvent', { type: 'keyUp', ...spec });
+}
+
+async function typeText(session, text) {
+  for (const ch of text) {
+    const vk = ch.charCodeAt(0);
+    const code = ch >= '0' && ch <= '9' ? `Digit${ch}` : `Key${ch.toUpperCase()}`;
+    await press(session, { key: ch, code, text: ch, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
+  }
+}
+
+const activeId = (session) => session.evaluate("document.activeElement?.id ?? ''");
+
+async function waitActiveId(session, id, label) {
+  await waitFor(async () => (await activeId(session)) === id, label ?? `focus on #${id}`, 15000, 150);
+}
+
+async function focusById(session, id) {
+  const ok = await session.evaluate(`
+    (() => {
+      const el = document.getElementById(${JSON.stringify(id)});
+      if (!el) return false;
+      el.focus();
+      return document.activeElement === el;
+    })()
+  `);
+  assert(ok === true, `setup focus failed for #${id}`);
+}
+
+async function exerciseKeyboardFlow(profile, port) {
+  const app = launchApp(profile, port);
+  let session = null;
+  try {
+    await waitForProfileLog(app, path.basename(profile));
+    session = await connect(port, '/main/index.html');
+    await session.waitFor("!!document.getElementById('btn-mini') && !!document.querySelector('[data-view=\"timer\"]')");
+    const onboardingHidden = await session.evaluate(
+      "(() => { const o = document.getElementById('onb-overlay'); return !o || o.hidden || o.inert || getComputedStyle(o).display === 'none' || o.classList.contains('hidden'); })()",
+    );
+    assert(onboardingHidden === true, 'onboarding overlay should be dismissed by the seeded profile');
+
+    // --- Bottom nav and timer, keyboard only ---
+    await session.evaluate("document.querySelector('[data-view=\"timer\"]').focus(); document.activeElement?.dataset?.view === 'timer'");
+    await press(session, KEY.Enter);
+    await waitFor(
+      async () => session.evaluate(
+        "document.getElementById('view-timer')?.classList.contains('active') === true && document.querySelector('[data-view=\"timer\"]')?.getAttribute('aria-current') === 'page'",
+      ),
+      'timer view to activate from the keyboard', 15000, 150,
+    );
+    console.log('[keyboard-e2e] Enter on the timer nav button activated the timer view');
+
+    await focusById(session, 't-im');
+    // Setup only: clear the seeded 0 so the typed digit is the whole value.
+    await session.evaluate("document.getElementById('t-im').value = ''; document.getElementById('t-im').select();");
+    await typeText(session, '5');
+    const mins = await session.evaluate("document.getElementById('t-im')?.value ?? ''");
+    assert(mins === '5', `timer minutes field should hold 5 after typing, got ${JSON.stringify(mins)}`);
+
+    await focusById(session, 't-start');
+    await press(session, KEY.Enter);
+    await waitFor(
+      async () => session.evaluate(
+        "/PAUSE/.test(document.getElementById('t-start')?.textContent ?? '') && document.getElementById('t-reset')?.disabled === false",
+      ),
+      'timer to start (PAUSE label, reset enabled)', 15000, 150,
+    );
+    await press(session, KEY.Enter);
+    await waitFor(
+      async () => session.evaluate("/RESUME/.test(document.getElementById('t-start')?.textContent ?? '')"),
+      'timer to pause (RESUME label)', 15000, 150,
+    );
+    await focusById(session, 't-reset');
+    await press(session, KEY.Enter);
+    await waitFor(
+      async () => session.evaluate(
+        "/START/.test(document.getElementById('t-start')?.textContent ?? '') && document.getElementById('t-prog')?.style.width === '0%'",
+      ),
+      'timer reset to return to START at zero progress', 15000, 150,
+    );
+    console.log('[keyboard-e2e] timer set, started, paused and reset by keyboard alone');
+
+    // --- Settings: Ctrl+, opens and focuses search; tab arrows; Ctrl+F; search; layered Escape; restore ---
+    await focusById(session, 'tbar-btn-settings');
+    await press(session, KEY.CtrlComma);
+    await waitFor(
+      async () => session.evaluate("document.getElementById('s-overlay')?.classList.contains('open') === true"),
+      'Settings to open with Ctrl+,', 15000, 150,
+    );
+    await waitActiveId(session, 's-search-input', 'Settings search to take focus on open');
+
+    const tabMove = await session.evaluate(`
+      (() => {
+        const tabs = [...document.querySelectorAll('[role="tab"]')];
+        const current = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+        if (current < 0) return null;
+        tabs[current].focus();
+        return { focused: document.activeElement === tabs[current], count: tabs.length, current };
+      })()
+    `);
+    assert(tabMove?.focused === true && tabMove.count >= 2, `settings tabs setup failed: ${JSON.stringify(tabMove)}`);
+    await press(session, KEY.ArrowRight);
+    const tabAfter = await session.evaluate(`
+      (() => {
+        const tabs = [...document.querySelectorAll('[role="tab"]')];
+        const selected = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+        return { selected, focusedIsSelected: document.activeElement === tabs[selected], stab: tabs[selected]?.dataset?.stab ?? '' };
+      })()
+    `);
+    assert(
+      tabAfter.selected === (tabMove.current + 1) % tabMove.count && tabAfter.focusedIsSelected === true,
+      `ArrowRight should move and activate the next settings tab, got ${JSON.stringify(tabAfter)} after ${JSON.stringify(tabMove)}`,
+    );
+    console.log('[keyboard-e2e] settings tablist arrows moved activation and focus');
+
+    await press(session, KEY.CtrlF);
+    await waitActiveId(session, 's-search-input', 'Ctrl+F to focus the settings search');
+    await typeText(session, 'language');
+    await waitFor(
+      async () => session.evaluate(
+        "!document.getElementById('s-search-results').hidden && document.querySelectorAll('.s-search-result').length > 0",
+      ),
+      'settings search results for "language"', 15000, 150,
+    );
+    const firstResultText = await session.evaluate("document.querySelector('.s-search-result')?.textContent?.trim() ?? ''");
+    console.log(`[keyboard-e2e] settings search filtered, first result: ${firstResultText.slice(0, 80)}`);
+    await press(session, KEY.ArrowDown);
+    await waitFor(
+      async () => session.evaluate("document.activeElement?.classList?.contains('s-search-result') === true"),
+      'ArrowDown to move into the first search result', 15000, 150,
+    );
+
+    // Layered Escape: first clears the query and refocuses the input, dialog stays open.
+    await press(session, KEY.Escape);
+    await waitFor(
+      async () => session.evaluate(
+        "document.getElementById('s-search-input')?.value === '' && document.getElementById('s-overlay')?.classList.contains('open') === true",
+      ),
+      'first Escape to clear the settings query', 15000, 150,
+    );
+    await waitActiveId(session, 's-search-input', 'focus back in the search input after clearing');
+
+    // Second Escape closes Settings and must restore focus to the opener.
+    await press(session, KEY.Escape);
+    await waitFor(
+      async () => session.evaluate("document.getElementById('s-overlay')?.classList.contains('open') === false"),
+      'second Escape to close Settings', 15000, 150,
+    );
+    await waitActiveId(session, 'tbar-btn-settings', 'focus restored to the Settings opener after Escape');
+    console.log('[keyboard-e2e] settings search, layered Escape and opener restore verified');
+
+    // --- More menu: Alt+M opens with first item focused; arrows/End; Escape returns focus ---
+    await press(session, KEY.AltM);
+    await waitFor(
+      async () => session.evaluate("document.getElementById('tbar-more-menu')?.hidden === false"),
+      'More menu to open with Alt+M', 15000, 150,
+    );
+    await waitFor(
+      async () => session.evaluate("document.activeElement?.classList?.contains('tbar-more-item') === true"),
+      'first More-menu item to take focus', 15000, 150,
+    );
+    const firstItem = await session.evaluate("document.activeElement?.dataset?.action ?? ''");
+    await press(session, KEY.ArrowDown);
+    await waitFor(
+      async () => session.evaluate("document.activeElement?.dataset?.action !== " + JSON.stringify(firstItem)),
+      'ArrowDown to move to the next More-menu item', 15000, 150,
+    );
+    await press(session, KEY.End);
+    await waitFor(
+      async () => session.evaluate("document.activeElement?.dataset?.action === 'exit'"),
+      'End to move to the last More-menu item', 15000, 150,
+    );
+    await press(session, KEY.Escape);
+    await waitFor(
+      async () => session.evaluate("document.getElementById('tbar-more-menu')?.hidden === true"),
+      'Escape to close the More menu', 15000, 150,
+    );
+    await waitActiveId(session, 'tbar-btn-more', 'focus restored to the More button after Escape');
+    console.log('[keyboard-e2e] More menu keyboard navigation and focus return verified');
+
+    // --- Alt+C switches to Mini Mode by keyboard and persists it (final phase) ---
+    await focusById(session, 'tbar-btn-settings');
+    await press(session, KEY.AltC);
+    const persisted = await waitFor(
+      () => readSettings(profile)?.windowMode === 'mini',
+      'Alt+C to persist windowMode = mini', 20000, 250,
+    );
+    assert(persisted, 'settings file should record windowMode = mini after Alt+C');
+    session.close();
+    session = await connect(port, '/mini/index.html');
+    await session.waitFor("typeof window.cc?.closeWindow === 'function'");
+    console.log('[keyboard-e2e] Alt+C switched to Mini Mode and persisted it');
+
+    await session.evaluate("window.cc.closeWindow(); 'closing'");
+    await waitForExit(app);
+    session.close();
+    session = null;
+    return app;
+  } catch (error) {
+    try {
+      if (session) {
+        const shot = await session.send('Page.captureScreenshot', { format: 'png' });
+        if (shot?.data) {
+          const dir = path.join(root, 'test-results');
+          fs.mkdirSync(dir, { recursive: true });
+          const file = path.join(dir, `keyboard-failure-${Date.now()}.png`);
+          fs.writeFileSync(file, Buffer.from(shot.data, 'base64'));
+          console.error(`Failure screenshot: ${file}`);
+        }
+      }
+    } catch {}
+    throw error;
+  } finally {
+    if (session) session.close();
+    await stopIfRunning(app);
+  }
+}
+
+async function main() {
+  assert(
+    fs.existsSync(exePath),
+    `cyberclock.exe is missing at ${exePath}. Build first: cargo build --manifest-path src-tauri/Cargo.toml`,
+  );
+  const port = await pickFreePort();
+  const profile = createProfile();
+  seedProfile(profile);
+  try {
+    await exerciseKeyboardFlow(profile, port);
+    console.log('KEYBOARD PASS: nav/timer by keyboard, Settings trap flow with layered Escape and restore, More-menu navigation, Alt+C persisted');
+  } finally {
+    await removeProfile(profile);
+  }
+}
+
+main().catch((error) => {
+  console.error('KEYBOARD FAIL:', error?.stack || error?.message || error);
+  process.exitCode = 1;
+});
