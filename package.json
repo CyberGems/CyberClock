@@ -19,7 +19,8 @@
     "backup:cloud": "pwsh -NoProfile -File scripts/backup-to-cloud.ps1",
     "backup:zip": "pwsh -NoProfile -File scripts/backup-to-cloud.ps1 -Zip",
     "shots": "node scripts/capture-shots.mjs",
-    "test:e2e:desktop": "node scripts/e2e-desktop.mjs"
+    "test:e2e:desktop": "node scripts/e2e-desktop.mjs",
+    "test:keyboard": "node scripts/e2e-keyboard.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.0",
