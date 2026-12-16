@@ -10,6 +10,9 @@ import path from 'node:path';
 
 const read = (rel) => fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 const appJs = read('src/main/app.js');
+const calJs = read('src/float/cal.js');
+const miniMenuJs = read('src/mini/menu.js');
+const trayJs = read('src/tray/tray.js');
 const settingsSearch = read('src/shared/settings-search.js');
 const libRs = read('src-tauri/src/lib.rs');
 
@@ -29,6 +32,13 @@ const INVENTORY = [
   { chord: 'Arrows', scope: 'settings search result navigation', source: settingsSearch, anchors: ['buttons[next].focus()'] },
   { chord: 'Arrows/Home/End', scope: 'More menu navigation', source: appJs, anchors: ['focusMoreMenuItem(nextIdx)', 'focusMoreMenuItem(items.length - 1)'] },
   { chord: 'Escape', scope: 'close More menu with focus return', source: appJs, anchors: ['hideTbarMoreMenu(true)'] },
+  { chord: 'Enter', scope: 'open floating calendar from main', source: appJs, anchors: ['document.getElementById("cal-float-btn")', 'window.cc.spawnFloat("cal")'] },
+  { chord: 'Arrows', scope: 'floating calendar grid navigation', source: calJs, anchors: ['const CAL_GRID_NAV', 'cells[next].focus()'] },
+  { chord: 'Escape', scope: 'close floating calendar (non-destructive guard)', source: calJs, anchors: ['} else if (e.key === "Escape") {'] },
+  { chord: 'Arrows/Home/End', scope: 'mini menu tablist navigation', source: miniMenuJs, anchors: ['const MINI_TAB_NAV', 'tabs[next].focus();'] },
+  { chord: 'Escape', scope: 'close mini menu popup', source: miniMenuJs, anchors: ['window.cc.closeMenuPopup();'] },
+  { chord: 'Arrows', scope: 'tray menu item navigation', source: trayJs, anchors: ['buttons[nextIdx]?.focus();'] },
+  { chord: 'Escape', scope: 'tray layered Escape (flyout, then hide)', source: trayJs, anchors: ['closeFlyoutAndReturnFocus();'] },
 ];
 
 test('every documented local shortcut still exists at its dispatch site', () => {

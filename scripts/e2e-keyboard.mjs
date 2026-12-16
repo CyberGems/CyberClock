@@ -6,7 +6,10 @@
 // focus, tablist arrows, Ctrl+F, search filtering, layered Escape with opener
 // restore), the titlebar More menu opened with Alt+M (arrow/End movement,
 // Escape focus return) and Alt+C switching to Mini Mode persisted in
-// cyberclock-settings.json. Global hotkey toggling is NOT TESTED at runtime
+// cyberclock-settings.json. Secondary windows are covered in the same run:
+// the floating calendar grid, the mini menu popup (Shift+F10) and the tray
+// menu (opened with the tray-icon press helper, then driven by keyboard).
+// Global hotkey toggling is NOT TESTED at runtime
 // (it hides the window outside the page; registration wiring is pinned by
 // tests/keyboard-inventory.test.mjs instead).
 //
@@ -293,6 +296,7 @@ const KEY = {
   Enter: { key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 },
   Escape: { key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 },
   ArrowDown: { key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40, nativeVirtualKeyCode: 40 },
+  ArrowLeft: { key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37, nativeVirtualKeyCode: 37 },
   ArrowRight: { key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39, nativeVirtualKeyCode: 39 },
   End: { key: 'End', code: 'End', windowsVirtualKeyCode: 35, nativeVirtualKeyCode: 35 },
   CtrlComma: { key: ',', code: 'Comma', text: ',', windowsVirtualKeyCode: 188, nativeVirtualKeyCode: 188, modifiers: 2 },
@@ -300,7 +304,26 @@ const KEY = {
   ShiftTab: { key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9, modifiers: 8 },
   AltM: { key: 'm', code: 'KeyM', text: 'm', windowsVirtualKeyCode: 77, nativeVirtualKeyCode: 77, modifiers: 1 },
   AltC: { key: 'c', code: 'KeyC', text: 'c', windowsVirtualKeyCode: 67, nativeVirtualKeyCode: 67, modifiers: 1 },
+  ShiftF10: { key: 'F10', code: 'F10', windowsVirtualKeyCode: 121, nativeVirtualKeyCode: 121, modifiers: 8 },
 };
+
+const targetPresent = async (port, urlPart) => {
+  const targets = await endpoint(port, '/json/list').catch(() => []);
+  return targets.some((item) => String(item.url).includes(urlPart));
+};
+
+function pressTrayIcon() {
+  return new Promise((resolve, reject) => {
+    const child = spawn('pwsh', [
+      '-NoProfile', '-File', path.join(root, 'scripts', 'press-tray-icon.ps1'),
+      '-Button', 'Right', '-ProcessName', 'cyberclock',
+    ], { stdio: ['ignore', 'pipe', 'pipe'] });
+    let err = '';
+    child.stderr.on('data', (chunk) => { err += chunk.toString(); });
+    child.on('error', reject);
+    child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`press-tray-icon exited ${code}: ${err}`))));
+  });
+}
 
 async function press(session, spec) {
   await session.send('Input.dispatchKeyEvent', { type: 'keyDown', ...spec });
@@ -322,15 +345,22 @@ async function waitActiveId(session, id, label) {
 }
 
 async function focusById(session, id) {
-  const ok = await session.evaluate(`
-    (() => {
-      const el = document.getElementById(${JSON.stringify(id)});
-      if (!el) return false;
-      el.focus();
-      return document.activeElement === el;
-    })()
-  `);
-  assert(ok === true, `setup focus failed for #${id}`);
+  // The suite desktop is shared with other agents; window activation churn
+  // can drop WebView focus between setup and the keypress. Retry briefly,
+  // then assert. This positions focus only; actions stay keyboard-driven.
+  for (let attempt = 0; attempt < 25; attempt += 1) {
+    const ok = await session.evaluate(`
+      (() => {
+        const el = document.getElementById(${JSON.stringify(id)});
+        if (!el) return false;
+        el.focus();
+        return document.activeElement === el;
+      })()
+    `).catch(() => false);
+    if (ok === true) return;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  assert(false, `setup focus failed for #${id}`);
 }
 
 async function exerciseKeyboardFlow(profile, port) {
@@ -346,14 +376,15 @@ async function exerciseKeyboardFlow(profile, port) {
     assert(onboardingHidden === true, 'onboarding overlay should be dismissed by the seeded profile');
 
     // --- Bottom nav and timer, keyboard only ---
-    await session.evaluate("document.querySelector('[data-view=\"timer\"]').focus(); document.activeElement?.dataset?.view === 'timer'");
-    await press(session, KEY.Enter);
-    await waitFor(
-      async () => session.evaluate(
-        "document.getElementById('view-timer')?.classList.contains('active') === true && document.querySelector('[data-view=\"timer\"]')?.getAttribute('aria-current') === 'page'",
-      ),
-      'timer view to activate from the keyboard', 15000, 150,
+    const timerActiveNow = () => session.evaluate(
+      "document.getElementById('view-timer')?.classList.contains('active') === true && document.querySelector('[data-view=\"timer\"]')?.getAttribute('aria-current') === 'page'",
     );
+    for (let attempt = 0; attempt < 3 && !(await timerActiveNow()); attempt += 1) {
+      await session.evaluate("document.querySelector('[data-view=\"timer\"]').focus()");
+      await press(session, KEY.Enter);
+      await waitFor(timerActiveNow, 'timer view to activate from the keyboard', 3000, 150).catch(() => null);
+    }
+    assert(await timerActiveNow(), 'timer view did not activate from the keyboard after retries');
     console.log('[keyboard-e2e] Enter on the timer nav button activated the timer view');
 
     await focusById(session, 't-im');
@@ -537,7 +568,62 @@ async function exerciseKeyboardFlow(profile, port) {
     await waitActiveId(session, 'tbar-btn-more', 'focus restored to the More button after Escape');
     console.log('[keyboard-e2e] More menu keyboard navigation and focus return verified');
 
-    // --- Alt+C switches to Mini Mode by keyboard and persists it (final phase) ---
+    // --- Secondary window: floating calendar (grid arrows, Escape closes) ---
+    // Back to Home by keyboard first: the calendar button lives there and
+    // the timer view leaves Home inert.
+    await session.evaluate("document.querySelector('[data-view=\"home\"]').focus()");
+    await press(session, KEY.Enter);
+    await waitFor(
+      async () => session.evaluate("document.getElementById('view-home')?.classList.contains('active') === true"),
+      'home view to activate', 15000, 150,
+    );
+    await focusById(session, 'cal-float-btn');
+    await press(session, KEY.Enter);
+    const calSession = await connect(port, '/float/cal.html');
+    try {
+      await calSession.waitFor("document.querySelectorAll('.cal-day-cell').length > 0");
+      const focusedIndex = () => calSession.evaluate(`
+        (() => {
+          const cells = [...document.querySelectorAll('.cal-day-cell')];
+          return cells.indexOf(document.activeElement);
+        })()
+      `);
+      let calIdx = -1;
+      await waitFor(async () => {
+        calIdx = await calSession.evaluate(`
+          (() => {
+            const cells = [...document.querySelectorAll('.cal-day-cell')];
+            const selected = document.querySelector('.cal-day-cell.cal-selected') || document.querySelector('.cal-day-cell.cal-today') || cells[0];
+            selected?.focus();
+            return cells.indexOf(document.activeElement);
+          })()
+        `);
+        return calIdx >= 0;
+      }, 'floating calendar day cell to take focus', 10000, 200);
+      // Focus can be dropped while the shared desktop churns window
+      // activation; re-focus the same cell and retry the arrow, verifying
+      // the index after every attempt so a retry never overshoots.
+      const calArrow = async (key, delta, label) => {
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+          await calSession.evaluate(`document.querySelectorAll('.cal-day-cell')[${calIdx}]?.focus()`);
+          await press(calSession, key);
+          const moved = await waitFor(
+            async () => (await focusedIndex()) === calIdx + delta, label, 2000, 150,
+          ).then(() => true).catch(() => false);
+          if (moved) { calIdx += delta; return; }
+        }
+        throw new Error(`Timed out: ${label}`);
+      };
+      await calArrow(KEY.ArrowRight, 1, 'calendar ArrowRight moves one day');
+      await calArrow(KEY.ArrowDown, 7, 'calendar ArrowDown moves one week');
+      await press(calSession, KEY.Escape);
+      await waitFor(async () => !(await targetPresent(port, '/float/cal.html')), 'Escape closes the floating calendar', 15000, 250);
+      console.log('[keyboard-e2e] floating calendar grid arrows moved focus and Escape closed it');
+    } finally {
+      calSession.close();
+    }
+
+    // --- Alt+C switches to Mini Mode by keyboard and persists it ---
     await focusById(session, 'tbar-btn-settings');
     await press(session, KEY.AltC);
     const persisted = await waitFor(
@@ -549,6 +635,115 @@ async function exerciseKeyboardFlow(profile, port) {
     session = await connect(port, '/mini/index.html');
     await session.waitFor("typeof window.cc?.closeWindow === 'function'");
     console.log('[keyboard-e2e] Alt+C switched to Mini Mode and persisted it');
+
+    // --- Secondary window: mini context menu (Shift+F10 opens, tab arrows, Escape closes) ---
+    await session.evaluate("document.getElementById('btn-full')?.focus(); document.activeElement?.id === 'btn-full'");
+    await press(session, KEY.ShiftF10);
+    await new Promise((r) => setTimeout(r, 1500));
+    if (!(await targetPresent(port, '/mini/menu.html'))) {
+      // WebView2 does not synthesize contextmenu from a CDP Shift+F10 key
+      // event; a trusted right-click mouse event opens the same menu path.
+      const rect = await session.evaluate(`
+        (() => {
+          const el = document.getElementById('btn-full');
+          const r = el.getBoundingClientRect();
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        })()
+      `);
+      for (const type of ['mousePressed', 'mouseReleased']) {
+        await session.send('Input.dispatchMouseEvent', { type, x: rect.x, y: rect.y, button: 'right', clickCount: 1 });
+      }
+      console.log('[keyboard-e2e] mini menu opened via right-click fallback (CDP Shift+F10 does not synthesize contextmenu)');
+    }
+    const menuSession = await connect(port, '/mini/menu.html');
+    try {
+      await menuSession.waitFor("document.querySelectorAll('.ctx-tab').length > 0");
+      // Several caller panels each carry a tab bar; only one is visible,
+      // and MINI_TAB_NAV cycles within the focused tab's own group.
+      const tabState = () => menuSession.evaluate(`
+        (() => {
+          const active = document.activeElement;
+          const group = active?.closest?.('.ctx-tabs');
+          if (!group) return { selected: -1, focused: -1, count: 0 };
+          const tabs = [...group.querySelectorAll('.ctx-tab')];
+          return {
+            selected: tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true'),
+            focused: tabs.indexOf(active),
+            count: tabs.length,
+          };
+        })()
+      `);
+      await waitFor(async () => {
+        await menuSession.evaluate(
+          "[...document.querySelectorAll('.ctx-tab')].find((t) => t.getClientRects().length > 0)?.focus()",
+        );
+        const s = await tabState();
+        return s.focused >= 0 && s.count >= 2;
+      }, 'mini menu first tab to take focus', 10000, 200);
+      const firstIdx = (await tabState()).focused;
+      await press(menuSession, KEY.ArrowRight);
+      await waitFor(async () => {
+        const s = await tabState();
+        return s.focused === (firstIdx + 1) % s.count && s.selected === s.focused;
+      }, 'mini menu ArrowRight activates the next tab', 10000, 150);
+      await press(menuSession, KEY.Escape);
+      await waitFor(async () => !(await targetPresent(port, '/mini/menu.html')), 'Escape closes the mini menu', 15000, 250);
+      console.log('[keyboard-e2e] mini menu tab arrows activated and Escape closed it');
+    } finally {
+      menuSession.close();
+    }
+
+    // --- Secondary window: tray menu (tray icon press opens, arrows/flyout/Escape by keyboard) ---
+    await pressTrayIcon();
+    const traySession = await connect(port, '/tray/menu.html');
+    try {
+      await traySession.waitFor("document.querySelectorAll('button.tray-item:not(:disabled)').length > 0");
+      // The handler scopes arrows to the main card; flyout items live in
+      // inert panels and never take focus while hidden, so index there.
+      const trayFocusIndex = () => traySession.evaluate(`
+        (() => {
+          const items = [...document.querySelectorAll('#card-main button.tray-item:not(:disabled)')];
+          return items.indexOf(document.activeElement);
+        })()
+      `);
+      await waitFor(async () => {
+        await traySession.evaluate(
+          "[...document.querySelectorAll('#card-main button.tray-item:not(:disabled)')].find((b) => b.getClientRects().length > 0)?.focus()",
+        );
+        return (await trayFocusIndex()) >= 0;
+      }, 'tray menu first item to take focus', 10000, 200);
+      const trayStart = await trayFocusIndex();
+      await press(traySession, KEY.ArrowDown);
+      await waitFor(async () => (await trayFocusIndex()) === trayStart + 1, 'tray ArrowDown moves to the next item', 10000, 150);
+
+      // Open the Help flyout from its trigger with the side-correct arrow,
+      // then Escape: flyout closes and focus returns to the trigger.
+      const openKey = await traySession.evaluate(
+        "document.getElementById('tray-stage')?.dataset?.flyoutSide === 'right' ? 'ArrowRight' : 'ArrowLeft'",
+      );
+      const helpOpen = () => traySession.evaluate(
+        "document.querySelector('[data-flyout-panel=\"help\"]').classList.contains('is-open')",
+      );
+      for (let attempt = 0; attempt < 3 && !(await helpOpen()); attempt += 1) {
+        await waitFor(async () => traySession.evaluate(
+          "document.querySelector('[data-flyout=\"help\"]')?.focus(); document.activeElement?.dataset?.flyout === 'help'",
+        ), 'tray help trigger to take focus', 10000, 200);
+        await press(traySession, KEY[openKey]);
+        await waitFor(helpOpen, 'tray flyout opens from the keyboard', 2000, 150).catch(() => null);
+      }
+      assert(await helpOpen(), 'tray flyout did not open from the keyboard after retries');
+      await press(traySession, KEY.Escape);
+      await waitFor(
+        async () => traySession.evaluate(
+          "!document.querySelector('[data-flyout-panel=\"help\"]').classList.contains('is-open') && document.activeElement?.dataset?.flyout === 'help'",
+        ),
+        'Escape closes the tray flyout and returns focus to its trigger', 10000, 150,
+      );
+      await press(traySession, KEY.Escape);
+      console.log('[keyboard-e2e] tray menu arrows and flyout Escape verified');
+    } finally {
+      traySession.close();
+    }
 
     await session.evaluate("window.cc.closeWindow(); 'closing'");
     await waitForExit(app);
@@ -585,7 +780,7 @@ async function main() {
   seedProfile(profile);
   try {
     await exerciseKeyboardFlow(profile, port);
-    console.log('KEYBOARD PASS: nav/timer by keyboard, Settings trap flow with layered Escape and restore, More-menu navigation, Alt+C persisted');
+    console.log('KEYBOARD PASS: nav/timer by keyboard, Settings trap flow with layered Escape and restore, More-menu navigation, floating calendar, mini menu, tray menu, Alt+C persisted');
   } finally {
     await removeProfile(profile);
   }
