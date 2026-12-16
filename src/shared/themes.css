@@ -59,6 +59,7 @@
      "Clock" half of the two-tone wordmark never follows the
      accent tint. */
   --brand-name-accent: #2ea9bd;
+  --rgb-brand-name:    46, 169, 189;
 
   /* ── Danger family — one fixed red for every destructive or
      warning cue: deletes, resets, exit, and the timer's warning

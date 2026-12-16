@@ -105,7 +105,7 @@ La mayoría de las apps de reloj te muestran la hora y nada más. CyberClock tra
 | Escucha la hora | Reloj parlante opcional con voces de Windows, tres estilos de anuncio, horas de silencio y lectura de alarmas |
 | Ahorra espacio en pantalla | Modo Mini: barra de reloj compacta siempre visible con 20 skins únicas |
 | No pierdas tus alarmas | Copias automáticas rotativas en cada inicio y antes de cada restauración, con tus sonidos de alarma personalizados, carpeta propia y retención |
-| Hazlo tuyo | 10 tintes de acento, escala de tamaño de texto, controles de transparencia, multi-monitor |
+| Hazlo tuyo | 11 tintes de acento, escala de tamaño de texto, controles de transparencia, multi-monitor |
 
 ---
 
@@ -258,7 +258,7 @@ CyberClock/
 │   ├── about/             Ventana Acerca de
 │   ├── shared/
 │   │   ├── themes.css     Tokens de diseño (base sobria única + capa de acento derivada)
-│   │   ├── tint.js        Motor de tinte de acento (10 presets, semillas normalizadas)
+│   │   ├── tint.js        Motor de tinte de acento (11 presets, semillas normalizadas)
 │   │   ├── base.css       Estilos base
 │   │   ├── i18n.js        Motor de i18n (seis idiomas)
 │   │   ├── languages.js   Registro de idiomas (espejo de languages.json)
@@ -342,11 +342,11 @@ Después de editar `src/shared/locales/*.json`, ejecuta `npm run i18n:sync` ante
 
 ### 🎨 Temas y personalización
 
-#### 10 tintes de acento
+#### 11 tintes de acento
 Una paleta estructural sobria, con superficies de azul marino profundo y texto neutro, donde el color entra solo a través del acento: resplandores, bordes, resaltados y un sutil toque ambiental en los paneles. La interfaz nunca se inunda de color.
 
-- **Hielo**: hielo pálido sobre azul marino profundo
 - **Cian** *(predeterminado)*: cian tropical tranquilo
+- **Hielo**: hielo pálido sobre azul marino profundo
 - **Azul**: azul aciano apagado
 - **Menta**: verde hierbabuena suave
 - **Salvia**: verde salvia suave
@@ -355,6 +355,7 @@ Una paleta estructural sobria, con superficies de azul marino profundo y texto n
 - **Coral**: coral apagado
 - **Rosa**: rosa empolvado
 - **Violeta**: lavanda empolvada
+- **Plata**: gris plateado neutro monocromo
 
 Los tintes se derivan de un color semilla único (normalizado a una banda compartida de
 luminosidad/saturación) mediante `src/shared/tint.js`, de modo que cada preset sigue

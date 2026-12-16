@@ -168,8 +168,10 @@ if (APP === 'CyberClock') {
   vm.runInNewContext(fs.readFileSync('src/shared/tint.js', 'utf8'), context);
   const tint = context.window.CCTint;
   assert.equal(tint.DEFAULT_ID, 'cyan');
+  assert.equal(tint.PRESETS.length, 11);
   assert.equal(tint.PRESETS[0].id, 'cyan');
   assert.equal(tint.PRESETS[2].id, 'azure');
+  assert.equal(tint.PRESETS.at(-1).id, 'silver');
   assert.equal(tint.resolve('azure').seed, '#6f9fe8');
   assert.equal(tint.resolve('cyan').seed, '#5ac8dc');
   assert.equal(tint.apply(), 'cyan');
@@ -177,6 +179,18 @@ if (APP === 'CyberClock') {
   for (const name of ['--rgb-accent', '--rgb-b', '--rgb-c']) {
     assert.equal(css.match(new RegExp(`${name}:\\s*([^;]+);`))[1], properties[name]);
   }
+  const silverSeed = tint.normalizeSeed(tint.resolve('silver').seed);
+  assert.equal(silverSeed.slice(1, 3), silverSeed.slice(3, 5));
+  assert.equal(silverSeed.slice(3, 5), silverSeed.slice(5, 7));
+  assert.equal(tint.apply('silver'), 'silver');
+  for (const name of ['--rgb-accent', '--rgb-b', '--rgb-c']) {
+    const parts = properties[name].split(',').map((n) => Number(n.trim()));
+    assert.equal(parts[0], parts[1]);
+    assert.equal(parts[1], parts[2]);
+  }
+  assert.equal(properties['--bg-01'], '#0e1117');
+  assert.match(fs.readFileSync('src/main/app.css', 'utf8'), /\.tbar-name-b\s*\{[^}]*color:\s*var\(--brand-name-accent\)/);
+  assert.match(fs.readFileSync('src/about/about.css', 'utf8'), /\.ab-name-b\s*\{[^}]*color:\s*var\(--brand-name-accent\)/);
   assert.match(fs.readFileSync('src-tauri/src/settings.rs', 'utf8'), /theme: "cyan"\.to_string\(\)/);
   for (const preset of tint.PRESETS) assert.equal(tint.apply(preset.id), preset.id);
   vm.runInNewContext(fs.readFileSync('src/shared/analog-engine.js', 'utf8'), context);

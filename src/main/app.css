@@ -127,11 +127,11 @@
         padding-left: 10px;
         transform: translateX(0);
     }
-    /* "Clock" matches the About wordmark: the active tint, not the
-       fixed logo teal. */
+    /* "Clock" keeps the fixed logo teal so the two-tone wordmark
+       stays consistent beside icon.png across every accent tint. */
     .tbar-name-b {
-        color: var(--accent-a);
-        text-shadow: 0 0 16px rgba(var(--rgb-accent), 0.50);
+        color: var(--brand-name-accent);
+        text-shadow: 0 0 16px rgba(var(--rgb-brand-name), 0.45);
     }
     /* Pulse LED now lives next to the clock time; keeps the accent
        glowing on the titlebar without competing with the brand. */
@@ -7018,10 +7018,10 @@
         margin-top: 3px;
     }
 
-    /* Accent tint swatches: two rows of five. */
+    /* Accent tint swatches: balanced rows of 6 + 5. */
     .tint-grid {
         display: grid;
-        grid-template-columns: repeat(5, 36px);
+        grid-template-columns: repeat(6, 36px);
         gap: 12px;
         margin-top: 12px;
         padding: 4px 2px;
