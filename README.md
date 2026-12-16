@@ -105,7 +105,7 @@ Most clock apps show you the time and nothing more. CyberClock transforms your d
 | Hear the time | Optional talking clock with Windows voices, three announcement styles, quiet hours and alarm read-aloud |
 | Save screen space | Mini Mode — compact always-on-top clock bar with 20 unique skins |
 | Never lose your alarms | Automatic rotating snapshots on every launch and before each restore, carrying your custom alarm sounds too, with a custom folder and retention |
-| Make it yours | 10 accent tints, text size scale, transparency controls, multi-monitor |
+| Make it yours | 11 accent tints, text size scale, transparency controls, multi-monitor |
 
 ---
 
@@ -258,7 +258,7 @@ CyberClock/
 │   ├── about/             About window
 │   ├── shared/
 │   │   ├── themes.css     Design tokens (single sober base + derived accent layer)
-│   │   ├── tint.js        Accent tint engine (10 presets, normalized seeds)
+│   │   ├── tint.js        Accent tint engine (11 presets, normalized seeds)
 │   │   ├── base.css       Base styles
 │   │   ├── i18n.js        i18n engine (six shipped languages)
 │   │   ├── languages.js   Language registry (mirror of languages.json)
@@ -342,13 +342,13 @@ After editing `src/shared/locales/*.json`, run `npm run i18n:sync` before the gu
 
 ### 🎨 Themes & Customization
 
-#### 10 Accent Tints
+#### 11 Accent Tints
 One sober structural palette — deep navy surfaces, neutral text — with color
 entering only through the accent: glows, borders, highlights and a subtle
 ambient kiss on the panels. The interface never floods with color.
 
-- **Ice** — pale ice over deep navy
 - **Cyan** *(default)* — quiet tropical cyan
+- **Ice** — pale ice over deep navy
 - **Azure** — muted cornflower blue
 - **Mint** — soft spearmint green
 - **Sage** — gentle sage green
@@ -357,6 +357,7 @@ ambient kiss on the panels. The interface never floods with color.
 - **Coral** — muted coral
 - **Rose** — dusty pink
 - **Violet** — powdery lavender
+- **Silver** — neutral silver-gray monochrome
 
 Tints are derived from a single seed color (normalized to a shared
 luminance/saturation band) by `src/shared/tint.js`, so every preset stays

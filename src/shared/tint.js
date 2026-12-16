@@ -25,6 +25,7 @@
         { id: "coral",  seed: "#e09888" },
         { id: "rose",   seed: "#d98fa8" },
         { id: "violet", seed: "#b39ddb" },
+        { id: "silver", seed: "#c2c2c2" },
     ];
 
     const DEFAULT_ID = "cyan";
@@ -126,7 +127,7 @@
         return `#${ch(a.r, b.r)}${ch(a.g, b.g)}${ch(a.b, b.b)}`;
     }
 
-    // Pull any seed into the shared quiet band.
+    // Pull any seed into the shared quiet band (keep achromatic seeds neutral).
     function normalizeSeed(hex) {
         const { h, s, l } = rgbToHsl(
             hexToRgb(hex).r,
@@ -135,7 +136,7 @@
         );
         return hslToHex(
             h,
-            clamp(s, SAT_MIN, SAT_MAX),
+            s === 0 ? 0 : clamp(s, SAT_MIN, SAT_MAX),
             clamp(l, LUM_MIN, LUM_MAX),
         );
     }
@@ -171,15 +172,18 @@
         st.setProperty("--rgb-accent", triplet(a));
         st.setProperty("--rgb-b", triplet(b));
         st.setProperty("--rgb-c", triplet(c));
-        // Mid-tone of the accent hue: carries the hue into the
-        // panels without dragging the base darkness around.
-        const kissTarget = hslToHex(
-            rgbToHsl(hexToRgb(a).r, hexToRgb(a).g, hexToRgb(a).b).h,
-            0.5,
-            0.45,
-        );
-        for (const [name, base] of Object.entries(BG_BASE)) {
-            st.setProperty(`--${name}`, mixHex(base, kissTarget, BG_KISS));
+        const hslA = rgbToHsl(hexToRgb(a).r, hexToRgb(a).g, hexToRgb(a).b);
+        if (hslA.s === 0) {
+            for (const [name, base] of Object.entries(BG_BASE)) {
+                st.setProperty(`--${name}`, base);
+            }
+        } else {
+            // Mid-tone of the accent hue: carries the hue into the
+            // panels without dragging the base darkness around.
+            const kissTarget = hslToHex(hslA.h, 0.5, 0.45);
+            for (const [name, base] of Object.entries(BG_BASE)) {
+                st.setProperty(`--${name}`, mixHex(base, kissTarget, BG_KISS));
+            }
         }
         document.body.dataset.tint = preset.id;
         return preset.id;
