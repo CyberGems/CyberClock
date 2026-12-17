@@ -397,9 +397,9 @@ body.pin-ready .card {
   border-radius: 5px;
   display: grid;
   place-items: center;
-  background: var(--bg-03);
-  border: 1px solid rgba(var(--rgb-accent), 0.75);
-  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.48), 0 0 8px rgba(var(--rgb-accent), 0.32);
+  /* No tile or accent glow behind the dragged icon: it read as a badge that
+     fought with the icon itself (same fix as the CyberSnap tip). */
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.48);
   opacity: 0;
   pointer-events: none;
   animation: trayPinDrag 5.2s cubic-bezier(0.32, 0.08, 0.24, 1) infinite;
