@@ -268,7 +268,7 @@ if (problems.length) {
 }
 console.log(`SMOKE PASS ${APP} (${cfg.files.length} paths, ${cfg.keywords.length} keywords)`);
 
-execFileSync(process.execPath, ['--test', 'tests/settings-feedback.test.mjs', 'tests/settings-search.test.mjs', 'tests/float-control-hints.test.mjs', 'tests/mini-zoom.test.mjs', 'tests/keyboard-inventory.test.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['--test', 'tests/onboarding.test.mjs', 'tests/settings-feedback.test.mjs', 'tests/settings-search.test.mjs', 'tests/float-control-hints.test.mjs', 'tests/mini-zoom.test.mjs', 'tests/keyboard-inventory.test.mjs'], { stdio: 'inherit' });
 
 const onbLibRs = fs.readFileSync('src-tauri/src/lib.rs', 'utf8');
 const onbHtml = fs.readFileSync('src/main/index.html', 'utf8');
@@ -695,7 +695,7 @@ function smokeOnboardingLanguageOptions() {
   if (!/btn\.textContent = opt\.label;/.test(appJs)) {
     problems.push('src/main/app.js: onboarding language buttons do not render opt.label (they would show empty)');
   }
-  if (!/saveSettings\(\{ language: opt\.value \}\)/.test(appJs)) {
+  if (!/saveOnboardingChoice\(\{ language: opt\.value \}\)/.test(appJs)) {
     problems.push('src/main/app.js: onboarding language click does not save { language: opt.value }');
   }
   if (appJs.includes('opt.nativeName') || appJs.includes('opt.code')) {

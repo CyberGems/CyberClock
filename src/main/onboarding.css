@@ -17,7 +17,8 @@
 }
 
 .onb-modal {
-    width: min(560px, 100%);
+    width: min(600px, 100%);
+    height: min(512px, calc(100vh - 32px));
     max-height: calc(100vh - 32px);
     display: flex;
     flex-direction: column;
@@ -27,6 +28,18 @@
     background: var(--bg-02);
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58), var(--glow-sm);
     color: var(--text-hi);
+}
+
+.onb-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 /* The dialog receives focus on open, so it must not outline the whole panel;
@@ -112,6 +125,21 @@
     scrollbar-color: var(--border) transparent;
 }
 
+.onb-error {
+    margin: 0 0 12px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--danger-border);
+    background: var(--danger-dim);
+    color: var(--danger-text);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.onb-error[hidden] {
+    display: none;
+}
+
 .onb-body::-webkit-scrollbar {
     width: 6px;
 }
@@ -177,6 +205,10 @@
     font-size: 18px;
     font-weight: 700;
     color: var(--text-hi);
+}
+
+.onb-title:focus {
+    outline: none;
 }
 
 .onb-sub {
@@ -293,20 +325,6 @@
     color: var(--text-md);
 }
 
-.onb-check-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--bg-03);
-    cursor: pointer;
-    font-size: 12.5px;
-    color: var(--text-hi);
-}
-
 .onb-tips {
     display: flex;
     flex-direction: column;
@@ -357,6 +375,9 @@
 }
 
 .onb-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     padding: 7px 12px;
     border-radius: 8px;
     border: 1px solid transparent;
@@ -374,6 +395,9 @@
 }
 
 .onb-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     padding: 7px 14px;
     border-radius: 8px;
     border: 1px solid var(--border-bright);
@@ -390,6 +414,9 @@
 }
 
 .onb-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     padding: 7px 16px;
     border-radius: 8px;
     border: 1px solid var(--accent-a);
@@ -403,4 +430,18 @@
 
 .onb-btn-primary:hover {
     filter: brightness(1.06);
+}
+
+.onb-btn-ghost .btn-kbd {
+    background: var(--bg-04);
+    border-color: var(--border);
+    color: var(--text-md);
+    box-shadow: none;
+}
+
+.onb-btn-primary .btn-kbd {
+    background: rgba(0, 0, 0, 0.16);
+    border-color: rgba(0, 0, 0, 0.24);
+    color: inherit;
+    box-shadow: none;
 }

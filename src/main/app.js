@@ -1921,8 +1921,16 @@
                 sw.setAttribute("data-tooltip-dir", "up");
                 sw.setAttribute("data-tooltip", p.id);
                 sw.addEventListener("click", () => {
-                    window.cc.saveSettings({ theme: p.id });
+                    if (!sw.closest("#onb-tint-row")) {
+                        window.cc.saveSettings({ theme: p.id });
+                        applyTint(p.id);
+                        return;
+                    }
+                    const previous = (cfg && cfg.theme) || "cyan";
                     applyTint(p.id);
+                    void saveOnboardingChoice({ theme: p.id }).then((saved) => {
+                        if (!saved) applyTint(previous);
+                    });
                 });
                 container.appendChild(sw);
             }
@@ -1932,11 +1940,15 @@
     // First-run onboarding wizard + replay from Settings -> General
     let onboardingStep = 0;
     let onboardingOpenedOnBoot = false;
+    let onboardingReturnFocus = null;
+    let onboardingBusy = false;
 
     function syncOnboardingControls() {
         const effectiveLang = window.ccI18n.getEffectiveLang();
+        const storedLang = (cfg && cfg.language) || "auto";
+        const activeLang = storedLang === "auto" ? effectiveLang : storedLang;
         document.querySelectorAll("[data-onb-lang]").forEach((btn) => {
-            btn.classList.toggle("is-active", btn.dataset.onbLang === effectiveLang);
+            btn.classList.toggle("is-active", btn.dataset.onbLang === activeLang);
         });
         const fmt = (cfg && cfg.clockFormat) || "24h";
         document.querySelectorAll("[data-onb-fmt]").forEach((btn) => {
@@ -1947,19 +1959,49 @@
             const wantMini = btn.dataset.onbLaunch === "mini";
             btn.classList.toggle("is-active", startMini ? wantMini : !wantMini);
         });
-        const onbStartupEl = document.getElementById("onb-startup");
-        if (onbStartupEl) onbStartupEl.checked = cfg ? cfg.startWithWindows !== false : true;
+        syncPressedGroups();
     }
 
-    function setOnboardingStep(step) {
+    function hideOnboardingError() {
+        const error = document.getElementById("onb-error");
+        if (!error) return;
+        error.hidden = true;
+        error.textContent = "";
+    }
+
+    function showOnboardingError() {
+        const error = document.getElementById("onb-error");
+        if (!error) return;
+        error.textContent = window.ccI18n
+            ? window.ccI18n.t("onboarding.saveError")
+            : "Could not save your changes. Try again.";
+        error.hidden = false;
+        const body = error.closest(".onb-body");
+        if (body) body.scrollTop = 0;
+    }
+
+    function focusOnboardingHeading() {
+        const panel = document.querySelector(`[data-onb-step="${onboardingStep}"]`);
+        const heading = panel?.querySelector(".onb-title");
+        const modal = document.getElementById("onb-modal");
+        if (heading?.id && modal) modal.setAttribute("aria-labelledby", heading.id);
+        if (heading) heading.focus({ preventScroll: true });
+        const live = document.getElementById("onb-step-live");
+        if (live && heading) live.textContent = heading.textContent || "";
+    }
+
+    function setOnboardingStep(step, { focus = true } = {}) {
         onboardingStep = Math.max(0, Math.min(2, step));
         document.querySelectorAll("[data-onb-step]").forEach((panel) => {
             panel.hidden = Number(panel.dataset.onbStep) !== onboardingStep;
         });
         document.querySelectorAll("[data-onb-dot]").forEach((dot) => {
             const idx = Number(dot.dataset.onbDot);
-            dot.classList.toggle("is-active", idx === onboardingStep);
+            const active = idx === onboardingStep;
+            dot.classList.toggle("is-active", active);
             dot.classList.toggle("is-done", idx < onboardingStep);
+            if (active) dot.setAttribute("aria-current", "step");
+            else dot.removeAttribute("aria-current");
         });
         const backBtn = document.getElementById("onb-back");
         const nextBtn = document.getElementById("onb-next");
@@ -1967,30 +2009,89 @@
         if (backBtn) backBtn.hidden = onboardingStep === 0;
         if (nextBtn) nextBtn.hidden = onboardingStep === 2;
         if (finishBtn) finishBtn.hidden = onboardingStep !== 2;
+        const body = document.querySelector("#onb-modal .onb-body");
+        if (body) body.scrollTop = 0;
+        if (focus) focusOnboardingHeading();
+    }
+
+    function advanceOnboarding() {
+        if (onboardingBusy) return;
+        if (onboardingStep < 2) setOnboardingStep(onboardingStep + 1);
+        else void closeOnboarding();
+    }
+
+    async function saveOnboardingChoice(patch) {
+        if (onboardingBusy) return null;
+        hideOnboardingError();
+        try {
+            const saved = await window.cc.saveSettings(patch);
+            if (saved && typeof saved === "object") cfg = saved;
+            else Object.assign(cfg || (cfg = {}), patch);
+            syncOnboardingControls();
+            return saved || cfg;
+        } catch (err) {
+            showOnboardingError();
+            console.error("Onboarding save failed:", err);
+            return null;
+        }
     }
 
     function openOnboarding() {
         const overlay = document.getElementById("onb-overlay");
         if (!overlay) return;
+        const active = document.activeElement;
+        if (
+            active instanceof HTMLElement &&
+            active !== document.body &&
+            !overlay.contains(active)
+        ) {
+            onboardingReturnFocus = active;
+        }
+        onboardingBusy = false;
+        hideOnboardingError();
         syncOnboardingControls();
-        setOnboardingStep(0);
+        setOnboardingStep(0, { focus: false });
+        overlay.inert = false;
         overlay.hidden = false;
-        // Every onboarding step is a set of choices, so the keyboard starts on
-        // the dialog and Tab reaches them, instead of the focus staying on the
-        // window body behind the overlay.
-        requestAnimationFrame(() => {
-            document.getElementById("onb-modal")?.focus();
-        });
+        const appRoot = document.querySelector(".app");
+        if (appRoot) appRoot.inert = true;
+        requestAnimationFrame(() => focusOnboardingHeading());
     }
 
-    function closeOnboarding() {
+    async function closeOnboarding() {
         const overlay = document.getElementById("onb-overlay");
-        if (!overlay || overlay.hidden) return;
-        overlay.hidden = true;
-        if (cfg && !cfg.onboardingDone) {
-            cfg.onboardingDone = true;
-            window.cc.saveSettings({ onboardingDone: true });
+        if (!overlay || overlay.hidden || onboardingBusy) return;
+        const needsSave = !cfg || cfg.onboardingDone !== true;
+        const modal = document.getElementById("onb-modal");
+        if (needsSave) {
+            hideOnboardingError();
+            onboardingBusy = true;
+            if (modal) modal.setAttribute("aria-busy", "true");
+            try {
+                const saved = await window.cc.saveSettings({ onboardingDone: true });
+                if (saved && typeof saved === "object") cfg = saved;
+                else Object.assign(cfg || (cfg = {}), { onboardingDone: true });
+            } catch (err) {
+                onboardingBusy = false;
+                if (modal) modal.removeAttribute("aria-busy");
+                showOnboardingError();
+                console.error("Onboarding completion save failed:", err);
+                return;
+            }
+            onboardingBusy = false;
+            if (modal) modal.removeAttribute("aria-busy");
         }
+        overlay.hidden = true;
+        overlay.inert = true;
+        const appRoot = document.querySelector(".app");
+        if (appRoot) appRoot.inert = false;
+        hideOnboardingError();
+        const returnFocus = onboardingReturnFocus;
+        onboardingReturnFocus = null;
+        const target = returnFocus && returnFocus.isConnected
+            ? returnFocus
+            : document.getElementById("tbar-btn-settings");
+        if (target && typeof target.focus === "function") target.focus({ preventScroll: true });
     }
 
     (function initOnboardingModal() {
@@ -2003,7 +2104,7 @@
                 btn.dataset.onbLang = opt.value;
                 btn.textContent = opt.label;
                 btn.addEventListener("click", () => {
-                    window.cc.saveSettings({ language: opt.value });
+                    void saveOnboardingChoice({ language: opt.value });
                 });
                 langGrid.appendChild(btn);
             });
@@ -2011,30 +2112,22 @@
         document.querySelectorAll("[data-onb-fmt]").forEach((btn) => {
             btn.addEventListener("click", () => {
                 const nextFmt = btn.dataset.onbFmt;
-                window.cc.saveSettings({ clockFormat: nextFmt, miniClockFormat: nextFmt });
+                void saveOnboardingChoice({ clockFormat: nextFmt, miniClockFormat: nextFmt });
             });
         });
         document.querySelectorAll("[data-onb-launch]").forEach((btn) => {
             btn.addEventListener("click", () => {
                 const startMini = btn.dataset.onbLaunch === "mini";
-                window.cc.saveSettings({ startInMiniMode: startMini });
+                void saveOnboardingChoice({ startInMiniMode: startMini });
             });
         });
-        const onbStartupEl = document.getElementById("onb-startup");
-        if (onbStartupEl) {
-            onbStartupEl.addEventListener("change", (event) => {
-                const checked = event.target.checked;
-                window.cc.setStartup(checked);
-                window.cc.saveSettings({ startWithWindows: checked });
-            });
-        }
         document.getElementById("onb-back")?.addEventListener("click", () => setOnboardingStep(onboardingStep - 1));
         document.getElementById("onb-next")?.addEventListener("click", () => setOnboardingStep(onboardingStep + 1));
-        document.getElementById("onb-skip")?.addEventListener("click", closeOnboarding);
-        document.getElementById("onb-finish")?.addEventListener("click", closeOnboarding);
-        document.getElementById("onb-close")?.addEventListener("click", closeOnboarding);
+        document.getElementById("onb-skip")?.addEventListener("click", () => { void closeOnboarding(); });
+        document.getElementById("onb-finish")?.addEventListener("click", () => { void closeOnboarding(); });
+        document.getElementById("onb-close")?.addEventListener("click", () => { void closeOnboarding(); });
         document.getElementById("onb-overlay")?.addEventListener("mousedown", (event) => {
-            if (event.target === event.currentTarget) closeOnboarding();
+            if (event.button === 0 && event.target === event.currentTarget) void closeOnboarding();
         });
         document.getElementById("s-btn-welcome-guide")?.addEventListener("click", () => {
             if (typeof closeSettings === "function") closeSettings();
@@ -2042,10 +2135,54 @@
         });
         document.addEventListener("keydown", (event) => {
             const overlay = document.getElementById("onb-overlay");
-            if (!overlay || overlay.hidden) return;
+            if (!overlay || overlay.hidden || event.defaultPrevented || event.isComposing) return;
             if (event.key === "Escape") {
+                if (event.target?.closest?.("input, textarea, select, [contenteditable='true']")) return;
                 event.preventDefault();
-                closeOnboarding();
+                void closeOnboarding();
+                return;
+            }
+            if (event.key === "Enter") {
+                if (event.ctrlKey || event.altKey || event.metaKey) return;
+                const active = document.activeElement;
+                if (!active || !overlay.contains(active)) return;
+                if (active.closest?.('button, a[href], input, select, textarea, [contenteditable="true"], [role="button"], [role="radio"], [role="checkbox"], [role="switch"]')) return;
+                event.preventDefault();
+                advanceOnboarding();
+                return;
+            }
+            if (event.key === "Tab") {
+                const focusables = [...overlay.querySelectorAll(
+                    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                )].filter((el) => el.getClientRects().length > 0);
+                if (!focusables.length) {
+                    event.preventDefault();
+                    return;
+                }
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+                const active = document.activeElement;
+                const index = focusables.indexOf(active);
+                if (index < 0) {
+                    event.preventDefault();
+                    if (active && overlay.contains(active)) {
+                        const before = event.shiftKey
+                            ? [...focusables].reverse().find((el) => active.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)
+                            : null;
+                        const after = event.shiftKey
+                            ? null
+                            : focusables.find((el) => active.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+                        (event.shiftKey ? before || last : after || first).focus();
+                    } else {
+                        (event.shiftKey ? last : first).focus();
+                    }
+                } else if (event.shiftKey && index === 0) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && index === focusables.length - 1) {
+                    event.preventDefault();
+                    first.focus();
+                }
             }
         });
     })();

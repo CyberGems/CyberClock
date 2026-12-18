@@ -1055,7 +1055,7 @@
     "alarms.snooze.20": "20 Min.",
     "alarms.snooze.45": "45 Min.",
     "settings.general.welcomeGuide": "Willkommensassistent",
-    "settings.general.welcomeGuideDesc": "Sprache, Akzentfarbe, Zeitformat und Startoptionen erneut prüfen",
+    "settings.general.welcomeGuideDesc": "Sprache, Akzentfarbe, Zeitformat und Startansicht erneut prüfen",
     "settings.general.showWelcomeGuide": "Assistent öffnen",
     "onboarding.steps.welcome": "Willkommen",
     "onboarding.steps.clock": "Uhr",
@@ -1064,8 +1064,8 @@
     "onboarding.step1Sub": "Uhren, Desktop-Widgets, Alarme und Fokus-Klänge in einem leichten Fenster. Wähle Sprache und Akzentfarbe zum Starten.",
     "onboarding.step1Language": "Sprache",
     "onboarding.step1Tint": "Akzentfarbe",
-    "onboarding.step2Title": "Uhr & Startverhalten",
-    "onboarding.step2Sub": "Wähle dein Zeitformat und wie CyberClock mit Windows startet.",
+    "onboarding.step2Title": "Uhr & Anzeige",
+    "onboarding.step2Sub": "Wähle dein Zeitformat und wie CyberClock öffnet.",
     "onboarding.step2Format": "Zeitformat",
     "onboarding.step2Format24": "24-Stunden-Format",
     "onboarding.step2Format12": "12-Stunden-Format (AM/PM)",
@@ -1074,7 +1074,6 @@
     "onboarding.step2LaunchFullDesc": "Öffnet das Hauptfenster mit Analoguhr, Kalender, Timern und Alarmen",
     "onboarding.step2LaunchMini": "Kompaktes Mini-Widget",
     "onboarding.step2LaunchMiniDesc": "Startet mit der schmalen schwebenden Leiste auf dem Desktop",
-    "onboarding.step2Startup": "CyberClock beim Anmelden in Windows automatisch starten",
     "onboarding.step3Title": "CyberClock ist bereit",
     "onboarding.step3Sub": "Alles läuft lokal auf deinem PC und bleibt über das Infobereich-Symbol erreichbar.",
     "onboarding.step3TipHotkey": "Drücke jederzeit Alt+Shift+C, um CyberClock ein- oder auszublenden.",
@@ -1113,5 +1112,6 @@
     "settings.mini.designModeDesc": "Wähle ein visuelles Design für die Mini-Uhr.",
     "settings.mini.fontDesc": "Schriftart und Stil des Texts im Mini-Modus.",
     "settings.mini.transparencyDesc": "Deckkraft von Hintergrund und Inhalt.",
-    "settings.mini.posBehaviorDesc": "Immer im Vordergrund, Positionssperre und eingeklapptes Datum."
+    "settings.mini.posBehaviorDesc": "Immer im Vordergrund, Positionssperre und eingeklapptes Datum.",
+    "onboarding.saveError": "Änderungen konnten nicht gespeichert werden. Versuche es erneut."
 }
