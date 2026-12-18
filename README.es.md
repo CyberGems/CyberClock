@@ -243,6 +243,19 @@ Consulta [¿Cómo se usa CyberClock?](https://github.com/CyberGems/CyberClock/wi
 
 ## 🛠️ Stack tecnológico y arquitectura
 
+
+### Requisitos del sistema
+
+| Requisito | Mínimo |
+|---|---|
+| **Sistema operativo** | Windows 10 de 64 bits o posterior |
+| **Arquitectura** | x64 |
+| **Procesador** | Doble núcleo a 1 GHz o equivalente |
+| **Memoria** | 2 GB |
+| **Espacio en disco** | ~100 MB |
+| **Entorno de ejecución** | WebView2 Evergreen Runtime (el instalador lo descarga) |
+| **Privilegios** | Usuario estándar |
+
 - **Plataforma:** Windows 10 / 11
 - **Framework:** Tauri v2 (backend en Rust + frontend HTML/CSS/JS)
 - **Audio:** Web Audio API — paisajes grabados, mezcla con fundido y síntesis de respaldo
