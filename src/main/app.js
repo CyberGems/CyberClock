@@ -3236,7 +3236,7 @@
         // Dedicated surfaces handle Esc first: settings drawer, note
         // editor, close prompt, alarm takeover, titlebar menu, editor.
         if (document.querySelector(
-            ".s-overlay.open, .note-overlay.open, #first-close-overlay.open, .alarm-notice.is-takeover, #tbar-more-menu:not([hidden]), .alarm-editor-overlay.open, #alarm-confirm-overlay.open, #confirm-overlay.open",
+            ".s-overlay.open, .note-overlay.open, .shortcuts-overlay.open, #first-close-overlay.open, .alarm-notice.is-takeover, #tbar-more-menu:not([hidden]), .alarm-editor-overlay.open, #alarm-confirm-overlay.open, #confirm-overlay.open",
         )) return;
         closeClockStage();
     });
@@ -7991,17 +7991,20 @@
         closeSettings();
     });
 
-    // Tab trap while Settings is open (CK-KB-002): the background behind the
-    // overlay is not inert (view inert states belong to navigation), so the
-    // trap wraps focus at the overlay edges and pulls stray focus back in.
-    document.addEventListener("keydown", (e) => {
-        if (e.key !== "Tab" || e.defaultPrevented || e.isComposing) return;
-        const overlay = document.getElementById("s-overlay");
-        if (!overlay.classList.contains("open")) return;
-        if (e.target.closest?.("select:open")) return;
-        const focusables = [...overlay.querySelectorAll(
+    // Shared modal focus trap (CK-KB-002): the background behind an overlay
+    // is not inert (view inert states belong to navigation), so the trap wraps
+    // focus at the overlay edges and pulls stray focus back in. Settings and
+    // the keyboard shortcuts sheet both route through it.
+    function modalFocusables(overlay) {
+        return [...overlay.querySelectorAll(
             'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
         )].filter((el) => el.getClientRects().length > 0);
+    }
+
+    function trapFocusWithin(overlay, e) {
+        if (e.key !== "Tab" || e.defaultPrevented || e.isComposing) return;
+        if (e.target.closest?.("select:open")) return;
+        const focusables = modalFocusables(overlay);
         if (!focusables.length) return;
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
@@ -8016,6 +8019,18 @@
             e.preventDefault();
             first.focus();
         }
+    }
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key !== "Tab" || e.defaultPrevented || e.isComposing) return;
+        const shortcutsOverlayEl = document.getElementById("shortcuts-overlay");
+        if (shortcutsOverlayEl && shortcutsOverlayEl.classList.contains("open")) {
+            trapFocusWithin(shortcutsOverlayEl, e);
+            return;
+        }
+        const overlay = document.getElementById("s-overlay");
+        if (!overlay.classList.contains("open")) return;
+        trapFocusWithin(overlay, e);
     });
 
     // Space toggles play/pause while the Relax view is active. Skips
@@ -8754,7 +8769,7 @@
         if (document.hidden) return true;
         const sOverlay = document.getElementById("s-overlay");
         if (sOverlay && sOverlay.classList.contains("open")) return true;
-        const anyModal = document.querySelector(".modal-overlay.open, .alarm-overlay.open, #first-close-overlay.open");
+        const anyModal = document.querySelector(".modal-overlay.open, .alarm-overlay.open, #first-close-overlay.open, .shortcuts-overlay.open");
         if (anyModal) return true;
         const tag = (document.activeElement && document.activeElement.tagName) || "";
         if (tag === "INPUT" || tag === "TEXTAREA" || (tag === "SELECT" && document.activeElement.id !== "s-full-auto-revert")) return true;
@@ -9904,7 +9919,9 @@
                     return;
                 }
                 hideTbarMoreMenu(false);
-                if (action === "github-star") {
+                if (action === "shortcuts") {
+                    openShortcutsSheet(tbarBtnMore);
+                } else if (action === "github-star") {
                     void window.cc.starRepository().catch(console.error);
                 } else if (action === "donate") {
                     window.cc.openExternalUrl("https://github.com/CyberGems/CyberClock#%EF%B8%8F-donate");
@@ -9943,8 +9960,216 @@
         });
     }
 
+    // ══════════════════════════════════════════════════════════════
+    // KEYBOARD SHORTCUTS SHEET
+    // ══════════════════════════════════════════════════════════════
+    const shortcutsOverlay = document.getElementById("shortcuts-overlay");
+    const shortcutsSearchInput = document.getElementById("shortcuts-search-input");
+    const shortcutsSearchClear = document.getElementById("shortcuts-search-clear");
+    const shortcutsGroupsEl = document.getElementById("shortcuts-groups");
+    const shortcutsEmptyEl = document.getElementById("shortcuts-empty");
+    let shortcutsReturnFocus = null;
+
+    function shortcutsText(key) {
+        return window.ccI18n ? window.ccI18n.t(key) : key;
+    }
+
+    function shortcutsModalIsOpen() {
+        return !!(shortcutsOverlay && shortcutsOverlay.classList.contains("open"));
+    }
+
+    function buildShortcutsGroups() {
+        const sheet = window.CCShortcutsSheet;
+        if (!sheet) return [];
+        const groups = sheet.SHORTCUTS_SHEET.map((group) => ({
+            id: group.id,
+            label: shortcutsText(group.labelKey),
+            entries: group.entries.map((entry) => {
+                const row = {
+                    id: entry.id,
+                    label: shortcutsText(entry.labelKey),
+                    scope: entry.scopeKey ? shortcutsText(entry.scopeKey) : "",
+                    hint: entry.hintKey ? shortcutsText(entry.hintKey) : "",
+                    chords: Array.isArray(entry.chords) ? [...entry.chords] : [],
+                    empty: "",
+                };
+                if (entry.dynamic === "hotkeyToggle") {
+                    const chord = sheet.friendlyChord(cfg.hotkeyToggle || "");
+                    row.chords = chord ? [chord] : [];
+                    row.empty = chord ? "" : shortcutsText(sheet.DISABLED_KEY);
+                }
+                return row;
+            }),
+        }));
+        return sheet.filterGroups(groups, shortcutsSearchInput ? shortcutsSearchInput.value : "");
+    }
+
+    function renderShortcutsSheet() {
+        if (!shortcutsGroupsEl) return;
+        const query = shortcutsSearchInput ? shortcutsSearchInput.value : "";
+        if (shortcutsSearchClear) shortcutsSearchClear.hidden = !query;
+        shortcutsGroupsEl.replaceChildren();
+        const groups = buildShortcutsGroups();
+        if (shortcutsEmptyEl) shortcutsEmptyEl.hidden = groups.length > 0;
+        for (const group of groups) {
+            const section = document.createElement("section");
+            section.className = "shortcuts-group";
+            section.setAttribute("aria-label", group.label);
+            const heading = document.createElement("h3");
+            heading.className = "shortcuts-group-title";
+            heading.textContent = group.label;
+            const list = document.createElement("dl");
+            list.className = "shortcuts-list";
+            for (const entry of group.entries) {
+                const row = document.createElement("div");
+                row.className = "shortcuts-row";
+                row.dataset.shortcutId = entry.id;
+                const dt = document.createElement("dt");
+                const labelWrap = document.createElement("span");
+                labelWrap.className = "shortcuts-label-wrap";
+                const label = document.createElement("span");
+                label.className = "shortcuts-label";
+                label.textContent = entry.label;
+                labelWrap.append(label);
+                if (entry.scope) {
+                    const scope = document.createElement("span");
+                    scope.className = "shortcuts-scope";
+                    scope.textContent = entry.scope;
+                    labelWrap.append(scope);
+                }
+                dt.append(labelWrap);
+                if (entry.hint) {
+                    const hint = document.createElement("span");
+                    hint.className = "shortcuts-hint";
+                    hint.textContent = entry.hint;
+                    dt.append(hint);
+                }
+                const dd = document.createElement("dd");
+                dd.className = "shortcuts-chords";
+                if (!entry.chords.length) {
+                    const none = document.createElement("span");
+                    none.className = "shortcuts-none";
+                    none.textContent = entry.empty;
+                    dd.append(none);
+                } else {
+                    entry.chords.forEach((chord, index) => {
+                        if (index > 0) {
+                            const or = document.createElement("span");
+                            or.className = "shortcuts-or";
+                            or.setAttribute("aria-hidden", "true");
+                            or.textContent = "/";
+                            dd.append(or);
+                        }
+                        const chordGroup = document.createElement("span");
+                        chordGroup.className = "shortcuts-chord-group";
+                        chord.split("+").forEach((part, partIndex) => {
+                            if (partIndex > 0) {
+                                const plus = document.createElement("span");
+                                plus.className = "shortcuts-plus";
+                                plus.setAttribute("aria-hidden", "true");
+                                plus.textContent = "+";
+                                chordGroup.append(plus);
+                            }
+                            const key = document.createElement("kbd");
+                            key.className = "shortcuts-key";
+                            key.textContent = part;
+                            chordGroup.append(key);
+                        });
+                        dd.append(chordGroup);
+                    });
+                }
+                row.append(dt, dd);
+                list.append(row);
+            }
+            section.append(heading, list);
+            shortcutsGroupsEl.append(section);
+        }
+        if (window.ccIcons) window.ccIcons.replaceIcons(shortcutsGroupsEl);
+    }
+
+    function openShortcutsSheet(returnFocus = null) {
+        if (!shortcutsOverlay || !window.CCShortcutsSheet || shortcutsModalIsOpen()) return;
+        // Never stack the sheet over another modal or the onboarding wizard.
+        if (document.querySelector(
+            "#onb-overlay:not([hidden]), #first-close-overlay:not([hidden]), #alarm-confirm-overlay:not([hidden]), .alarm-editor-overlay:not([hidden]), #note-overlay.open, .s-overlay.open, #confirm-overlay.open",
+        )) return;
+        let opener = returnFocus;
+        const active = document.activeElement;
+        const insideMenu = active instanceof HTMLElement
+            && (active.closest?.(".ctx-menu") || (tbarMoreMenu && tbarMoreMenu.contains(active)));
+        if (!opener && active instanceof HTMLElement && active !== document.body && active.isConnected && !insideMenu) {
+            opener = active;
+        }
+        if (tbarMoreMenu && !tbarMoreMenu.hidden) hideTbarMoreMenu(false);
+        hideAllContextMenus();
+        ttHide();
+        if (!opener || !opener.isConnected) opener = tbarBtnMore || document.getElementById("tbar-btn-more");
+        shortcutsReturnFocus = opener && opener.isConnected ? opener : null;
+        if (shortcutsSearchInput) shortcutsSearchInput.value = "";
+        renderShortcutsSheet();
+        shortcutsOverlay.inert = false;
+        shortcutsOverlay.classList.add("open");
+        requestAnimationFrame(() => {
+            if (!shortcutsSearchInput) return;
+            shortcutsSearchInput.focus();
+            if (typeof shortcutsSearchInput.select === "function") shortcutsSearchInput.select();
+        });
+    }
+
+    function closeShortcutsSheet() {
+        if (!shortcutsOverlay || !shortcutsModalIsOpen()) return;
+        shortcutsOverlay.classList.remove("open");
+        shortcutsOverlay.inert = true;
+        if (shortcutsSearchInput) shortcutsSearchInput.value = "";
+        const returnFocus = shortcutsReturnFocus;
+        shortcutsReturnFocus = null;
+        let target = returnFocus;
+        if (!target || !target.isConnected
+            || (typeof target.getClientRects === "function" && target.getClientRects().length === 0)) {
+            target = document.getElementById("tbar-btn-more");
+        }
+        if (target && typeof target.focus === "function") target.focus({ preventScroll: true });
+    }
+
+    if (shortcutsOverlay) {
+        document.getElementById("shortcuts-close")?.addEventListener("click", closeShortcutsSheet);
+        document.getElementById("shortcuts-close-foot")?.addEventListener("click", closeShortcutsSheet);
+        shortcutsOverlay.addEventListener("click", (e) => {
+            if (e.target === shortcutsOverlay) closeShortcutsSheet();
+        });
+        shortcutsSearchInput?.addEventListener("input", renderShortcutsSheet);
+        shortcutsSearchClear?.addEventListener("click", () => {
+            if (!shortcutsSearchInput) return;
+            shortcutsSearchInput.value = "";
+            renderShortcutsSheet();
+            shortcutsSearchInput.focus();
+        });
+        document.addEventListener("keydown", (e) => {
+            if (!shortcutsModalIsOpen() || e.defaultPrevented || e.isComposing) return;
+            if (e.key === "Escape") {
+                if (e.target.closest?.("select:open")) return;
+                e.preventDefault();
+                e.stopPropagation();
+                if (shortcutsSearchInput && shortcutsSearchInput.value) {
+                    shortcutsSearchInput.value = "";
+                    renderShortcutsSheet();
+                    shortcutsSearchInput.focus();
+                } else {
+                    closeShortcutsSheet();
+                }
+                return;
+            }
+        });
+        window.ccI18n?.onChange?.(() => {
+            queueMicrotask(() => {
+                if (shortcutsModalIsOpen()) renderShortcutsSheet();
+            });
+        });
+    }
+
     window.addEventListener("keydown", (e) => {
         if (e.target.closest?.(":is(select:open)")) return;
+        if (shortcutsModalIsOpen()) return;
         if (firstCloseOverlay && !firstCloseOverlay.hidden) {
             if (e.key === "Escape") {
                 e.preventDefault();
@@ -10062,8 +10287,19 @@
             return;
         }
 
-        // 4. Alt+M -> More Menu
-        if (e.altKey && !e.ctrlKey && !e.shiftKey && (e.key === "m" || e.key === "M" || e.code === "KeyM")) {
+        // 4. Ctrl+/ -> Keyboard shortcuts sheet
+        if (e.ctrlKey && !e.altKey && !e.shiftKey && e.key === "/") {
+            const tag = (e.target && e.target.tagName) || "";
+            if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            ttHide();
+            openShortcutsSheet();
+            return;
+        }
+
+        // 5. Alt+M -> More Menu
+        if (e.altKey && !e.ctrlKey && !e.shiftKey && e.code === "KeyM") {
             e.preventDefault();
             e.stopPropagation();
             ttHide();
@@ -10074,7 +10310,7 @@
             return;
         }
 
-        // 5. Alt+C -> Switch to Mini Mode
+        // 6. Alt+C -> Switch to Mini Mode
         const isAltC = e.altKey && !e.ctrlKey && !e.shiftKey && (e.key === "c" || e.key === "C" || e.code === "KeyC");
         if (isAltC) {
             const tag = (e.target && e.target.tagName) || "";
@@ -10816,6 +11052,10 @@
     const miniMenuActionReady = window.cc.onMiniMenuAction((action) => {
         if (action === "settings") {
             openSettings();
+        } else if (action === "keyboard-shortcuts") {
+            const settingsOverlay = document.getElementById("s-overlay");
+            if (settingsOverlay && settingsOverlay.classList.contains("open")) closeSettings();
+            openShortcutsSheet();
         } else if (action.startsWith("open-note:")) {
             const dateStr = action.split(":")[1];
             const [y, m, d] = dateStr.split("-").map(Number);
@@ -10905,7 +11145,7 @@
             // Local timers and draft edits must survive Mini Mode.
             const hasPendingWork = window.audioEngine.isPlaying || tRunning || tAcc > 0 || tGetInputSecs() > 0
                 || swRunning || swElapsed > 0
-                || document.querySelector(".note-overlay.open, .s-overlay.open, .alarm-editor-overlay.open, #t-done.vis");
+                || document.querySelector(".note-overlay.open, .s-overlay.open, .shortcuts-overlay.open, .alarm-editor-overlay.open, #t-done.vis");
             if (!hasPendingWork) return window.cc.releaseIdleMain(ticket);
         }).catch(console.error);
     });

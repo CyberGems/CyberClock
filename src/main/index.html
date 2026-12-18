@@ -102,6 +102,11 @@
                                 <span class="ico" data-ico="help"></span><span class="lbl" data-i18n="tray.help">Help</span><span aria-hidden="true" data-help-chevron>›</span>
                             </button>
                             <div id="tbar-help-menu" role="menu" hidden>
+                                <button type="button" class="tbar-more-item" data-action="shortcuts" aria-keyshortcuts="Control+/">
+                                    <span class="ico" data-ico="keyboard"></span>
+                                    <span class="lbl" data-i18n="shortcuts.title">Keyboard shortcuts</span>
+                                </button>
+                                <div role="separator" class="tbar-more-divider"></div>
                                 <button type="button" class="tbar-more-item" data-action="github-star">
                                     <span class="ico" data-ico="star"></span><span class="lbl" data-i18n="github.star">Star on GitHub</span>
                                 </button>
@@ -2453,6 +2458,38 @@
             </div>
         </div>
 
+        <!-- ═══ KEYBOARD SHORTCUTS MODAL ═════════════════════════════════ -->
+        <div class="note-overlay shortcuts-overlay" id="shortcuts-overlay" inert>
+            <div class="note-modal shortcuts-modal" id="shortcuts-modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title" tabindex="-1">
+                <div class="shortcuts-head">
+                    <span class="note-head-ico" aria-hidden="true"><span data-ico="keyboard"></span></span>
+                    <div class="shortcuts-heading">
+                        <h2 class="shortcuts-title" id="shortcuts-title" data-i18n="shortcuts.title">Keyboard shortcuts</h2>
+                        <p class="shortcuts-subtitle" data-i18n="shortcuts.subtitle">Every shortcut in CyberClock, grouped by where it works.</p>
+                    </div>
+                    <button class="wmbtn close" id="shortcuts-close" type="button" data-tooltip="Close" data-tooltip-kbd="Esc" data-tooltip-dir="left" data-i18n-attr="data-tooltip:common.close, aria-label:common.closeEsc">
+                        <span data-ico="x"></span>
+                    </button>
+                </div>
+                <div class="shortcuts-body">
+                    <div class="shortcuts-search" role="search">
+                        <span data-ico="search" aria-hidden="true"></span>
+                        <input id="shortcuts-search-input" type="search" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:shortcuts.searchPlaceholder, aria-label:shortcuts.searchLabel" />
+                        <button id="shortcuts-search-clear" class="wmbtn close" type="button" data-i18n-attr="aria-label:settings.search.clear" hidden><span data-ico="x"></span></button>
+                    </div>
+                    <div class="shortcuts-groups" id="shortcuts-groups"></div>
+                    <p class="shortcuts-empty" id="shortcuts-empty" data-i18n="shortcuts.noResults" hidden>No matching shortcuts.</p>
+                </div>
+                <div class="shortcuts-foot">
+                    <div class="note-spacer"></div>
+                    <button class="note-btn" id="shortcuts-close-foot" type="button">
+                        <span data-i18n="about.close">Close</span>
+                        <kbd class="btn-kbd" aria-hidden="true">Esc</kbd>
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <!-- ═══ UPDATE NOTIFICATION ════════════════════════════════ -->
         <section
             class="update-notice"
@@ -2827,6 +2864,7 @@
         <script src="../shared/relax-mixes.js"></script>
         <script src="../shared/settings-feedback.js"></script>
         <script src="../shared/settings-search.js"></script>
+        <script src="../shared/shortcuts-sheet.js"></script>
         <script src="../shared/mini-zoom.js"></script>
         <script src="app.js"></script>
     </body>
