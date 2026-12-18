@@ -6943,7 +6943,7 @@ async fn tray_menu_action(app: AppHandle, action: String) {
         "new_alarm" => {
             open_full_mode(&app, Some("new-alarm")).await;
         }
-        "home" | "timer" | "stopwatch" | "relax" | "settings" => {
+        "home" | "timer" | "stopwatch" | "relax" | "settings" | "keyboard-shortcuts" => {
             open_full_mode(&app, Some(&action)).await;
         }
         // Quick relax toggle from the tray: play/pause whichever window
