@@ -2143,7 +2143,15 @@
                 return;
             }
             if (event.key === "Enter") {
-                if (event.ctrlKey || event.altKey || event.metaKey) return;
+                if (
+                    event.getModifierState &&
+                    (
+                        event.getModifierState("Control") ||
+                        event.getModifierState("Alt") ||
+                        event.getModifierState("Meta") ||
+                        event.getModifierState("Shift")
+                    )
+                ) return;
                 const active = document.activeElement;
                 if (!active || !overlay.contains(active)) return;
                 if (active.closest?.('button, a[href], input, select, textarea, [contenteditable="true"], [role="button"], [role="radio"], [role="checkbox"], [role="switch"]')) return;
@@ -2151,38 +2159,37 @@
                 advanceOnboarding();
                 return;
             }
-            if (event.key === "Tab") {
-                const focusables = [...overlay.querySelectorAll(
-                    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-                )].filter((el) => el.getClientRects().length > 0);
-                if (!focusables.length) {
-                    event.preventDefault();
-                    return;
+            if (event.key !== "Tab") return;
+            const focusables = [...overlay.querySelectorAll(
+                'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            )].filter((el) => el.getClientRects().length > 0);
+            if (!focusables.length) {
+                event.preventDefault();
+                return;
+            }
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            const active = document.activeElement;
+            const index = focusables.indexOf(active);
+            if (index < 0) {
+                event.preventDefault();
+                if (active && overlay.contains(active)) {
+                    const before = event.shiftKey
+                        ? [...focusables].reverse().find((el) => active.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)
+                        : null;
+                    const after = event.shiftKey
+                        ? null
+                        : focusables.find((el) => active.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+                    (event.shiftKey ? before || last : after || first).focus();
+                } else {
+                    (event.shiftKey ? last : first).focus();
                 }
-                const first = focusables[0];
-                const last = focusables[focusables.length - 1];
-                const active = document.activeElement;
-                const index = focusables.indexOf(active);
-                if (index < 0) {
-                    event.preventDefault();
-                    if (active && overlay.contains(active)) {
-                        const before = event.shiftKey
-                            ? [...focusables].reverse().find((el) => active.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)
-                            : null;
-                        const after = event.shiftKey
-                            ? null
-                            : focusables.find((el) => active.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
-                        (event.shiftKey ? before || last : after || first).focus();
-                    } else {
-                        (event.shiftKey ? last : first).focus();
-                    }
-                } else if (event.shiftKey && index === 0) {
-                    event.preventDefault();
-                    last.focus();
-                } else if (!event.shiftKey && index === focusables.length - 1) {
-                    event.preventDefault();
-                    first.focus();
-                }
+            } else if (event.shiftKey && index === 0) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && index === focusables.length - 1) {
+                event.preventDefault();
+                first.focus();
             }
         });
     })();
