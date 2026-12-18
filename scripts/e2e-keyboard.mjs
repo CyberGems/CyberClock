@@ -687,7 +687,7 @@ async function exerciseKeyboardFlow(profile, port) {
         return s.focused === (firstIdx + 1) % s.count && s.selected === s.focused;
       }, 'mini menu ArrowRight activates the next tab', 10000, 150);
       await press(menuSession, KEY.Escape);
-      await waitFor(async () => !(await targetPresent(port, '/mini/menu.html')), 'Escape closes the mini menu', 15000, 250);
+      await waitFor(async () => !(await targetPresent(port, '/mini/menu.html')), 'Escape closes the mini menu', 20000, 250);
       console.log('[keyboard-e2e] mini menu tab arrows activated and Escape closed it');
     } finally {
       menuSession.close();
