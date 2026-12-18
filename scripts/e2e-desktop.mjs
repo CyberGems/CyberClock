@@ -290,6 +290,211 @@ async function waitForProfileLog(app, marker, timeoutMs = 30000) {
   }
 }
 
+const KEY = {
+  Enter: { key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 },
+  Escape: { key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 },
+  Tab: { key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 },
+  ShiftTab: { key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9, modifiers: 8 },
+};
+
+async function press(session, spec) {
+  await session.send('Input.dispatchKeyEvent', { type: 'keyDown', ...spec });
+  await session.send('Input.dispatchKeyEvent', { type: 'keyUp', ...spec });
+}
+
+/** Fresh first-run profile: the onboarding wizard owns the window. */
+function seedFreshProfile(profile) {
+  fs.writeFileSync(
+    path.join(profile, SETTINGS_FILE),
+    JSON.stringify(
+      {
+        theme: 'cyan',
+        language: 'en',
+        onboardingDone: false,
+        windowMode: 'full',
+        clockFormat: '24h',
+        showSeconds: true,
+        closeAction: 'quit',
+      },
+      null,
+      2,
+    ),
+  );
+}
+
+function onboardingSnapshot(session) {
+  return session.evaluate(`
+    (() => {
+      const overlay = document.getElementById('onb-overlay');
+      const modal = document.getElementById('onb-modal');
+      const body = modal.querySelector('.onb-body');
+      const footer = modal.querySelector('.onb-footer');
+      return {
+        hidden: overlay.hidden,
+        appInert: document.querySelector('.app').inert,
+        labelledby: modal.getAttribute('aria-labelledby'),
+        step: [...modal.querySelectorAll('[data-onb-step]')].find((p) => !p.hidden)?.dataset.onbStep ?? '',
+        active: document.activeElement?.id || document.activeElement?.dataset?.onbFmt || document.activeElement?.tagName || '',
+        top: Math.round(modal.getBoundingClientRect().top * 10) / 10,
+        height: Math.round(modal.getBoundingClientRect().height * 10) / 10,
+        footerTop: Math.round(footer.getBoundingClientRect().top * 10) / 10,
+        innerHeight: window.innerHeight,
+        errorHidden: document.getElementById('onb-error').hidden,
+        errorText: document.getElementById('onb-error').textContent,
+        busy: modal.getAttribute('aria-busy'),
+        startupPresent: !!document.getElementById('onb-startup'),
+        currentDot: modal.querySelector('[data-onb-dot][aria-current="step"]')?.dataset.onbDot ?? '',
+        bodyScroll: body.scrollHeight,
+        bodyClient: body.clientHeight,
+      };
+    })()
+  `);
+}
+
+async function runOnboardingFlow(port) {
+  const profile = createProfile();
+  seedFreshProfile(profile);
+  let app = null;
+  let session = null;
+  try {
+    app = launchApp(profile, port);
+    await waitForProfileLog(app, path.basename(profile));
+    session = await connect(port, '/main/index.html');
+    await session.waitFor(
+      "!!document.getElementById('onb-overlay') && document.getElementById('onb-overlay').hidden === false",
+    );
+    await session.waitFor("document.activeElement?.id === 'onb-step1-title'", 15000);
+    // Let the native window finish its first show/resize before measuring.
+    await session.evaluate(`
+      new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 250))))
+    `);
+
+    const first = await onboardingSnapshot(session);
+    assert(first.hidden === false, 'first-run onboarding overlay should be visible');
+    assert(first.appInert === true, 'the app behind onboarding should be inert');
+    assert(first.labelledby === 'onb-step1-title', `step 1 aria-labelledby should point at its heading, got ${first.labelledby}`);
+    assert(first.active === 'onb-step1-title', `initial focus should be on the step heading, got ${first.active}`);
+    assert(first.startupPresent === false, 'onboarding must not offer Start with Windows');
+    assert(first.currentDot === '0', `step 1 should be marked aria-current, got ${first.currentDot}`);
+    assert(first.errorHidden === true, 'the save error should start hidden');
+
+    await press(session, KEY.Enter);
+    await session.waitFor("document.activeElement?.id === 'onb-step2-title'", 10000);
+    const second = await onboardingSnapshot(session);
+    assert(second.step === '1' && second.labelledby === 'onb-step2-title', `Enter should move to step 2, got ${JSON.stringify(second)}`);
+    assert(second.height === first.height && second.footerTop === first.footerTop,
+      `step 2 must keep the modal height and footer fixed: ${JSON.stringify({ first, second })}`);
+
+    await press(session, KEY.Enter);
+    await session.waitFor("document.activeElement?.id === 'onb-step3-title'", 10000);
+    const third = await onboardingSnapshot(session);
+    assert(third.step === '2' && third.labelledby === 'onb-step3-title', `Enter should move to step 3, got ${JSON.stringify(third)}`);
+    assert(third.height === first.height && third.footerTop === first.footerTop,
+      `step 3 must keep the modal height and footer fixed: ${JSON.stringify({ first, third })}`);
+    assert(third.currentDot === '2', `step 3 should be marked aria-current, got ${third.currentDot}`);
+
+    const edges = await session.evaluate(`
+      (() => {
+        const overlay = document.getElementById('onb-overlay');
+        const list = [...overlay.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        )].filter((el) => el.getClientRects().length > 0);
+        return { first: list[0]?.id ?? '', last: list[list.length - 1]?.id ?? '' };
+      })()
+    `);
+    assert(edges.first === 'onb-close' && edges.last === 'onb-finish', `unexpected onboarding focus edges: ${JSON.stringify(edges)}`);
+    await session.evaluate("document.getElementById('onb-finish').focus(); true");
+    await press(session, KEY.Tab);
+    await session.waitFor("document.activeElement?.id === 'onb-close'", 10000);
+    await press(session, KEY.ShiftTab);
+    await session.waitFor("document.activeElement?.id === 'onb-finish'", 10000);
+
+    // A failed completion save keeps the wizard open with a visible error.
+    await session.evaluate(`
+      window.__origSaveOnboarding = window.cc.saveSettings;
+      window.cc.saveSettings = () => Promise.reject(new Error('disk full'));
+      document.getElementById('onb-finish').focus();
+      true
+    `);
+    await press(session, KEY.Enter);
+    await session.waitFor("document.getElementById('onb-error').hidden === false", 10000);
+    const failed = await onboardingSnapshot(session);
+    assert(failed.hidden === false, 'a failed save must keep onboarding open');
+    assert(failed.errorText.trim().length > 0, 'a failed save must show a localized error');
+    assert(failed.busy === null, 'aria-busy must clear after a failed save');
+    assert(failed.appInert === true, 'the background must stay inert while onboarding remains open');
+    assert(readSettings(profile)?.onboardingDone === false, 'a failed save must not mark onboarding complete on disk');
+
+    await session.evaluate(`
+      window.cc.saveSettings = window.__origSaveOnboarding;
+      document.getElementById('onb-finish').focus();
+      true
+    `);
+    await press(session, KEY.Enter);
+    await session.waitFor("document.getElementById('onb-overlay').hidden === true", 15000);
+    await waitFor(() => readSettings(profile)?.onboardingDone === true, 'completion to reach cyberclock-settings.json', 15000);
+    await session.waitFor("document.activeElement?.id === 'tbar-btn-settings'", 10000);
+    assert((await onboardingSnapshot(session)).appInert === false, 'closing onboarding must release the app background');
+
+    // Replay from Settings > General: search finds the row, the modal reopens
+    // at step 1, a choice persists live and Escape closes without resaving.
+    await session.evaluate("document.getElementById('tbar-btn-settings').click(); true");
+    await session.waitFor("document.getElementById('s-overlay').classList.contains('open')");
+    await session.evaluate(`
+      (() => {
+        const input = document.getElementById('s-search-input');
+        input.value = 'welcome guide';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        return true;
+      })()
+    `);
+    await session.waitFor(
+      "[...document.querySelectorAll('.s-search-result')].some((b) => /welcome guide/i.test(b.textContent || ''))",
+      10000,
+    );
+    await session.evaluate(`
+      (() => {
+        const input = document.getElementById('s-search-input');
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        document.getElementById('s-btn-welcome-guide').click();
+        return true;
+      })()
+    `);
+    await session.waitFor("!document.getElementById('onb-overlay').hidden && document.activeElement?.id === 'onb-step1-title'", 10000);
+    const replay = await onboardingSnapshot(session);
+    assert(replay.hidden === false && replay.step === '0', 'replay should start at step 1');
+    assert(replay.errorHidden === true, 'replay should hide any earlier save error');
+    assert(replay.labelledby === 'onb-step1-title', 'replay should label the dialog with step 1 heading');
+
+    await press(session, KEY.Enter);
+    await session.waitFor("document.activeElement?.id === 'onb-step2-title'", 10000);
+    await press(session, KEY.Tab);
+    await session.waitFor("document.activeElement?.dataset?.onbFmt === '24h'", 10000);
+    await press(session, KEY.Tab);
+    await session.waitFor("document.activeElement?.dataset?.onbFmt === '12h'", 10000);
+    await press(session, KEY.Enter);
+    await waitFor(() => readSettings(profile)?.clockFormat === '12h', 'onboarding choice to persist immediately', 15000);
+    await press(session, KEY.Escape);
+    await session.waitFor("document.getElementById('onb-overlay').hidden === true", 10000);
+    await session.waitFor("document.activeElement?.id === 'tbar-btn-settings'", 10000);
+    assert((await onboardingSnapshot(session)).appInert === false, 'closing a replay must release the app background');
+
+    // Quit through the app's own close path so WebView2 releases the
+    // DevTools port before the next isolated profile launches on it.
+    await session.evaluate("window.cc.closeWindow(); 'closing'");
+    await waitForExit(app);
+    session.close();
+    session = null;
+    app = null;
+    console.log('E2E PASS: onboarding keyboard flow, stable height, focus trap, save error, completion persistence and Settings replay');
+  } finally {
+    if (session) session.close();
+    await stopIfRunning(app);
+    await removeProfile(profile);
+  }
+}
+
 async function main() {
   assert(
     fs.existsSync(exePath),
@@ -297,6 +502,7 @@ async function main() {
   );
 
   const port = await pickFreePort();
+  await runOnboardingFlow(port);
   const profile = createProfile();
   seedProfile(profile);
   let app = null;
