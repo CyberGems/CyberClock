@@ -25,6 +25,18 @@
 !include LogicLib.nsh
 !include nsDialogs.nsh
 
+; Test harnesses may predefine these registry keys to keep their writes
+; isolated. The defaults are the real HKCU Run entry and uninstall record.
+!ifndef CC_RUN_KEY
+!define CC_RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
+!endif
+!ifndef CC_RUN_VALUE
+!define CC_RUN_VALUE "CyberClock"
+!endif
+!ifndef CC_UNINSTALL_KEY
+!define CC_UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CyberClock"
+!endif
+
 ; Keep the header layout unchanged (text left, artwork right) now that a
 ; branded header bitmap replaces the default NSIS header icon control, which
 ; rendered the app icon distorted at non-default DPI settings.
@@ -133,9 +145,9 @@ FunctionEnd
 Function CcApplyStartup
   StrCpy $CcStartupApplied 1
   ${If} $CcStartupState = 1
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "CyberClock" '"$CcExePath" --startup'
+    WriteRegStr HKCU "${CC_RUN_KEY}" "${CC_RUN_VALUE}" '"$CcExePath" --startup'
   ${Else}
-    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "CyberClock"
+    DeleteRegValue HKCU "${CC_RUN_KEY}" "${CC_RUN_VALUE}"
   ${EndIf}
 FunctionEnd
 
@@ -144,12 +156,12 @@ FunctionEnd
 ; Capture the state before the installer touches the registry, so an update
 ; never overrides a choice the user made inside the app.
 !macro NSIS_HOOK_PREINSTALL
-  ReadRegStr $R0 SHCTX "Software\Microsoft\Windows\CurrentVersion\Uninstall\CyberClock" "DisplayVersion"
+  ReadRegStr $R0 SHCTX "${CC_UNINSTALL_KEY}" "DisplayVersion"
   ${If} $R0 != ""
     StrCpy $CcPreviousInstall 1
   ${EndIf}
 
-  ReadRegStr $R0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "CyberClock"
+  ReadRegStr $R0 HKCU "${CC_RUN_KEY}" "${CC_RUN_VALUE}"
   ${If} $R0 != ""
     StrCpy $CcRunEntryExisted 1
   ${EndIf}
@@ -209,7 +221,11 @@ FunctionEnd
 
 ; The uninstaller never leaves a Run entry behind.
 !macro NSIS_HOOK_PREUNINSTALL
-  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "CyberClock"
+  ; The old uninstaller can run with /UPDATE during an update; that path must
+  ; not clear the user's registration. Only a real uninstall removes it.
+  ${If} $UpdateMode <> 1
+    DeleteRegValue HKCU "${CC_RUN_KEY}" "${CC_RUN_VALUE}"
+  ${EndIf}
 !macroend
 
 ; The installer remembers the last install path as the default value of

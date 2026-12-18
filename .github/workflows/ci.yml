@@ -63,6 +63,24 @@ jobs:
       - name: Verify localization
         run: npm run i18n:check
 
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # The harness compiles the real NSIS hook and drives its Finish-page
+      # checkbox with Win32 messages; it needs only Node and makensis.
+      - name: Install NSIS
+        run: choco install nsis --no-progress -y
+
+      - name: Test the NSIS startup hook in isolation
+        run: npm run test:installer
+
   # The desktop E2E launches the real Tauri app and drives it over the WebView2
   # DevTools port, so it needs a Windows desktop and its own job. A runner
   # without one must fail here rather than report a skip.
