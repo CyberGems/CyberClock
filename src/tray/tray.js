@@ -212,6 +212,7 @@
         setLbl("lbl-new", T("tray.newMenu", "New..."));
         setLbl("lbl-back-new", T("tray.back", "Back"));
         setLbl("lbl-help", T("tray.help", "Help"));
+        setLbl("lbl-shortcuts", T("shortcuts.title", "Keyboard shortcuts"));
         setLbl("lbl-star", T("github.star", "Star on GitHub"));
         setLbl("lbl-center-widgets", T("tray.centerWidgets", "Center widgets on screen"));
         setLbl("lbl-pin-tray", T("tray.pinTrayIcon", "Pin icon to taskbar..."));
@@ -778,6 +779,8 @@
                 void window.cc.starRepository().catch(console.error);
             } else if (action === "center-widgets") {
                 runAction("center_widgets");
+            } else if (action === "keyboard-shortcuts") {
+                runAction("keyboard-shortcuts");
             } else if (action === "pin-tray-icon") {
                 openTrayPinTip();
             } else if (action === "datetime-properties") {

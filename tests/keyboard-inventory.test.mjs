@@ -91,3 +91,29 @@ test('global hotkey registration wiring stays enumerated', () => {
     assert.ok(libRs.includes(anchor), `lib.rs missing global hotkey anchor "${anchor}"`);
   }
 });
+
+test('keyboard shortcuts sheet wiring and labels stay pinned', () => {
+  const html = read('src/main/index.html');
+  const trayHtml = read('src/tray/menu.html');
+  const shortcutsSheet = read('src/shared/shortcuts-sheet.js');
+  const anchors = [
+    ['Ctrl+/ handler', appJs, ['e.ctrlKey && !e.altKey && !e.shiftKey && e.key === "/"', 'openShortcutsSheet()']],
+    ['More > Help entry', html, ['data-action="shortcuts"', 'aria-keyshortcuts="Control+/"', 'data-i18n="shortcuts.title"']],
+    ['modal markup', html, ['id="shortcuts-overlay"', 'role="dialog" aria-modal="true"', 'id="shortcuts-search-input"', '../shared/shortcuts-sheet.js']],
+    ['modal behaviour', appJs, ['function openShortcutsSheet', 'function closeShortcutsSheet', 'trapFocusWithin(shortcutsOverlayEl, e)', 'shortcutsReturnFocus', 'shortcutsOverlay.classList.add("open")']],
+    ['tray Help entry', trayHtml, ['data-action="keyboard-shortcuts"', 'data-i18n="shortcuts.title"']],
+    ['tray action', trayJs, ['runAction("keyboard-shortcuts")']],
+    ['mini menu action', appJs, ['action === "keyboard-shortcuts"']],
+  ];
+  for (const [label, source, needles] of anchors) {
+    for (const needle of needles) assert.ok(source.includes(needle), `${label} missing "${needle}"`);
+  }
+  const enKeys = [...shortcutsSheet.matchAll(/(?:labelKey|scopeKey|hintKey|id): "([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(enKeys.length > 40, 'shortcuts sheet should declare entries');
+  for (const code of ['en', 'es', 'de', 'fr', 'it', 'pt']) {
+    const catalog = JSON.parse(read(`src/shared/locales/${code}.json`));
+    for (const field of ['shortcuts.title', 'shortcuts.subtitle', 'shortcuts.searchPlaceholder', 'shortcuts.searchLabel', 'shortcuts.noResults', 'shortcuts.groupGlobal']) {
+      assert.ok(typeof catalog[field] === 'string' && catalog[field].trim(), `${code} missing ${field}`);
+    }
+  }
+});
