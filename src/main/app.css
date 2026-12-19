@@ -6390,7 +6390,6 @@
         font-size: 18px;
         font-weight: 700;
         letter-spacing: 0.14em;
-        text-transform: uppercase;
         color: var(--accent-a);
         display: flex;
         align-items: center;
@@ -6512,7 +6511,6 @@
         font-size: calc(12px * var(--ui-scale));
         font-weight: 700;
         letter-spacing: 0.055em;
-        text-transform: uppercase;
         text-align: left;
         cursor: pointer;
         transition:
@@ -6572,7 +6570,6 @@
         font-size: calc(10px * var(--ui-scale));
         font-weight: 600;
         letter-spacing: 0.10em;
-        text-transform: uppercase;
         pointer-events: none;
         opacity: 1;
         visibility: visible;
@@ -6695,7 +6692,6 @@
         font-size: calc(12px * var(--ui-scale));
         font-weight: 700;
         letter-spacing: 0.13em;
-        text-transform: uppercase;
         color: var(--accent-a);
         margin-bottom: 13px;
         display: flex;
@@ -7080,7 +7076,6 @@
         font-size: calc(11.5px * var(--ui-scale));
         font-weight: 600;
         letter-spacing: 0.8px;
-        text-transform: uppercase;
         background: transparent;
         border: 1px solid var(--border);
         color: var(--text-md);
@@ -7221,7 +7216,6 @@
         font-weight: 700;
         letter-spacing: 1px;
         color: var(--accent-a);
-        text-transform: uppercase;
         margin-bottom: 12px;
         display: flex;
         align-items: center;
@@ -7272,7 +7266,6 @@
         font-size: calc(11.5px * var(--ui-scale));
         font-weight: 600;
         letter-spacing: 0.6px;
-        text-transform: uppercase;
         background: rgba(var(--rgb-accent), 0.08);
         border: 1px solid rgba(var(--rgb-accent), 0.3);
         color: var(--accent-a);
@@ -7444,7 +7437,6 @@
         font-weight: 700;
         letter-spacing: 1.5px;
         color: var(--text-lo);
-        text-transform: uppercase;
         margin-bottom: 8px;
     }
     .s-ti {
@@ -7918,7 +7910,6 @@
         font-size: calc(9.5px * var(--ui-scale));
         font-weight: 600;
         letter-spacing: 0.5px;
-        text-transform: uppercase;
         background: transparent;
         border: 1px solid var(--border-bright);
         color: var(--text-md);
