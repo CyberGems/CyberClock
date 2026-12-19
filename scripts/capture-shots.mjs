@@ -294,6 +294,41 @@ async function captureMain(lang, outDir, manifest, webpOut) {
   manifest.push({ file: `main-${lang}.png`, lang, view: 'main', bytes: stat.size })
   console.log(`Captured main-${lang}.png (${Math.round(stat.size / 1024)} KB)`)
   if (webpOut) await exportWebsiteWebp(fs.readFileSync(png), webpOut, 'main', lang)
+
+  // Keyboard shortcuts sheet, opened through its real Ctrl+/ handler. Verify
+  // localized copy and groups before saving the wiki illustration.
+  const shortcutsCopy = JSON.parse(
+    fs.readFileSync(path.join(root, 'src', 'shared', 'locales', `${lang}.json`), 'utf8'),
+  )
+  await session.evaluate(`window.dispatchEvent(new KeyboardEvent('keydown', { key: '/', code: 'Slash', ctrlKey: true, bubbles: true, cancelable: true }))`)
+  await waitForDocument(
+    session,
+    `document.getElementById('shortcuts-overlay')?.classList.contains('open') === true`,
+    'the keyboard shortcuts sheet',
+  )
+  await assertScene(
+    session,
+    (title, placeholder) => {
+      const overlay = document.getElementById('shortcuts-overlay')
+      const modal = document.getElementById('shortcuts-modal')
+      const heading = document.getElementById('shortcuts-title')?.textContent?.trim()
+      const input = document.getElementById('shortcuts-search-input')
+      const groups = overlay ? overlay.querySelectorAll('.shortcuts-group').length : 0
+      if (!overlay?.classList.contains('open') || !modal) return { ok: false, why: 'the shortcuts modal is not open' }
+      if (heading !== title) return { ok: false, why: `the shortcuts title is "${heading}", expected "${title}"` }
+      if (input?.placeholder !== placeholder) return { ok: false, why: `the search placeholder is "${input?.placeholder}", expected "${placeholder}"` }
+      if (groups < 3) return { ok: false, why: `the shortcuts sheet shows only ${groups} groups` }
+      return { ok: true }
+    },
+    'shortcuts sheet scene',
+    [shortcutsCopy['shortcuts.title'], shortcutsCopy['shortcuts.searchPlaceholder']],
+  )
+  const shot = path.join(outDir, `shortcuts-modal-${lang}.png`)
+  const modalBuffer = await captureWindow(session, shot)
+  await flattenOverCanvas(modalBuffer, shot)
+  const modalStat = fs.statSync(shot)
+  manifest.push({ file: `shortcuts-modal-${lang}.png`, lang, view: 'shortcuts-modal', bytes: modalStat.size })
+  console.log(`Captured shortcuts-modal-${lang}.png (${Math.round(modalStat.size / 1024)} KB)`)
   killClock()
   return session
 }
