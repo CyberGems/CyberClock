@@ -371,9 +371,11 @@ Una paleta estructural sobria, con superficies de azul marino profundo y texto n
 - **Plata**: gris plateado neutro monocromo
 
 Los tintes se derivan de un color semilla único (normalizado a una banda compartida de
-luminosidad/saturación) mediante `src/shared/tint.js`, de modo que cada preset sigue
-siendo legible y ningún acento puede lavar la interfaz. Las configuraciones guardadas con
-los antiguos temas de 5 skins migran automáticamente a su tinte heredero.
+luminosidad/saturación, con Plata siempre neutro) mediante `src/shared/tint.js`, de modo
+que cada preset sigue siendo legible y ningún acento puede lavar la interfaz. La marca
+CyberGems conserva su color fijo con independencia del tinte seleccionado. Las
+configuraciones guardadas con los antiguos temas de 5 skins migran automáticamente a su
+tinte heredero.
 
 #### Opciones de pantalla
 - Formato de hora: 12H / 24H
@@ -394,6 +396,7 @@ los antiguos temas de 5 skins migran automáticamente a su tinte heredero.
 | `Alt+Shift+C` (predeterminado, global) | Muestra u oculta el reloj en su modo actual |
 | `F1` | Abre Acerca de CyberClock |
 | `Ctrl+,` | Abre o cierra Configuración |
+| `Ctrl+/` | Abre la hoja de Atajos de teclado |
 | `Alt+M` | Abre el menú Más de la barra de título |
 | `Alt+C` | Cambia al Modo Mini |
 | `Alt+F4` | Cierra la app, aunque la X esté configurada para minimizar, ocultar en la bandeja o pasar al Modo Mini |
@@ -406,7 +409,7 @@ los antiguos temas de 5 skins migran automáticamente a su tinte heredero.
 | `Intro` o `Flecha abajo` (búsqueda de ajustes) | Abre el primer resultado o recorre la lista |
 | `Escape` | Limpia una búsqueda de ajustes que tenga texto; si no, cierra Configuración, los diálogos y los editores |
 
-Cambia o desactiva el atajo global en **Configuración → General → Mostrar u ocultar el reloj**. El reloj mini no tiene atajos fijos propios: Mayús+F10 (o la tecla Menú) abre su menú contextual igual que el clic derecho, y todo lo demás está disponible desde ese menú y desde el menú de la bandeja. Referencia completa: [Atajos de teclado](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts-es).
+Cambia o desactiva el atajo global en **Configuración → General → Mostrar u ocultar el reloj**. Abre la hoja de Atajos de teclado con `Ctrl+/`, desde **Más → Ayuda → Atajos de teclado** o desde el menú Ayuda de la bandeja. El reloj mini no tiene atajos fijos propios: Mayús+F10 (o la tecla Menú) abre su menú contextual igual que el clic derecho, y todo lo demás está disponible desde ese menú y desde el menú de la bandeja. Referencia completa: [Atajos de teclado](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts-es).
 
 ### Estado de las traducciones
 
