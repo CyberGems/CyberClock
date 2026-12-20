@@ -373,9 +373,11 @@ ambient kiss on the panels. The interface never floods with color.
 - **Silver** — neutral silver-gray monochrome
 
 Tints are derived from a single seed color (normalized to a shared
-luminance/saturation band) by `src/shared/tint.js`, so every preset stays
-readable and no accent can wash out the interface. Settings saved with the
-old 5-skin themes migrate automatically to their successor tint.
+luminance/saturation band, with Silver staying neutral) by `src/shared/tint.js`,
+so every preset stays readable and no accent can wash out the interface. The
+CyberGems brand wordmark keeps its fixed color regardless of the selected tint.
+Settings saved with the old 5-skin themes migrate automatically to their
+successor tint.
 
 #### Display Options
 - Time format: 12H / 24H
@@ -396,6 +398,7 @@ Found a wording issue or a better translation? Open a pull request against one l
 | `Alt+Shift+C` (default, global) | Show / hide the clock in its current mode |
 | `F1` | Open About CyberClock |
 | `Ctrl+,` | Open or close Settings |
+| `Ctrl+/` | Open the keyboard shortcuts sheet |
 | `Alt+M` | Open the title-bar More menu |
 | `Alt+C` | Switch to Mini Mode |
 | `Alt+F4` | Close the app, even when the X is set to minimize, hide to the tray or switch to Mini Mode |
@@ -408,7 +411,7 @@ Found a wording issue or a better translation? Open a pull request against one l
 | `Enter` or `Arrow Down` (Settings search) | Open the first result or move through the list |
 | `Escape` | Clear a settings search that has text, otherwise close the settings panel, dialogs and editors |
 
-Change or disable the global hotkey in **Settings → General → Show / Hide Clock**. The mini clock has no fixed shortcuts of its own; Shift+F10 (or the Menu key) opens its context menu just like right-click, and everything else is available from that menu and the tray menu. Full reference: [Keyboard Shortcuts](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts).
+Change or disable the global hotkey in **Settings → General → Show / Hide Clock**. Open the keyboard shortcuts sheet with `Ctrl+/`, from **More → Help → Keyboard shortcuts** or from the tray Help menu. The mini clock has no fixed shortcuts of its own; Shift+F10 (or the Menu key) opens its context menu just like right-click, and everything else is available from that menu and the tray menu. Full reference: [Keyboard Shortcuts](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts).
 
 ### Translation status
 
