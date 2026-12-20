@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Brings full keyboard access to every window: visible focus, named controls, tabbed Settings navigable by arrows, and announced option groups — plus higher-contrast dim text, reduced-motion support, a safer Escape for floating timers, and localized schedule labels.
+A searchable keyboard shortcuts sheet, keyboard and screen-reader friendly onboarding, titled and described Settings tabs, instant language switching across every window, a neutral Silver tint, and keyboard-operated context menus everywhere.
 <!-- changelog-summary:end -->
 
 > **New to CyberClock?** A cyber-neon Windows clock with analog and digital views, calendar notes, alarms, timers, relaxation tools, and compact floating modes.
@@ -18,18 +18,22 @@ Brings full keyboard access to every window: visible focus, named controls, tabb
 
 ### ✨ Key Features & Highlights
 
-- ⌨️ **Keyboard access in every window**: Visible focus rings everywhere, a Settings tablist you drive with the arrow keys, Mini menu rows and the skin gallery operable from the keyboard, and a dial cycler you can finally see at rest — its badge now cycles dials too.
-- ♿ **Controls with proper names**: Floating-widget buttons, About links, skin pills, option groups and schedule hour/minute fields announce their names and selected state to screen readers, in all six languages.
-- 🌗 **Easier dim text, calmer motion**: Secondary text now meets WCAG AA contrast, and the Windows reduced-motion preference is respected across the whole app.
-- 🛑 **Escape is safe**: Pressing Escape on a running floating timer or stopwatch no longer throws the run away; idle widgets still close with Escape.
-- 🌐 **Your language, first frame**: The tray pin tip appears directly in your language, and the Mini tip note field gains the styled text editing menu.
+- ⌨️ **Keyboard shortcuts sheet**: Open a searchable list of every shortcut from Help, the tray menu or `Ctrl+/`, grouped by where each one works.
+- 🗂️ **Context menus from the keyboard**: Press `Shift+F10` or the Menu key on any surface, then move with arrows, Home and End; Escape or Tab closes the menu and returns focus to the opener.
+- 🚀 **Onboarding done right**: The first-run wizard keeps one Start with Windows choice, holds a steady height, traps focus, responds to Enter and Escape, announces each step to screen readers, and retries a failed save with a localized message.
+- 🎛️ **Clearer Settings**: Every tab opens with a title and short description, sections explain themselves, labels lose their forced uppercase, the Voice tab gets breathing room, Tab stays inside Settings while open, and closing returns focus to its opener.
+- 🌐 **Language changes everywhere**: Switching language updates every open window at once, refreshes open tips, localizes window titles and navigation, and previews voices in the chosen language without changing the interface.
+- ⌨️ **Widgets and dialogs on the keyboard**: The floating calendar grid moves with arrow keys and opens with Enter or Space, Mini tip rows and Mini menu tablists work from the keyboard, dialogs keep a single cancel action, and Text Size reaches the tray, About, Mini menu and floating widgets.
+- 🎨 **Silver tint and steady branding**: An eleventh neutral Silver tint keeps the whole interface monochrome, while the CyberGems wordmark keeps its fixed color in every tint.
+- 🖥️ **Tray and installer polish**: Tray flyouts open aligned with the row that launched them, the pin tip drops its accent badge while dragging, and the installer gets the suite icon-on-plate sidebar with a cleaner header.
+- 🧹 **Small fixes**: Tooltips appear on keyboard focus, hidden solo-clock navigation leaves the tab order, scrolling lists match the themed slim scrollbars, and the tray header no longer flashes a stale version.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Lleva el acceso completo por teclado a todas las ventanas: foco visible, controles con nombre, pestañas de Configuración navegables con flechas y grupos de opciones anunciados, además de texto atenuado de mayor contraste, soporte de movimiento reducido, un Escape más seguro para los temporizadores flotantes y etiquetas de horario localizadas.
+Una hoja de atajos de teclado con búsqueda, un asistente de primer arranque accesible por teclado y lector de pantalla, pestañas de Configuración con título y descripción, cambio de idioma al instante en todas las ventanas, un tinte Plata neutro y menús contextuales operables por teclado en todas partes.
 
 > **¿Nuevo en CyberClock?** Un reloj Windows cyber-neón con vistas analógica y digital, notas de calendario, alarmas, temporizadores, herramientas de relax y modos flotantes compactos.
 
@@ -37,11 +41,15 @@ Lleva el acceso completo por teclado a todas las ventanas: foco visible, control
 
 ### ✨ Novedades destacadas
 
-- ⌨️ **Acceso por teclado en todas las ventanas**: Anillos de foco visibles en todo, una lista de pestañas de Configuración que recorres con las flechas, filas del menú Mini y galería de skins operables por teclado, y un ciclado de esferas visible en reposo cuyo contador también cambia de esfera.
-- ♿ **Controles con nombre adecuado**: Los botones de los widgets flotantes, los enlaces de Acerca de, las píldoras de skins, los grupos de opciones y los campos de hora/minuto de los horarios anuncian su nombre y su estado a los lectores de pantalla, en los seis idiomas.
-- 🌗 **Texto atenuado más legible y movimiento sereno**: El texto secundario alcanza ahora el contraste AA de WCAG, y la preferencia de movimiento reducido de Windows se respeta en toda la app.
-- 🛑 **Escape es seguro**: Pulsar Escape en un temporizador o cronómetro flotante en marcha ya no tira la medición; los widgets inactivos siguen cerrándose con Escape.
-- 🌐 **Tu idioma, desde el primer fotograma**: El consejo de fijar la bandeja aparece directamente en tu idioma, y el campo de nota del consejo Mini gana el menú de edición de texto con estilo.
+- ⌨️ **Hoja de atajos de teclado**: Abre una lista con búsqueda de todos los atajos desde Ayuda, el menú de la bandeja o `Ctrl+/`, agrupados por dónde funcionan.
+- 🗂️ **Menús contextuales por teclado**: Pulsa `Shift+F10` o la tecla Menú en cualquier superficie y muévete con las flechas, Inicio y Fin; Escape o Tabulador cierra el menú y devuelve el foco a quien lo abrió.
+- 🚀 **Asistente de primer arranque a la altura**: El asistente conserva una sola opción de Iniciar con Windows, mantiene una altura fija, atrapa el foco, responde a Intro y Escape, anuncia cada paso a los lectores de pantalla y reintenta el guardado fallido con un mensaje localizado.
+- 🎛️ **Configuración más clara**: Cada pestaña se abre con título y descripción breve, las secciones se explican, las etiquetas pierden las mayúsculas forzadas, la pestaña Voz gana aire, Tabulador queda dentro de Configuración mientras está abierta y al cerrarla el foco vuelve a quien la abrió.
+- 🌐 **El idioma cambia en todas partes**: Cambiar de idioma actualiza a la vez todas las ventanas abiertas, refresca los consejos abiertos, localiza los títulos de ventana y la navegación, y previsualiza las voces en el idioma elegido sin cambiar la interfaz.
+- ⌨️ **Widgets y diálogos con teclado**: La cuadrícula del calendario flotante se mueve con flechas y abre con Intro o Espacio, las filas del consejo Mini y las pestañas del menú Mini funcionan con teclado, los diálogos conservan una sola acción de cancelar y el Tamaño del Texto llega a la bandeja, Acerca de, el menú Mini y los widgets flotantes.
+- 🎨 **Tinte Plata y marca estable**: Un undécimo tinte Plata neutro mantiene toda la interfaz monocroma, mientras la marca CyberGems conserva su color fijo en cualquier tinte.
+- 🖥️ **Bandeja e instalador más pulidos**: Los desplegables de la bandeja se alinean con la fila que los abrió, el consejo de fijar pierde su insignia de acento al arrastrar, y el instalador recibe la barra lateral estándar de la suite con un encabezado más limpio.
+- 🧹 **Correcciones pequeñas**: Los consejos emergentes aparecen al enfocar con teclado, la navegación oculta del reloj en solitario sale del orden de tabulación, las listas con desplazamiento igualan las barras finas temáticas y el encabezado de la bandeja ya no muestra una versión antigua.
 
 ### ℹ️ Antes de instalar
 
