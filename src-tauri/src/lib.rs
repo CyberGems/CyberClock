@@ -5254,10 +5254,7 @@ fn mini_menu_ready(app: AppHandle, width: f64, height: f64) {
 
 #[tauri::command]
 fn close_mini_context_menu(app: AppHandle, restore_focus: Option<bool>) {
-    let caller = CURRENT_MENU_CALLER
-        .lock()
-        .ok()
-        .and_then(|c| c.clone());
+    let caller = CURRENT_MENU_CALLER.lock().ok().and_then(|c| c.clone());
     if MINI_MENU_OPEN.swap(false, Ordering::AcqRel) {
         hide_auxiliary_window(&app, "menu");
         let _ = app.emit("menu:closed", ());
