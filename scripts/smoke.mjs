@@ -1163,4 +1163,89 @@ function smokeTurn8MenusTabsTitles() {
 
 smokeTurn8MenusTabsTitles();
 
+/**
+ * Context-menu keyboard standard: Shift+F10 / Menu key opens the context menu
+ * for the focused element in every window that owns one, editable fields keep
+ * their shared menu, and the Mini menu restores focus to its caller.
+ */
+function smokeContextMenuKeyboard() {
+  const problems = [];
+  const read = (rel) => fs.readFileSync(rel, 'utf8');
+  const htmls = [
+    'src/main/index.html',
+    'src/mini/index.html',
+    'src/mini/menu.html',
+    'src/mini/tip.html',
+    'src/float/float.html',
+    'src/float/analog.html',
+    'src/float/cal.html',
+    'src/float/relax.html',
+  ];
+  for (const rel of htmls) {
+    if (!read(rel).includes('../shared/context-menu-key.js')) {
+      problems.push(`${rel}: missing ../shared/context-menu-key.js`);
+    }
+  }
+  const keyJs = read('src/shared/context-menu-key.js');
+  for (const snippet of ['isContextMenuKey', 'event.key === "ContextMenu"', 'event.key === "F10"', 'function anchorPoint']) {
+    if (!keyJs.includes(snippet)) problems.push(`src/shared/context-menu-key.js: missing "${snippet}"`);
+  }
+  const appJs = read('src/main/app.js');
+  for (const snippet of [
+    'window.ccContextMenuKey.isContextMenuKey(e)',
+    'showFullContextMenu(point.x, point.y)',
+    'showAlarmContextMenu(point.x, point.y, alarmCard.dataset.alarmId)',
+  ]) {
+    if (!appJs.includes(snippet)) problems.push(`src/main/app.js: missing "${snippet}"`);
+  }
+  for (const rel of [
+    'src/mini/mini.js',
+    'src/float/float.js',
+    'src/float/analog.js',
+    'src/float/cal.js',
+    'src/float/relax.js',
+  ]) {
+    if (!read(rel).includes('window.ccContextMenuKey.isContextMenuKey(e)')) {
+      problems.push(`${rel}: missing Shift+F10 / Menu key handler`);
+    }
+  }
+  const textMenuJs = read('src/shared/text-context-menu.js');
+  for (const snippet of [
+    'menu.setAttribute("role", "menu")',
+    'window.ccContextMenuKey.isContextMenuKey(event)',
+    'enabledButtons()[0]?.focus();',
+    'hide(true)',
+  ]) {
+    if (!textMenuJs.includes(snippet)) problems.push(`src/shared/text-context-menu.js: missing "${snippet}"`);
+  }
+  const menuJs = read('src/mini/menu.js');
+  for (const snippet of [
+    'const MENU_ROW_NAV',
+    'focusFirstMenuControl()',
+    'window.cc.closeMenuPopup({ restoreFocus: true });',
+  ]) {
+    if (!menuJs.includes(snippet)) problems.push(`src/mini/menu.js: missing "${snippet}"`);
+  }
+  const libRs = read('src-tauri/src/lib.rs');
+  for (const snippet of ['restore_focus: Option<bool>', 'window.set_focus();']) {
+    if (!libRs.includes(snippet)) problems.push(`src-tauri/src/lib.rs: missing "${snippet}"`);
+  }
+  for (const lang of ['en', 'es', 'de', 'fr', 'it', 'pt']) {
+    const catalog = JSON.parse(read(`src/shared/locales/${lang}.json`));
+    if (!catalog['shortcuts.itemContextMenu']) {
+      problems.push(`src/shared/locales/${lang}.json: missing "shortcuts.itemContextMenu"`);
+    }
+  }
+
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL context-menu keyboard standard regressed:');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS context-menu keyboard standard (Shift+F10 / Menu key, field menu, Mini menu focus restore)');
+}
+
+smokeContextMenuKeyboard();
+
 smokeNoTrackedIgnoredFiles();

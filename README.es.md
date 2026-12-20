@@ -235,7 +235,7 @@ CyberClock se abre en la vista completa del reloj; el icono de la bandeja lo man
 2. Cuando suene, toma un descanso de 5 minutos. Repite tres o cuatro veces antes de uno más largo.
 3. Haz clic derecho en el icono de la bandeja y elige **Nuevo Temporizador** para dejar la cuenta regresiva flotando sobre otras apps.
 
-Los ajustes, las notas, las alarmas y los temporizadores se guardan en tu PC y se pueden exportar en un único `.zip` que incluye además tus sonidos de alarma personalizados. Cambia o desactiva el atajo global en **Configuración → General → Mostrar u ocultar el reloj**; el reloj mini no tiene atajos fijos y usa su menú contextual.
+Los ajustes, las notas, las alarmas y los temporizadores se guardan en tu PC y se pueden exportar en un único `.zip` que incluye además tus sonidos de alarma personalizados. Cambia o desactiva el atajo global en **Configuración → General → Mostrar u ocultar el reloj**; el reloj mini no tiene atajos fijos propios, pero Mayús+F10 (o la tecla Menú) abre su menú contextual igual que el clic derecho.
 
 Consulta [¿Cómo se usa CyberClock?](https://github.com/CyberGems/CyberClock/wiki/How-Do-You-Use-es) para ver ejemplos cotidianos y las guías completas.
 
@@ -397,6 +397,7 @@ los antiguos temas de 5 skins migran automáticamente a su tinte heredero.
 | `Alt+M` | Abre el menú Más de la barra de título |
 | `Alt+C` | Cambia al Modo Mini |
 | `Alt+F4` | Cierra la app, aunque la X esté configurada para minimizar, ocultar en la bandeja o pasar al Modo Mini |
+| `Mayús+F10` o `Menú` (elemento enfocado) | Abre el menú contextual del elemento enfocado, incluidos los campos editables |
 | `Intro` o `Espacio` (día del calendario) | Abre el día enfocado; las flechas se mueven entre días |
 | `Intro` (editor de notas) | Guarda la nota del día abierta; `Mayús+Intro` inserta un salto de línea |
 | `Espacio` (vista Relajación) | Reproduce o pausa el paisaje sonoro, salvo que el foco esté en un botón o campo |
@@ -405,7 +406,7 @@ los antiguos temas de 5 skins migran automáticamente a su tinte heredero.
 | `Intro` o `Flecha abajo` (búsqueda de ajustes) | Abre el primer resultado o recorre la lista |
 | `Escape` | Limpia una búsqueda de ajustes que tenga texto; si no, cierra Configuración, los diálogos y los editores |
 
-Cambia o desactiva el atajo global en **Configuración → General → Mostrar u ocultar el reloj**. El reloj mini no tiene atajos fijos: todo está disponible desde su menú contextual y desde el menú de la bandeja. Referencia completa: [Atajos de teclado](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts-es).
+Cambia o desactiva el atajo global en **Configuración → General → Mostrar u ocultar el reloj**. El reloj mini no tiene atajos fijos propios: Mayús+F10 (o la tecla Menú) abre su menú contextual igual que el clic derecho, y todo lo demás está disponible desde ese menú y desde el menú de la bandeja. Referencia completa: [Atajos de teclado](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts-es).
 
 ### Estado de las traducciones
 

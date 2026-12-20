@@ -516,6 +516,17 @@
         openMenuAt(e.clientX, e.clientY);
     });
 
+    // Shift+F10 / Menu key opens the same widget context menu.
+    document.addEventListener("keydown", (e) => {
+        if (!window.ccContextMenuKey || !window.ccContextMenuKey.isContextMenuKey(e)) return;
+        if (e.defaultPrevented) return;
+        e.preventDefault();
+        e.stopPropagation();
+        blockMenuOpen = false;
+        const point = window.ccContextMenuKey.anchorPoint(document.activeElement);
+        openMenuAt(point.x, point.y);
+    });
+
     if (shell) {
         shell.addEventListener("mousedown", (e) => {
             if (e.target.closest("#btn-menu")) return;

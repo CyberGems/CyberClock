@@ -12,12 +12,14 @@
     const menu = document.createElement("div");
     menu.className = "text-context-menu";
     menu.popover = "manual";
+    menu.setAttribute("role", "menu");
     let target = null;
     let opening = 0;
 
     const buttons = new Map(commands.map(([command, icon, shortcut]) => {
         const button = document.createElement("button");
         button.type = "button";
+        button.setAttribute("role", "menuitem");
         button.dataset.command = command;
         button.innerHTML = `<span data-ico="${icon}" data-ico-size="14" aria-hidden="true"></span>
             <span data-i18n="ctx.${command}"></span><kbd aria-hidden="true">${shortcut}</kbd>`;
@@ -27,10 +29,16 @@
     document.body.append(menu);
     window.ccIcons.replaceIcons(menu);
 
-    function hide() {
+    function enabledButtons() {
+        return [...buttons.values()].filter(button => !button.disabled);
+    }
+
+    function hide(restoreFocus) {
         opening++;
         if (menu.matches(":popover-open")) menu.hidePopover();
+        const field = target;
         target = null;
+        if (restoreFocus === true && field && field.isConnected) field.focus();
     }
 
     function selection(field) {
@@ -49,17 +57,7 @@
         if (value) document.execCommand("insertText", false, value);
     }
 
-    menu.addEventListener("pointerdown", event => event.preventDefault());
-    document.addEventListener("contextmenu", event => {
-        if (menu.contains(event.target)) {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            return;
-        }
-        const field = event.target.closest(selector);
-        if (!field || field.disabled) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
+    function openMenu(field, x, y) {
         hide();
         target = field;
         field.focus();
@@ -79,14 +77,29 @@
         };
         for (const [command, button] of buttons) button.disabled = !state[command];
         menu.showPopover();
-        menu.style.left = Math.max(4, Math.min(event.clientX, innerWidth - menu.offsetWidth - 4)) + "px";
-        menu.style.top = Math.max(4, Math.min(event.clientY, innerHeight - menu.offsetHeight - 4)) + "px";
+        menu.style.left = Math.max(4, Math.min(x, innerWidth - menu.offsetWidth - 4)) + "px";
+        menu.style.top = Math.max(4, Math.min(y, innerHeight - menu.offsetHeight - 4)) + "px";
         const request = opening;
         if (writable && navigator.clipboard) {
             navigator.clipboard.readText().then(value => {
                 if (request === opening) buttons.get("paste").disabled = !value;
             }).catch(() => {});
         }
+        enabledButtons()[0]?.focus();
+    }
+
+    menu.addEventListener("pointerdown", event => event.preventDefault());
+    document.addEventListener("contextmenu", event => {
+        if (menu.contains(event.target)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return;
+        }
+        const field = event.target.closest(selector);
+        if (!field || field.disabled) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        openMenu(field, event.clientX, event.clientY);
     }, true);
 
     for (const [command, button] of buttons) {
@@ -120,12 +133,39 @@
     document.addEventListener("pointerdown", event => {
         if (target && !menu.contains(event.target)) hide();
     }, true);
-    window.addEventListener("keydown", event => {
-        if (event.key === "Escape" && target) {
+
+    // Keyboard access: Shift+F10 or the Menu key opens the same field menu at
+    // the field's bounds; arrows/Home/End move between enabled commands;
+    // Escape or Tab closes it and returns focus to the field.
+    document.addEventListener("keydown", event => {
+        if (target) {
+            if (event.key === "Escape" || event.key === "Tab") {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                hide(true);
+                return;
+            }
+            const nav = { ArrowDown: 1, ArrowUp: -1, Home: "first", End: "last" }[event.key];
+            if (nav === undefined) return;
+            const list = enabledButtons();
+            if (!list.length) return;
             event.preventDefault();
             event.stopImmediatePropagation();
-            hide();
+            const current = list.indexOf(document.activeElement);
+            const next = nav === "first" ? 0
+                : nav === "last" ? list.length - 1
+                : (current < 0 ? 0 : (current + nav + list.length) % list.length);
+            list[next].focus();
+            return;
         }
+        if (!window.ccContextMenuKey || !window.ccContextMenuKey.isContextMenuKey(event)) return;
+        const field = event.target.closest?.(selector);
+        if (!field || field.disabled) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const point = window.ccContextMenuKey.anchorPoint(field);
+        openMenu(field, point.x, point.y);
     }, true);
-    window.addEventListener("blur", hide);
+
+    window.addEventListener("blur", () => hide());
 })();

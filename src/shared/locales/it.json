@@ -1152,6 +1152,7 @@
     "shortcuts.itemSettingsEsc": "Cancella la ricerca, poi chiudi le impostazioni",
     "shortcuts.itemRecorderClear": "Cancella la scorciatoia durante la registrazione",
     "shortcuts.itemRecorderCancel": "Annulla la registrazione della scorciatoia",
+    "shortcuts.itemContextMenu": "Apri il menu contestuale dell'elemento selezionato",
     "shortcuts.itemMenuMove": "Scorri le voci di menu",
     "shortcuts.itemMenuEnds": "Vai al primo o ultimo elemento",
     "shortcuts.itemMenuCycle": "Voce successiva o precedente del menu Altre opzioni",

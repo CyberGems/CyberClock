@@ -235,7 +235,7 @@ CyberClock opens to the full clock view; the tray icon keeps it reachable when h
 2. When it rings, take a 5 minute break. Repeat three or four times before a longer one.
 3. Right-click the tray icon and choose **New Timer** to keep a countdown floating above other apps.
 
-Settings, notes, alarms and timers stay on your PC and can be exported as a single `.zip` that also carries your custom alarm sounds. Change or disable the global hotkey in **Settings → General → Show / Hide Clock**; the mini clock has no fixed shortcuts and uses its right-click menu instead.
+Settings, notes, alarms and timers stay on your PC and can be exported as a single `.zip` that also carries your custom alarm sounds. Change or disable the global hotkey in **Settings → General → Show / Hide Clock**; the mini clock has no fixed shortcuts of its own, but Shift+F10 (or the Menu key) opens its context menu just like right-click.
 
 See [How Do You Use CyberClock?](https://github.com/CyberGems/CyberClock/wiki/How-Do-You-Use) for everyday examples and the full guides.
 
@@ -399,6 +399,7 @@ Found a wording issue or a better translation? Open a pull request against one l
 | `Alt+M` | Open the title-bar More menu |
 | `Alt+C` | Switch to Mini Mode |
 | `Alt+F4` | Close the app, even when the X is set to minimize, hide to the tray or switch to Mini Mode |
+| `Shift+F10` or `Menu` (focused element) | Open the context menu for the focused element, including editable fields |
 | `Enter` or `Space` (calendar day) | Open the focused day; the arrow keys move between days |
 | `Enter` (note editor) | Save the open day note; `Shift+Enter` inserts a line break |
 | `Space` (Relax view) | Play / pause the soundscape, unless focus is in a button or field |
@@ -407,7 +408,7 @@ Found a wording issue or a better translation? Open a pull request against one l
 | `Enter` or `Arrow Down` (Settings search) | Open the first result or move through the list |
 | `Escape` | Clear a settings search that has text, otherwise close the settings panel, dialogs and editors |
 
-Change or disable the global hotkey in **Settings → General → Show / Hide Clock**. The mini clock has no fixed shortcuts; everything is available from its right-click menu and the tray menu. Full reference: [Keyboard Shortcuts](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts).
+Change or disable the global hotkey in **Settings → General → Show / Hide Clock**. The mini clock has no fixed shortcuts of its own; Shift+F10 (or the Menu key) opens its context menu just like right-click, and everything else is available from that menu and the tray menu. Full reference: [Keyboard Shortcuts](https://github.com/CyberGems/CyberClock/wiki/Keyboard-Shortcuts).
 
 ### Translation status
 

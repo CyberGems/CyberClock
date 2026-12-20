@@ -1152,6 +1152,7 @@
     "shortcuts.itemSettingsEsc": "Limpiar la búsqueda y luego cerrar Configuración",
     "shortcuts.itemRecorderClear": "Borrar el atajo mientras se graba",
     "shortcuts.itemRecorderCancel": "Cancelar la grabación del atajo",
+    "shortcuts.itemContextMenu": "Abrir el menú contextual del elemento enfocado",
     "shortcuts.itemMenuMove": "Moverse por los elementos del menú",
     "shortcuts.itemMenuEnds": "Saltar al primer o último elemento",
     "shortcuts.itemMenuCycle": "Siguiente o anterior elemento del menú Más",

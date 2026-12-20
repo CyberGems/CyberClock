@@ -3312,7 +3312,7 @@ fn check_fullscreen_widgets(app: &AppHandle) {
                 drop(hidden);
 
                 if label == "mini" {
-                    close_mini_context_menu(app.clone());
+                    close_mini_context_menu(app.clone(), None);
                     hide_mini_tip(app.clone());
                 }
             }
@@ -5169,7 +5169,7 @@ async fn open_mini_context_menu(
         .as_deref()
         == Some(caller_label.as_str());
     if MINI_MENU_OPEN.swap(true, Ordering::AcqRel) && same_caller {
-        close_mini_context_menu(app);
+        close_mini_context_menu(app, None);
         return false;
     }
 
@@ -5253,10 +5253,21 @@ fn mini_menu_ready(app: AppHandle, width: f64, height: f64) {
 }
 
 #[tauri::command]
-fn close_mini_context_menu(app: AppHandle) {
+fn close_mini_context_menu(app: AppHandle, restore_focus: Option<bool>) {
+    let caller = CURRENT_MENU_CALLER
+        .lock()
+        .ok()
+        .and_then(|c| c.clone());
     if MINI_MENU_OPEN.swap(false, Ordering::AcqRel) {
         hide_auxiliary_window(&app, "menu");
         let _ = app.emit("menu:closed", ());
+        if restore_focus.unwrap_or(false) {
+            if let Some(label) = caller {
+                if let Some(window) = app.get_webview_window(&label) {
+                    let _ = window.set_focus();
+                }
+            }
+        }
     }
 }
 
@@ -5519,7 +5530,7 @@ fn schedule_hide_mini_tip(app: AppHandle) {
 async fn menu_action(app: AppHandle, action: String) -> bool {
     // Hide menu first (except for "aot", "toggle_audio", and "toggle_click_through" which keep the menu open)
     if action != "aot" && action != "toggle_audio" && action != "toggle_click_through" {
-        close_mini_context_menu(app.clone());
+        close_mini_context_menu(app.clone(), None);
     }
 
     match action.as_str() {

@@ -6,9 +6,13 @@
 // focus, tablist arrows, Ctrl+F, search filtering, layered Escape with opener
 // restore), the titlebar More menu opened with Alt+M (arrow/End movement,
 // Escape focus return) and Alt+C switching to Mini Mode persisted in
-// cyberclock-settings.json. Secondary windows are covered in the same run:
-// the floating calendar grid, the mini menu popup (Shift+F10) and the tray
-// menu (opened with the tray-icon press helper, then driven by keyboard).
+// cyberclock-settings.json. The suite context-menu keyboard standard is
+// covered on every surface: the editable field menu (Menu key), the main
+// context menu (Shift+F10), the floating calendar and the mini window menu
+// popup (Shift+F10, first control focused, Escape closes and restores focus
+// to the opener window), with arrow movement in each. Secondary windows are
+// covered in the same run: the floating calendar grid and the tray menu
+// (opened with the tray-icon press helper, then driven by keyboard).
 // Global hotkey toggling is NOT TESTED at runtime
 // (it hides the window outside the page; registration wiring is pinned by
 // tests/keyboard-inventory.test.mjs instead).
@@ -305,6 +309,7 @@ const KEY = {
   AltM: { key: 'm', code: 'KeyM', text: 'm', windowsVirtualKeyCode: 77, nativeVirtualKeyCode: 77, modifiers: 1 },
   AltC: { key: 'c', code: 'KeyC', text: 'c', windowsVirtualKeyCode: 67, nativeVirtualKeyCode: 67, modifiers: 1 },
   ShiftF10: { key: 'F10', code: 'F10', windowsVirtualKeyCode: 121, nativeVirtualKeyCode: 121, modifiers: 8 },
+  ContextMenu: { key: 'ContextMenu', code: 'ContextMenu', windowsVirtualKeyCode: 93, nativeVirtualKeyCode: 93 },
 };
 
 const targetPresent = async (port, urlPart) => {
@@ -325,7 +330,18 @@ function pressTrayIcon() {
   });
 }
 
+async function ensureActive(session) {
+  // The suite desktop is shared; another window can take the foreground
+  // between setup and the keypress. Re-activate the page before driving it
+  // so CDP input is delivered instead of silently dropped.
+  const focused = await session.evaluate('document.hasFocus() === true').catch(() => false);
+  if (focused) return;
+  await session.send('Page.bringToFront').catch(() => {});
+  await new Promise((resolve) => setTimeout(resolve, 300));
+}
+
 async function press(session, spec) {
+  await ensureActive(session);
   await session.send('Input.dispatchKeyEvent', { type: 'keyDown', ...spec });
   await session.send('Input.dispatchKeyEvent', { type: 'keyUp', ...spec });
 }
@@ -349,6 +365,7 @@ async function focusById(session, id) {
   // can drop WebView focus between setup and the keypress. Retry briefly,
   // then assert. This positions focus only; actions stay keyboard-driven.
   for (let attempt = 0; attempt < 25; attempt += 1) {
+    await ensureActive(session);
     const ok = await session.evaluate(`
       (() => {
         const el = document.getElementById(${JSON.stringify(id)});
@@ -416,6 +433,38 @@ async function exerciseKeyboardFlow(profile, port) {
       'timer reset to return to START at zero progress', 15000, 150,
     );
     console.log('[keyboard-e2e] timer set, started, paused and reset by keyboard alone');
+
+    // --- Editable field context menu: Menu key opens the shared field menu ---
+    await focusById(session, 't-im');
+    await press(session, KEY.ContextMenu);
+    await waitFor(
+      async () => session.evaluate("document.querySelector('.text-context-menu')?.matches(':popover-open') === true"),
+      'text context menu to open with the Menu key', 15000, 150,
+    );
+    const firstFieldCommand = await session.evaluate(`
+      (() => {
+        const menu = document.querySelector('.text-context-menu');
+        const enabled = [...menu.querySelectorAll('button:not(:disabled)')];
+        return {
+          focused: menu.contains(document.activeElement),
+          first: document.activeElement === enabled[0],
+          command: document.activeElement?.dataset?.command ?? '',
+        };
+      })()
+    `);
+    assert(firstFieldCommand.focused === true && firstFieldCommand.first === true,
+      `first enabled text-menu command should take focus, got ${JSON.stringify(firstFieldCommand)}`);
+    await press(session, KEY.ArrowDown);
+    const movedFieldCommand = await session.evaluate("document.activeElement?.dataset?.command ?? ''");
+    assert(movedFieldCommand !== firstFieldCommand.command && movedFieldCommand.length > 0,
+      `ArrowDown should move to another text-menu command, got ${JSON.stringify(movedFieldCommand)}`);
+    await press(session, KEY.Escape);
+    await waitFor(
+      async () => session.evaluate("document.querySelector('.text-context-menu')?.matches(':popover-open') !== true"),
+      'Escape to close the text context menu', 15000, 150,
+    );
+    await waitActiveId(session, 't-im', 'focus restored to the field after closing its menu');
+    console.log('[keyboard-e2e] editable field menu opened with the Menu key, arrows moved and Escape restored focus');
 
     // --- Settings: Ctrl+, opens and focuses search; tab arrows; Ctrl+F; search; layered Escape; restore ---
     await focusById(session, 'tbar-btn-settings');
@@ -568,6 +617,30 @@ async function exerciseKeyboardFlow(profile, port) {
     await waitActiveId(session, 'tbar-btn-more', 'focus restored to the More button after Escape');
     console.log('[keyboard-e2e] More menu keyboard navigation and focus return verified');
 
+    // --- Context menu: Shift+F10 opens for the focused element; arrows/Home/End; Escape restores ---
+    await focusById(session, 'tbar-btn-more');
+    await press(session, KEY.ShiftF10);
+    await waitFor(
+      async () => session.evaluate("document.getElementById('full-ctx-menu')?.style.display === 'block'"),
+      'full context menu to open with Shift+F10', 15000, 150,
+    );
+    await waitFor(
+      async () => session.evaluate("document.activeElement?.id === 'ctx-btn-mini'"),
+      'first context-menu item to take focus', 15000, 150,
+    );
+    await press(session, KEY.ArrowDown);
+    await waitFor(
+      async () => session.evaluate("document.activeElement?.id === 'ctx-btn-home'"),
+      'ArrowDown to move to the next context-menu item', 15000, 150,
+    );
+    await press(session, KEY.Escape);
+    await waitFor(
+      async () => session.evaluate("document.getElementById('full-ctx-menu')?.style.display === 'none'"),
+      'Escape to close the full context menu', 15000, 150,
+    );
+    await waitActiveId(session, 'tbar-btn-more', 'focus restored to the opener after closing the context menu');
+    console.log('[keyboard-e2e] main context menu opened with Shift+F10, arrows moved and Escape restored focus');
+
     // --- Secondary window: floating calendar (grid arrows, Escape closes) ---
     // Back to Home by keyboard first: the calendar button lives there and
     // the timer view leaves Home inert.
@@ -616,9 +689,35 @@ async function exerciseKeyboardFlow(profile, port) {
       };
       await calArrow(KEY.ArrowRight, 1, 'calendar ArrowRight moves one day');
       await calArrow(KEY.ArrowDown, 7, 'calendar ArrowDown moves one week');
+      await press(calSession, KEY.ShiftF10);
+      await waitFor(
+        async () => targetPresent(port, '/mini/menu.html'),
+        'Shift+F10 opens the context menu from the floating calendar', 10000, 250,
+      );
+      const calMenuSession = await connect(port, '/mini/menu.html');
+      try {
+        await calMenuSession.waitFor(
+          "document.activeElement?.matches?.('.ctx-tab, .ctx-item, .switch-row') === true",
+        );
+        // CDP key injection follows the page activated over DevTools; the
+        // window itself already owns OS focus when the menu opens.
+        await calMenuSession.send('Page.bringToFront');
+        await new Promise((r) => setTimeout(r, 400));
+        await press(calMenuSession, KEY.Escape);
+        await waitFor(
+          async () => calSession.evaluate("document.hasFocus() === true"),
+          'focus to return to the floating calendar after closing its menu', 10000, 200,
+        );
+        await waitFor(
+          async () => !(await targetPresent(port, '/mini/menu.html')),
+          'Escape closes the floating calendar context menu', 20000, 250,
+        );
+      } finally {
+        calMenuSession.close();
+      }
       await press(calSession, KEY.Escape);
       await waitFor(async () => !(await targetPresent(port, '/float/cal.html')), 'Escape closes the floating calendar', 15000, 250);
-      console.log('[keyboard-e2e] floating calendar grid arrows moved focus and Escape closed it');
+      console.log('[keyboard-e2e] floating calendar grid arrows moved focus, Shift+F10 opened its menu and Escape closed both');
     } finally {
       calSession.close();
     }
@@ -636,28 +735,23 @@ async function exerciseKeyboardFlow(profile, port) {
     await session.waitFor("typeof window.cc?.closeWindow === 'function'");
     console.log('[keyboard-e2e] Alt+C switched to Mini Mode and persisted it');
 
-    // --- Secondary window: mini context menu (Shift+F10 opens, tab arrows, Escape closes) ---
+    // --- Secondary window: mini context menu (Shift+F10 opens, first item focused, tab arrows, Escape closes) ---
     await session.evaluate("document.getElementById('btn-full')?.focus(); document.activeElement?.id === 'btn-full'");
     await press(session, KEY.ShiftF10);
-    await new Promise((r) => setTimeout(r, 1500));
-    if (!(await targetPresent(port, '/mini/menu.html'))) {
-      // WebView2 does not synthesize contextmenu from a CDP Shift+F10 key
-      // event; a trusted right-click mouse event opens the same menu path.
-      const rect = await session.evaluate(`
-        (() => {
-          const el = document.getElementById('btn-full');
-          const r = el.getBoundingClientRect();
-          return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-        })()
-      `);
-      for (const type of ['mousePressed', 'mouseReleased']) {
-        await session.send('Input.dispatchMouseEvent', { type, x: rect.x, y: rect.y, button: 'right', clickCount: 1 });
-      }
-      console.log('[keyboard-e2e] mini menu opened via right-click fallback (CDP Shift+F10 does not synthesize contextmenu)');
-    }
+    await waitFor(
+      async () => targetPresent(port, '/mini/menu.html'),
+      'Shift+F10 opens the mini context menu', 10000, 250,
+    );
     const menuSession = await connect(port, '/mini/menu.html');
     try {
       await menuSession.waitFor("document.querySelectorAll('.ctx-tab').length > 0");
+      await menuSession.waitFor(
+        "document.activeElement?.matches?.('.ctx-tab, .ctx-item, .switch-row') === true",
+      );
+      // CDP key injection follows the page activated over DevTools; the
+      // window itself already owns OS focus when the menu opens.
+      await menuSession.send('Page.bringToFront');
+      await new Promise((r) => setTimeout(r, 400));
       // Several caller panels each carry a tab bar; only one is visible,
       // and MINI_TAB_NAV cycles within the focused tab's own group.
       const tabState = () => menuSession.evaluate(`
@@ -687,8 +781,12 @@ async function exerciseKeyboardFlow(profile, port) {
         return s.focused === (firstIdx + 1) % s.count && s.selected === s.focused;
       }, 'mini menu ArrowRight activates the next tab', 10000, 150);
       await press(menuSession, KEY.Escape);
+      await waitFor(
+        async () => session.evaluate("document.hasFocus() === true"),
+        'focus to return to the mini window after closing its menu', 10000, 200,
+      );
       await waitFor(async () => !(await targetPresent(port, '/mini/menu.html')), 'Escape closes the mini menu', 20000, 250);
-      console.log('[keyboard-e2e] mini menu tab arrows activated and Escape closed it');
+      console.log('[keyboard-e2e] mini menu opened with Shift+F10, first item focused, tab arrows activated and Escape restored focus');
     } finally {
       menuSession.close();
     }
@@ -780,7 +878,7 @@ async function main() {
   seedProfile(profile);
   try {
     await exerciseKeyboardFlow(profile, port);
-    console.log('KEYBOARD PASS: nav/timer by keyboard, Settings trap flow with layered Escape and restore, More-menu navigation, floating calendar, mini menu, tray menu, Alt+C persisted');
+    console.log('KEYBOARD PASS: nav/timer by keyboard, Settings trap flow with layered Escape and restore, More-menu navigation, main and field context menus, floating calendar and its menu, mini menu with focus restore, tray menu, Alt+C persisted');
   } finally {
     await removeProfile(profile);
   }
