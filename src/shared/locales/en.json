@@ -1144,6 +1144,7 @@
     "shortcuts.itemSettingsEsc": "Clear the search, then close Settings",
     "shortcuts.itemRecorderClear": "Clear the hotkey while recording",
     "shortcuts.itemRecorderCancel": "Cancel hotkey recording",
+    "shortcuts.itemContextMenu": "Open the context menu for the focused element",
     "shortcuts.itemMenuMove": "Move through menu items",
     "shortcuts.itemMenuEnds": "Jump to the first or last item",
     "shortcuts.itemMenuCycle": "Next or previous More menu item",

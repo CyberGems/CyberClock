@@ -12,8 +12,14 @@ const read = (rel) => fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'ut
 const appJs = read('src/main/app.js');
 const calJs = read('src/float/cal.js');
 const miniMenuJs = read('src/mini/menu.js');
+const miniJs = read('src/mini/mini.js');
+const floatJs = read('src/float/float.js');
+const analogJs = read('src/float/analog.js');
+const relaxJs = read('src/float/relax.js');
 const trayJs = read('src/tray/tray.js');
 const settingsSearch = read('src/shared/settings-search.js');
+const textMenuJs = read('src/shared/text-context-menu.js');
+const contextMenuKeyJs = read('src/shared/context-menu-key.js');
 const libRs = read('src-tauri/src/lib.rs');
 
 const INVENTORY = [
@@ -36,7 +42,17 @@ const INVENTORY = [
   { chord: 'Arrows', scope: 'floating calendar grid navigation', source: calJs, anchors: ['const CAL_GRID_NAV', 'cells[next].focus()'] },
   { chord: 'Escape', scope: 'close floating calendar (non-destructive guard)', source: calJs, anchors: ['} else if (e.key === "Escape") {'] },
   { chord: 'Arrows/Home/End', scope: 'mini menu tablist navigation', source: miniMenuJs, anchors: ['const MINI_TAB_NAV', 'tabs[next].focus();'] },
-  { chord: 'Escape', scope: 'close mini menu popup', source: miniMenuJs, anchors: ['window.cc.closeMenuPopup();'] },
+  { chord: 'Arrows/Home/End', scope: 'mini menu row navigation', source: miniMenuJs, anchors: ['const MENU_ROW_NAV', 'rows[next].focus();'] },
+  { chord: 'Focus restore', scope: 'mini menu Escape returns focus to caller', source: miniMenuJs, anchors: ['focusFirstMenuControl()', 'window.cc.closeMenuPopup({ restoreFocus: true });'] },
+  { chord: 'Escape', scope: 'close mini menu popup', source: miniMenuJs, anchors: ['window.cc.closeMenuPopup({ restoreFocus: true });'] },
+  { chord: 'Shift+F10 / Menu', scope: 'shared context-menu key recognizer', source: contextMenuKeyJs, anchors: ['event.key === "ContextMenu"', 'event.key === "F10"', 'function anchorPoint'] },
+  { chord: 'Shift+F10 / Menu', scope: 'main window context menu', source: appJs, anchors: ['window.ccContextMenuKey.isContextMenuKey(e)', 'showAlarmContextMenu(point.x, point.y, alarmCard.dataset.alarmId)', 'showFullContextMenu(point.x, point.y)'] },
+  { chord: 'Shift+F10 / Menu', scope: 'mini context menu', source: miniJs, anchors: ['window.ccContextMenuKey.isContextMenuKey(e)', 'openContextMenuAt(point.x, point.y)'] },
+  { chord: 'Shift+F10 / Menu', scope: 'floating timer/stopwatch context menu', source: floatJs, anchors: ['window.ccContextMenuKey.isContextMenuKey(e)', 'openMenuAt(point.x, point.y)'] },
+  { chord: 'Shift+F10 / Menu', scope: 'floating analog clock context menu', source: analogJs, anchors: ['window.ccContextMenuKey.isContextMenuKey(e)', 'openMenuAt(point.x, point.y)'] },
+  { chord: 'Shift+F10 / Menu', scope: 'floating calendar context menu', source: calJs, anchors: ['window.ccContextMenuKey.isContextMenuKey(e)', 'openMenuAt(point.x, point.y)'] },
+  { chord: 'Shift+F10 / Menu', scope: 'floating relax context menu', source: relaxJs, anchors: ['window.ccContextMenuKey.isContextMenuKey(e)', 'openMenuAt(point.x, point.y)'] },
+  { chord: 'Shift+F10 / Menu', scope: 'editable text field context menu', source: textMenuJs, anchors: ['window.ccContextMenuKey.isContextMenuKey(event)', 'openMenu(field, point.x, point.y)', 'hide(true)'] },
   { chord: 'Arrows', scope: 'tray menu item navigation', source: trayJs, anchors: ['buttons[nextIdx]?.focus();'] },
   { chord: 'Escape', scope: 'tray layered Escape (flyout, then hide)', source: trayJs, anchors: ['closeFlyoutAndReturnFocus();'] },
 ];

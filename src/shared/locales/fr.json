@@ -1152,6 +1152,7 @@
     "shortcuts.itemSettingsEsc": "Effacer la recherche, puis fermer les paramètres",
     "shortcuts.itemRecorderClear": "Effacer le raccourci pendant l'enregistrement",
     "shortcuts.itemRecorderCancel": "Annuler l'enregistrement du raccourci",
+    "shortcuts.itemContextMenu": "Ouvrir le menu contextuel de l'élément sélectionné",
     "shortcuts.itemMenuMove": "Parcourir les éléments du menu",
     "shortcuts.itemMenuEnds": "Aller au premier ou dernier élément",
     "shortcuts.itemMenuCycle": "Élément suivant ou précédent du menu Plus",

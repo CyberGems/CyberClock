@@ -10591,6 +10591,31 @@
         }
     });
 
+    // Keyboard opening: Shift+F10 or the Menu key opens the context menu for
+    // the focused element, mirroring the right-click routing above. Editable
+    // fields are handled earlier by the shared text context menu.
+    document.addEventListener("keydown", (e) => {
+        if (!window.ccContextMenuKey || !window.ccContextMenuKey.isContextMenuKey(e)) return;
+        if (e.defaultPrevented) return;
+        const active = document.activeElement;
+        if (active?.closest?.(".ctx-menu")) return;
+        if (active?.closest?.("#alarm-editor-overlay, .relax-mix-menu")) {
+            hideAllContextMenus();
+            return;
+        }
+        if (clockStageIsOpen()) return;
+        if (active?.closest?.("input, textarea, [contenteditable]")) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const point = window.ccContextMenuKey.anchorPoint(active);
+        const alarmCard = active?.closest?.(".alarm-card");
+        if (alarmCard?.dataset.alarmId) {
+            showAlarmContextMenu(point.x, point.y, alarmCard.dataset.alarmId);
+        } else {
+            showFullContextMenu(point.x, point.y);
+        }
+    });
+
     // Close context menu on outside click
     document.addEventListener("click", (e) => {
         if (!e.target.closest(".ctx-menu")) {
@@ -10614,6 +10639,7 @@
         const navAction = { ...ARROW_NAV_ACTIONS, Tab: "close" }[e.key];
         if (navAction === "close") {
             hideAllContextMenus();
+            ctxReturnFocus?.focus?.();
             return;
         }
         if (navAction === undefined) return;

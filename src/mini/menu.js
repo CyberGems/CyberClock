@@ -4,6 +4,7 @@
     let currentCfg = {};
     let menuShownTime = 0;
     let callerIsReady = false;
+    let pendingInitialFocus = false;
     let isDraggingMenu = false;
     let lastDragEndTime = 0;
 
@@ -22,6 +23,28 @@
         if (el) el.scrollTop = 0;
         const galleryGrid = document.getElementById("gallery-grid");
         if (galleryGrid) galleryGrid.scrollTop = 0;
+    }
+
+    function visibleMenuControls() {
+        return [...document.querySelectorAll(".ctx-menu .ctx-tab, .ctx-menu .ctx-item, .ctx-menu .switch-row, .ctx-menu .gallery-card")]
+            .filter((el) => {
+                if (el.disabled || el.getAttribute("aria-disabled") === "true") return false;
+                if (el.closest("[inert]")) return false;
+                if (!el.getClientRects().length) return false;
+                return getComputedStyle(el).visibility !== "hidden";
+            });
+    }
+
+    function focusFirstMenuControl() {
+        const controls = visibleMenuControls();
+        const target = controls.find((el) => el.matches(".ctx-tab")) || controls[0];
+        target?.focus({ preventScroll: true });
+    }
+
+    function focusPendingMenuControl() {
+        if (!pendingInitialFocus) return;
+        pendingInitialFocus = false;
+        focusFirstMenuControl();
     }
 
     // 20 Skins Metadata with signature styling for the visual gallery cards
@@ -630,6 +653,7 @@
         resetMenuScroll();
         setTimeout(resetMenuScroll, 20);
         callerIsReady = true;
+        pendingInitialFocus = true;
         reportMenuHeight();
         setTimeout(reportMenuHeight, 40);
     }
@@ -671,13 +695,17 @@
             else if (view === "inline") targetH = 760;
 
             if (window.cc && window.cc.miniMenuReady) {
-                window.cc.miniMenuReady(410, targetH);
+                Promise.resolve(window.cc.miniMenuReady(410, targetH)).then(focusPendingMenuControl).catch(() => {});
+            } else {
+                focusPendingMenuControl();
             }
             return;
         }
         const h = Math.ceil(el.scrollHeight + 16);
         if (window.cc && window.cc.miniMenuReady) {
-            window.cc.miniMenuReady(292, h);
+            Promise.resolve(window.cc.miniMenuReady(292, h)).then(focusPendingMenuControl).catch(() => {});
+        } else {
+            focusPendingMenuControl();
         }
     }
 
@@ -1681,6 +1709,7 @@
     // activatable with Enter/Space so the whole menu works from the keyboard.
     document.querySelectorAll(".ctx-item, .switch-row").forEach((el) => {
         el.tabIndex = 0;
+        if (!el.hasAttribute("role")) el.setAttribute("role", "menuitem");
     });
     document.addEventListener("keydown", (e) => {
         if (e.key !== "Enter" && e.key !== " ") return;
@@ -1688,6 +1717,31 @@
         if (!row || row.tagName === "BUTTON" || row.tagName === "INPUT" || row.tagName === "SELECT" || row.tagName === "TEXTAREA") return;
         e.preventDefault();
         row.click();
+    });
+
+    // Arrow/Home/End navigation between visible menu rows.
+    const MENU_ROW_NAV = { ArrowDown: 1, ArrowUp: -1, Home: "first", End: "last" };
+    document.addEventListener("keydown", (e) => {
+        const nav = MENU_ROW_NAV[e.key];
+        if (nav === undefined || e.defaultPrevented) return;
+        const row = e.target.closest?.(".ctx-item, .switch-row");
+        if (!row) return;
+        if (e.target.closest?.("input, select, textarea, [contenteditable]")) return;
+        const scope = row.closest("#ctx-menu") || document;
+        const rows = [...scope.querySelectorAll(".ctx-item, .switch-row")].filter((el) => {
+            if (el.disabled || el.getAttribute("aria-disabled") === "true") return false;
+            if (el.closest("[inert]")) return false;
+            if (!el.getClientRects().length) return false;
+            return getComputedStyle(el).visibility !== "hidden";
+        });
+        const current = rows.indexOf(row);
+        if (current < 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const next = nav === "first" ? 0
+            : nav === "last" ? rows.length - 1
+            : (current + nav + rows.length) % rows.length;
+        rows[next].focus();
     });
 
     // Tab bars: arrows move between the tabs and activate on the move.
@@ -1716,7 +1770,7 @@
                 return;
             }
             if (window.cc && window.cc.closeMenuPopup) {
-                window.cc.closeMenuPopup();
+                window.cc.closeMenuPopup({ restoreFocus: true });
             }
         }
     });

@@ -57,6 +57,7 @@
             id: "menus",
             labelKey: "shortcuts.groupMenus",
             entries: [
+                { id: "contextMenu", labelKey: "shortcuts.itemContextMenu", chords: ["Shift+F10", "Menu"] },
                 { id: "menuMove", labelKey: "shortcuts.itemMenuMove", chords: ["↑", "↓"] },
                 { id: "menuEnds", labelKey: "shortcuts.itemMenuEnds", chords: ["Home", "End"] },
                 { id: "menuCycle", labelKey: "shortcuts.itemMenuCycle", chords: ["Tab", "Shift+Tab"] },

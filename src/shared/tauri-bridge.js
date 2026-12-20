@@ -155,7 +155,7 @@
             return subscribe("menu:closed", cb);
         },
         closeMiniContextMenu: async () => {
-            await invoke("close_mini_context_menu");
+            await invoke("close_mini_context_menu", { restoreFocus: false });
         },
         getMenuCaller: async () => {
             return await invoke("get_menu_caller");
@@ -412,8 +412,10 @@
         menuAction: async (action) => {
             return await invoke("menu_action", { action });
         },
-        closeMenuPopup: async () => {
-            await invoke("close_mini_context_menu");
+        closeMenuPopup: async (options) => {
+            await invoke("close_mini_context_menu", {
+                restoreFocus: !!(options && options.restoreFocus),
+            });
         },
         getOpenFloatLabels: async () => {
             return (await invoke("get_open_float_labels")) || [];

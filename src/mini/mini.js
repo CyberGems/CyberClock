@@ -934,9 +934,7 @@
         if (!popupMenuOpen) menuClosedAt = Date.now();
     }
 
-    shell.addEventListener("contextmenu", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
+    function openContextMenuAt(clientX, clientY, screenX, screenY) {
         clearTimeout(tipTimer);
         tipTimer = null;
         clearTimeout(tipHideTimer);
@@ -945,26 +943,39 @@
         if (window.cc && window.cc.hideMiniTip) {
             window.cc.hideMiniTip().catch(() => {});
         }
-        armMenuToggle();
+        const fallbackX = typeof screenX === "number" ? screenX : (window.screenX || 0) + clientX;
+        const fallbackY = typeof screenY === "number" ? screenY : (window.screenY || 0) + clientY;
         const point = (winPos) => ({
-            x: e.clientX,
-            y: e.clientY,
-            screenX: (winPos ? winPos[0] : 0) + e.clientX,
-            screenY: (winPos ? winPos[1] : 0) + e.clientY,
+            x: clientX,
+            y: clientY,
+            screenX: (winPos ? winPos[0] : 0) + clientX,
+            screenY: (winPos ? winPos[1] : 0) + clientY,
         });
         if (window.cc && window.cc.getWindowPosition) {
             window.cc.getWindowPosition().then((winPos) => openOrToggleMenu(point(winPos))).catch(() => {
-                openOrToggleMenu({
-                    x: e.clientX, y: e.clientY,
-                    screenX: e.screenX, screenY: e.screenY,
-                });
+                openOrToggleMenu({ x: clientX, y: clientY, screenX: fallbackX, screenY: fallbackY });
             });
         } else {
-            openOrToggleMenu({
-                x: e.clientX, y: e.clientY,
-                screenX: e.screenX, screenY: e.screenY,
-            });
+            openOrToggleMenu({ x: clientX, y: clientY, screenX: fallbackX, screenY: fallbackY });
         }
+    }
+
+    shell.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        armMenuToggle();
+        openContextMenuAt(e.clientX, e.clientY, e.screenX, e.screenY);
+    });
+
+    // Shift+F10 / Menu key opens the same context menu for the focused element.
+    document.addEventListener("keydown", (e) => {
+        if (!window.ccContextMenuKey || !window.ccContextMenuKey.isContextMenuKey(e)) return;
+        if (e.defaultPrevented) return;
+        e.preventDefault();
+        e.stopPropagation();
+        blockMenuOpen = false;
+        const point = window.ccContextMenuKey.anchorPoint(document.activeElement);
+        openContextMenuAt(point.x, point.y);
     });
 
     // ═══════════════════════════════════════════════════════
