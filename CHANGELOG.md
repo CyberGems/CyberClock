@@ -2,6 +2,32 @@
 
 All notable changes to CyberClock are documented here.
 
+## [1.19.0] - 2026-12-20
+
+### 🇺🇸 English
+
+- Open a searchable **Keyboard shortcuts** sheet from Help, the tray menu or `Ctrl+/`, with every shortcut grouped by where it works.
+- Open context menus from the keyboard with `Shift+F10` or the Menu key on every surface, move through items with arrows, Home and End, and close with Escape or Tab returning focus to the opener.
+- Bring the first-run wizard in line with the suite standard: one Start with Windows choice, a fixed-height modal across steps, trapped focus, Enter and Escape handling, an announced step heading and progress, and localized save errors with a retry action.
+- Give every Settings tab a title and short description and add short descriptions to the remaining sections, remove forced uppercase from settings labels and display badges, separate the Voice tab header from its controls, keep Tab inside Settings while open, and restore focus to the Settings opener on close.
+- Apply interface language changes live in every window, refresh open tip windows and voice previews in place, and localize window titles, bottom navigation, calendar arrows, clear-sound controls and Mini skin buttons in all six languages.
+- Extend keyboard access to floating and secondary windows: the floating calendar grid takes a roving tabindex with arrow keys, Enter and Space plus a visible selected ring, Mini tip rows open from the keyboard, Mini menu tab bars become real tablists, context menus in the main window are real menus, and dialogs keep a single cancel action.
+- Apply Text Size to the tray, About, Mini menu and floating widgets, show suite tooltips on keyboard focus, keep hidden solo-clock navigation out of the tab order, and give lap and Relax lists the themed slim scrollbars.
+- Add a neutral Silver accent tint as the eleventh preset and keep the CyberGems brand wordmark at its fixed color regardless of the accent tint.
+- Align tray flyouts with the row that opened them, remove the accent badge behind the dragged icon in the pin tip, and adopt the suite icon-on-plate installer sidebar with a cleaner installer header.
+
+### 🇪🇸 Español
+
+- Abre una hoja de **Atajos de teclado** con búsqueda desde Ayuda, el menú de la bandeja o `Ctrl+/`, con todos los atajos agrupados por dónde funcionan.
+- Abre los menús contextuales con el teclado mediante `Shift+F10` o la tecla Menú en cualquier superficie, recórrelos con las flechas, Inicio y Fin, y ciérralos con Escape o Tabulador devolviendo el foco a quien los abrió.
+- Alinea el asistente de primer arranque con el estándar de la suite: una sola opción de Iniciar con Windows, un modal de altura fija entre pasos, foco atrapado, manejo de Intro y Escape, encabezado de paso y progreso anunciados, y errores de guardado localizados con acción de reintento.
+- Da a cada pestaña de Configuración un título y una descripción breve y añade descripciones breves a las secciones restantes, quita las mayúsculas forzadas de las etiquetas de ajustes y las insignias de pantalla, separa el encabezado de la pestaña Voz de sus controles, mantiene Tabulador dentro de Configuración mientras está abierta y devuelve el foco al botón que la abrió al cerrarla.
+- Aplica los cambios de idioma en vivo en todas las ventanas, refresca los consejos abiertos y las previsualizaciones de voz sin cambiar la interfaz, y localiza los títulos de ventana, la navegación inferior, las flechas del calendario, los controles de borrar sonido y los botones de skins del Modo Mini en los seis idiomas.
+- Amplía el acceso por teclado a las ventanas flotantes y secundarias: la cuadrícula del calendario flotante recorre los días con flechas, Intro y Espacio y muestra un anillo de selección visible, las filas del consejo Mini se abren con teclado, las barras de pestañas del menú Mini se convierten en tablists reales, los menús contextuales de la ventana principal son menús reales y los diálogos conservan una sola acción de cancelar.
+- Aplica el Tamaño del Texto a la bandeja, Acerca de, el menú Mini y los widgets flotantes, muestra los consejos de la suite al enfocar con teclado, deja la navegación oculta del reloj en solitario fuera del orden de tabulación y dota a las listas de vueltas y Relajación de las barras de desplazamiento finas temáticas.
+- Añade un tinte de acento Plata neutro como undécimo preajuste y mantiene la marca CyberGems en su color fijo con independencia del tinte de acento.
+- Alinea los desplegables de la bandeja con la fila que los abrió, elimina la insignia de acento tras el icono arrastrado en el consejo de fijar y adopta la barra lateral del instalador estándar de la suite con un encabezado más limpio.
+
 ## [1.18.3] - 2026-12-13
 
 ### 🇺🇸 English

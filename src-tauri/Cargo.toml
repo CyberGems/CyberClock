@@ -1,6 +1,6 @@
 [package]
 name = "app"
-version = "1.18.3"
+version = "1.19.0"
 description = "CyberClock - Premium Cyber-Neon Clock"
 authors = ["CyberGems"]
 license = "GPL-3.0-only"
