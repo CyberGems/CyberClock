@@ -6508,7 +6508,7 @@
         background: transparent;
         color: var(--text-md);
         font-family: "Space Grotesk", system-ui, sans-serif;
-        font-size: calc(12px * var(--ui-scale));
+        font-size: calc(14px * var(--ui-scale));
         font-weight: 700;
         letter-spacing: 0.055em;
         text-align: left;
@@ -6936,6 +6936,16 @@
     /* Indented sub-row, e.g. the "Order" option that depends on the one above. */
     .s-lbl.s-indent {
         margin-left: 12px;
+    }
+    /* Decorative icon wrapper at micro size (volume, compact marks). */
+    .s-ico-xs {
+        font-size: calc(10px * var(--ui-scale));
+        color: var(--text-md);
+    }
+    /* Inline option note next to a control, e.g. Bold / Italic. */
+    .s-note {
+        font-size: calc(11.5px * var(--ui-scale));
+        color: var(--text-lo);
     }
 
     .s-inp {
