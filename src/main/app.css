@@ -6687,13 +6687,24 @@
             0 14px 28px rgba(0, 0, 0, 0.11),
             inset 0 1px 0 rgba(255, 255, 255, 0.018);
     }
+    /* Page title: one per settings tab, above the section kickers. */
+    .s-page-t {
+        font-family: "Space Grotesk", system-ui, sans-serif;
+        font-size: calc(15px * var(--ui-scale));
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: var(--accent-a);
+        margin: 0 0 4px;
+    }
+    /* Section kicker: uppercase by style, so catalogs keep sentence case. */
     .s-sec-t {
         font-family: "Space Grotesk", system-ui, sans-serif;
         font-size: calc(12px * var(--ui-scale));
         font-weight: 700;
         letter-spacing: 0.13em;
+        text-transform: uppercase;
         color: var(--accent-a);
-        margin-bottom: 13px;
+        margin: 0 0 13px;
         display: flex;
         align-items: center;
         gap: 10px;
@@ -6908,12 +6919,23 @@
     .s-lbl small {
         display: block;
         font-family: var(--font-ui);
-        font-size: calc(12.5px * var(--ui-scale));
+        font-size: calc(11.5px * var(--ui-scale));
         font-weight: 400;
         line-height: 1.45;
-        color: var(--text-md);
+        color: var(--text-lo);
         margin-top: 4px;
         font-style: normal;
+    }
+    /* Inline suffix after a row label, e.g. the (:00) chime marker. */
+    .s-lbl small.s-suffix {
+        display: inline;
+        font-family: var(--font-mono);
+        color: var(--text-lo);
+        margin-left: 6px;
+    }
+    /* Indented sub-row, e.g. the "Order" option that depends on the one above. */
+    .s-lbl.s-indent {
+        margin-left: 12px;
     }
 
     .s-inp {
@@ -7008,10 +7030,13 @@
 
     .s-sec-d {
         font-family: "Space Grotesk", sans-serif;
-        font-size: calc(11px * var(--ui-scale));
+        font-size: calc(12px * var(--ui-scale));
         letter-spacing: 0.2px;
         color: var(--text-md);
-        margin-top: 3px;
+        margin: 3px 0 0;
+    }
+    .s-sec-d.is-spaced {
+        margin-bottom: 14px;
     }
 
     /* Accent tint swatches: balanced rows of 6 + 5. */
@@ -7395,7 +7420,7 @@
     .s-voice-help p {
         flex: 1 1 220px;
         color: var(--text-md);
-        font-size: calc(12.5px * var(--ui-scale));
+        font-size: calc(12px * var(--ui-scale));
         line-height: 1.45;
     }
     .s-voice-selection > select,
@@ -8066,7 +8091,7 @@
         display: inline-block;
         margin-top: 3px;
         font-family: var(--font-ui);
-        font-size: calc(9.5px * var(--ui-scale));
+        font-size: calc(10px * var(--ui-scale));
         font-weight: 600;
         padding: 2px 7px;
         border-radius: 4px;
