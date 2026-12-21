@@ -53,7 +53,7 @@
                 for (const target of targets) {
                     if (!available(target, panel)) continue;
                     const section = target.closest(".s-sec");
-                    const labelNode = target.querySelector(".s-lbl") || target.querySelector(".s-sec-t");
+                    const labelNode = target.querySelector(".s-lbl") || target.querySelector(".s-page-t") || target.querySelector(".s-sec-t");
                     if (!labelNode) continue;
                     const label = labelNode.dataset.i18n ? localizedText(labelNode)
                         : localizedText(labelNode.querySelector("[data-i18n]")) || Array.from(labelNode.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join(" ").trim();
@@ -63,7 +63,7 @@
                     const textKeys = Array.from(target.querySelectorAll("[data-i18n]")).map(el => el.dataset.i18n);
                     const attributeKeys = Array.from(target.querySelectorAll("[data-i18n-attr]")).flatMap(el => el.dataset.i18nAttr.split(",").map(pair => pair.split(":").slice(1).join(":").trim()).filter(Boolean));
                     const extra = [...textKeys, ...attributeKeys].map(key => t(key)).join(" ");
-                    found.push({ target, tab, tabLabel, label, description, section: localizedText(section?.querySelector(".s-sec-t")), extra });
+                    found.push({ target, tab, tabLabel, label, description, section: localizedText(section?.querySelector(".s-page-t, .s-sec-t")), extra });
                 }
             }
             return found;

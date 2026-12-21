@@ -1090,12 +1090,12 @@
                     <!-- Time -->
                     <div class="s-panel" id="stab-time" role="tabpanel" aria-labelledby="s-tab-time">
                         <div class="s-sec s-tab-intro">
-                            <h2 class="s-sec-t" data-i18n="settings.tab.time">Time</h2>
+                            <h2 class="s-page-t" data-i18n="settings.tab.time">Time</h2>
                             <p class="s-sec-d" data-i18n="settings.tab.timeDesc">Hourly chimes, announcements, and Windows time settings.</p>
                         </div>
                         <!-- Hourly Chimes -->
                         <div class="s-sec" id="s-sec-chimes">
-                            <div class="s-sec-t" data-i18n="settings.time.sectionChimes">Hourly Chimes</div>
+                            <h3 class="s-sec-t" data-i18n="settings.time.sectionChimes">Hourly Chimes</h3>
                             <p class="s-sec-d" id="s-hourly-audio-help" data-i18n="settings.time.chimesOrVoice">Choose hourly chimes or time announcements. Turning one on automatically turns the other off.</p>
 
                             <div class="s-row">
@@ -1166,7 +1166,7 @@
                                     <div class="s-lbl">
                                         <div>
                                             <label for="s-full-en" data-i18n="settings.alarms.topOfHour">Top of the hour</label>
-                                            <small style="color: var(--text-lo); font-family: var(--font-mono); margin-left: 6px;">(:00)</small>
+                                            <small class="s-suffix">(:00)</small>
                                         </div>
                                         <div id="s-full-ctrls" style="display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
                                             <select id="s-full-snd">
@@ -1197,7 +1197,7 @@
                                     <div class="s-lbl">
                                         <div>
                                             <label for="s-half-en" data-i18n="settings.alarms.halfHour">Half hour</label>
-                                            <small style="color: var(--text-lo); font-family: var(--font-mono); margin-left: 6px;">(:00, :30)</small>
+                                            <small class="s-suffix">(:00, :30)</small>
                                         </div>
                                         <div id="s-half-ctrls" style="display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
                                             <select id="s-half-snd">
@@ -1228,7 +1228,7 @@
                                     <div class="s-lbl">
                                         <div>
                                             <label for="s-quart-en" data-i18n="settings.alarms.quarterHour">Quarter hour</label>
-                                            <small style="color: var(--text-lo); font-family: var(--font-mono); margin-left: 6px;">(:00, :15, :30, :45)</small>
+                                            <small class="s-suffix">(:00, :15, :30, :45)</small>
                                         </div>
                                         <div id="s-quart-ctrls" style="display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
                                             <select id="s-quart-snd">
@@ -1257,7 +1257,7 @@
 
                         <!-- Hourly announcements -->
                         <div class="s-sec" id="s-voice-announcer-blk">
-                            <div class="s-sec-t" data-i18n="voice.sectionAnnouncer">Hourly announcements</div>
+                            <h3 class="s-sec-t" data-i18n="voice.sectionAnnouncer">Hourly announcements</h3>
                             <p class="s-sec-d" data-i18n="voice.sectionAnnouncerDesc">Read the time aloud at a set interval.</p>
 
                             <!-- Enable Announcement -->
@@ -1350,7 +1350,7 @@
 
                         <!-- Windows Date & Time -->
                         <div class="s-sec" style="margin-top: 22px;">
-                            <div class="s-sec-t" data-i18n="settings.time.sectionWindows">Windows Date &amp; Time</div>
+                            <h3 class="s-sec-t" data-i18n="settings.time.sectionWindows">Windows Date &amp; Time</h3>
                             <p class="s-sec-d" data-i18n="settings.time.sectionWindowsDesc">Shows the current date and time, with a shortcut to Windows settings.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="clock"></span>
@@ -1365,7 +1365,7 @@
                             </div>
                         </div>
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.time.sectionSync">System Time Synchronization</div>
+                            <h3 class="s-sec-t" data-i18n="settings.time.sectionSync">System Time Synchronization</h3>
                             <p class="s-sec-d" data-i18n="settings.time.sectionSyncDesc">Check the clock against a time server and see any drift.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="check"></span>
@@ -1435,8 +1435,8 @@
                     <!-- Voice -->
                     <div class="s-panel" id="stab-voice" role="tabpanel" aria-labelledby="s-tab-voice">
                         <div class="s-sec s-tab-intro">
-                            <h2 class="s-sec-t" id="s-voice-heading" tabindex="-1" data-i18n="voice.sectionVoice">Voice</h2>
-                            <div class="s-sec-d" data-i18n="voice.configHelp">Time announcements and spoken alarms share the voice and volume. The announcement style changes how the time is spoken. Use Test to hear your selection.</div>
+                            <h2 class="s-page-t" id="s-voice-heading" tabindex="-1" data-i18n="voice.sectionVoice">Voice</h2>
+                            <p class="s-sec-d" data-i18n="voice.configHelp">Time announcements and spoken alarms share the voice and volume. The announcement style changes how the time is spoken. Use Test to hear your selection.</p>
                         </div>
                         <!-- Shared voice configuration -->
                         <div class="s-sec" id="s-voice-config-blk">
@@ -1484,8 +1484,8 @@
                             </div>
                         </div>
                         <div class="s-sec" style="margin-top: 22px;">
-                            <div class="s-sec-t" data-i18n="voice.installTitle">Install Windows voices</div>
-                            <div class="s-sec-d" data-i18n="voice.installHelp">Open Windows speech settings with Add voices. Install a voice in your preferred language, then return to CyberClock and select Refresh voices.</div>
+                            <h3 class="s-sec-t" data-i18n="voice.installTitle">Install Windows voices</h3>
+                            <p class="s-sec-d" data-i18n="voice.installHelp">Open Windows speech settings with Add voices. Install a voice in your preferred language, then return to CyberClock and select Refresh voices.</p>
                             <div class="s-voice-help">
                                 <button class="s-abtn" id="s-voice-add-btn" type="button">
                                     <span data-ico="download"></span> <span data-i18n="voice.addVoices">Add voices…</span>
@@ -1500,7 +1500,7 @@
                     <!-- Alarms -->
                     <div class="s-panel" id="stab-alarms" role="tabpanel" aria-labelledby="s-tab-alarms">
                         <div class="s-sec s-tab-intro">
-                            <h2 class="s-sec-t" data-i18n="settings.tab.alarms">Alarms</h2>
+                            <h2 class="s-page-t" data-i18n="settings.tab.alarms">Alarms</h2>
                             <p class="s-sec-d" data-i18n="settings.tab.alarmsDesc">Alarm volume and voices.</p>
                         </div>
                         <div class="s-sec">
@@ -1521,7 +1521,7 @@
 
                         <!-- Alarm voices -->
                         <div class="s-sec" id="s-voice-alarm-blk" style="margin-top: 22px;">
-                            <div class="s-sec-t" data-i18n="voice.sectionAlarmVoices">Alarm voices</div>
+                            <h3 class="s-sec-t" data-i18n="voice.sectionAlarmVoices">Alarm voices</h3>
                             <p class="s-sec-d" data-i18n="voice.sectionAlarmVoicesDesc">Read alarms aloud and manage the alarm list.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="mic"></span>
@@ -1557,27 +1557,26 @@
                     <!-- General -->
                     <div class="s-panel on" id="stab-general" role="tabpanel" aria-labelledby="s-tab-general">
                         <div class="s-sec s-tab-intro">
-                            <h2 class="s-sec-t" data-i18n="settings.tab.general">General</h2>
+                            <h2 class="s-page-t" data-i18n="settings.tab.general">General</h2>
                             <p class="s-sec-d" data-i18n="settings.tab.generalDesc">Language, accent tint, welcome screen, and window behavior.</p>
                         </div>
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.langTitle">Language</div>
+                            <h3 class="s-sec-t" data-i18n="settings.langTitle">Language</h3>
                             <p class="s-sec-d" data-i18n="settings.langDesc">Choose the language of the interface.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="globe"></span>
-                                <div class="s-lbl" data-i18n="settings.langTitle">Language</div>
-                                <select id="s-lang" data-i18n-language-select>
+                                <select id="s-lang" aria-label="Language" data-i18n-attr="aria-label:settings.langTitle" data-i18n-language-select>
                                     <option value="auto" data-i18n="settings.langAuto">System default</option>
                                 </select>
                             </div>
                         </div>
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.appearance.themeTitle">Accent Tint</div>
-                            <div class="s-sec-d" data-i18n="settings.appearance.themeDesc">Defines the accent color used across the interface.</div>
+                            <h3 class="s-sec-t" data-i18n="settings.appearance.themeTitle">Accent Tint</h3>
+                            <p class="s-sec-d" data-i18n="settings.appearance.themeDesc">Defines the accent color used across the interface.</p>
                             <div class="tint-grid" id="tint-grid"><!-- swatches built by app.js from shared/tint.js --></div>
                         </div>
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.general.welcomeTitle">Welcome</div>
+                            <h3 class="s-sec-t" data-i18n="settings.general.welcomeTitle">Welcome</h3>
                             <p class="s-sec-d" data-i18n="settings.general.welcomeDesc">Your display name and the welcome guide.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="user"></span>
@@ -1607,7 +1606,7 @@
                             </div>
                         </div>
                             <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.general.behavior">Behavior</div>
+                            <h3 class="s-sec-t" data-i18n="settings.general.behavior">Behavior</h3>
                             <p class="s-sec-d" data-i18n="settings.general.behaviorDesc">Tooltips and hints shown around the interface.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="eye"></span>
@@ -1725,7 +1724,7 @@
 
                         <!-- Taskbar & Desktop Widgets Section -->
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.taskbarWidgets.title">Taskbar & Desktop Widgets</div>
+                            <h3 class="s-sec-t" data-i18n="settings.taskbarWidgets.title">Taskbar & Desktop Widgets</h3>
                             <p class="s-sec-d" data-i18n="settings.taskbarWidgets.desc">Show CyberClock in the taskbar and restore floating widgets.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="compact"></span>
@@ -1777,13 +1776,13 @@
                     <!-- Display -->
                     <div class="s-panel" id="stab-display" role="tabpanel" aria-labelledby="s-tab-display">
                         <div class="s-sec s-tab-intro">
-                            <h2 class="s-sec-t" data-i18n="settings.tab.display">Full Mode</h2>
+                            <h2 class="s-page-t" data-i18n="settings.tab.display">Full Mode</h2>
                             <p class="s-sec-d" data-i18n="settings.tab.displayDesc">Text size, clock format, layout, and multi-monitor options.</p>
                         </div>
                         <!-- Text Size -->
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.appearance.textSize">Text Size</div>
-                            <div class="s-sec-d" data-i18n="settings.appearance.textSizeDesc">Scales interface text in Full Mode, Settings included; clock digits stay fixed</div>
+                            <h3 class="s-sec-t" data-i18n="settings.appearance.textSize">Text Size</h3>
+                            <p class="s-sec-d" data-i18n="settings.appearance.textSizeDesc">Scales interface text in Full Mode, Settings included; clock digits stay fixed</p>
                             <div class="s-fmts" id="s-ui-scale">
                                 <button class="s-fmt" data-ui-scale="0.9" data-i18n="settings.appearance.sizeSmall">Small</button
                                 ><button class="s-fmt on" data-ui-scale="1" data-i18n="settings.appearance.sizeNormal">Normal</button
@@ -1793,7 +1792,7 @@
 
                         <!-- Digital Clock Format -->
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.display.digitalFormatSection">Digital Clock Format</div>
+                            <h3 class="s-sec-t" data-i18n="settings.display.digitalFormatSection">Digital Clock Format</h3>
                             <p class="s-sec-d" data-i18n="settings.display.digitalFormatDesc">Time format and seconds for the digital clock.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="clock"></span>
@@ -1815,7 +1814,7 @@
 
                         <!-- Analog Clock -->
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.appearance.analogSection">Analog Clock</div>
+                            <h3 class="s-sec-t" data-i18n="settings.appearance.analogSection">Analog Clock</h3>
                             <p class="s-sec-d" data-i18n="settings.appearance.analogDesc">Dial design for the analog clock.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="clock"></span>
@@ -1854,7 +1853,7 @@
                                     <option value="60" data-i18n="settings.cycle.1h">Every 1 hour</option>
                                     <option value="1440" data-i18n="settings.cycle.daily">Daily</option>
                                 </select>
-                                <div class="s-lbl" style="margin-left: 12px;" data-i18n="settings.cycle.mode">Order</div>
+                                <div class="s-lbl s-indent" data-i18n="settings.cycle.mode">Order</div>
                                 <select id="s-clock-auto-cycle-mode" class="sched-select">
                                     <option value="sequential" selected data-i18n="settings.cycle.sequential">Sequential</option>
                                     <option value="random" data-i18n="settings.cycle.random">Random</option>
@@ -1902,7 +1901,7 @@
 
                         <!-- Screen Layout -->
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.appearance.layoutSection">Screen Layout</div>
+                            <h3 class="s-sec-t" data-i18n="settings.appearance.layoutSection">Screen Layout</h3>
                             <p class="s-sec-d" data-i18n="settings.appearance.layoutDesc">Show or hide the clock and the calendar.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="eye-off"></span>
@@ -1927,7 +1926,7 @@
                         </div>
 
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.display.behaviorTitle">Inactivity & Revert</div>
+                            <h3 class="s-sec-t" data-i18n="settings.display.behaviorTitle">Inactivity & Revert</h3>
                             <p class="s-sec-d" data-i18n="settings.display.behaviorDesc">Return to Mini Mode automatically after a pause.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="compact"></span>
@@ -1949,10 +1948,10 @@
                         </div>
 
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.display.multiMonitor">Multi-Monitor Support</div>
-                            <div class="s-sec-d" data-i18n="settings.display.desc1">Full mode covers the selected display completely, edge to edge.</div>
-                            <div class="s-sec-d" data-i18n="settings.display.desc2">In Mini Mode, drag the clock to any monitor: the position is remembered.</div>
-                            <div class="s-sec-d" data-i18n="settings.display.desc3">Display changes are detected automatically and the window repositions itself.</div>
+                            <h3 class="s-sec-t" data-i18n="settings.display.multiMonitor">Multi-Monitor Support</h3>
+                            <p class="s-sec-d" data-i18n="settings.display.desc1">Full mode covers the selected display completely, edge to edge.</p>
+                            <p class="s-sec-d" data-i18n="settings.display.desc2">In Mini Mode, drag the clock to any monitor: the position is remembered.</p>
+                            <p class="s-sec-d" data-i18n="settings.display.desc3">Display changes are detected automatically and the window repositions itself.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="expand"></span>
                                 <div class="s-lbl">
@@ -1972,12 +1971,12 @@
                     <!-- Mini Mode -->
                     <div class="s-panel" id="stab-mini" role="tabpanel" aria-labelledby="s-tab-mini">
                         <div class="s-sec s-tab-intro">
-                            <h2 class="s-sec-t" data-i18n="settings.tab.mini">Mini Mode</h2>
+                            <h2 class="s-page-t" data-i18n="settings.tab.mini">Mini Mode</h2>
                             <p class="s-sec-d" data-i18n="settings.tab.miniDesc">Clock format, layout, typography, transparency, and position.</p>
                         </div>
                         <!-- Clock Format -->
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.mini.formatSection">Clock Format</div>
+                            <h3 class="s-sec-t" data-i18n="settings.mini.formatSection">Clock Format</h3>
                             <p class="s-sec-d" data-i18n="settings.mini.formatDesc">Time format and seconds in Mini Mode.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="clock"></span>
@@ -1997,7 +1996,7 @@
                             </div>
                         </div>
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.mini.layoutTitle">Layout</div>
+                            <h3 class="s-sec-t" data-i18n="settings.mini.layoutTitle">Layout</h3>
                             <p class="s-sec-d" data-i18n="settings.mini.layoutDesc">Stack or place the time and date inline.</p>
                             <div class="s-row" style="gap: 8px; padding: 6px 0;">
                                 <button class="s-fmt" id="s-mini-layout-stacked" data-mini-layout="stacked" style="flex: 1;" data-tooltip="2 Filas (Compacto)" data-i18n-attr="data-tooltip:settings.mini.layoutStacked" data-tooltip-dir="bottom" data-tooltip-align="left">
@@ -2009,7 +2008,7 @@
                             </div>
                         </div>
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.mini.designMode">Design Mode</div>
+                            <h3 class="s-sec-t" data-i18n="settings.mini.designMode">Design Mode</h3>
                             <p class="s-sec-d" data-i18n="settings.mini.designModeDesc">Pick a visual skin for the Mini Mode clock.</p>
                             <div class="s-row" style="flex-wrap: wrap; gap: 8px; padding: 8px 0;">
                                 <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;">
@@ -2048,7 +2047,7 @@
                             </div>
                         </div>
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.mini.fontTitle">Typography</div>
+                            <h3 class="s-sec-t" data-i18n="settings.mini.fontTitle">Typography</h3>
                             <p class="s-sec-d" data-i18n="settings.mini.fontDesc">Typeface and style for the Mini Mode text.</p>
                             <div class="s-row" style="gap: 8px; padding: 6px 0; align-items: center;">
                                 <span class="mini-face-k" data-i18n="settings.mini.fontTime">Time</span>
@@ -2121,7 +2120,7 @@
                                     <option value="60" data-i18n="settings.cycle.1h">Every 1 hour</option>
                                     <option value="1440" data-i18n="settings.cycle.daily">Daily</option>
                                 </select>
-                                <div class="s-lbl" style="margin-left: 12px;" data-i18n="settings.cycle.mode">Order</div>
+                                <div class="s-lbl s-indent" data-i18n="settings.cycle.mode">Order</div>
                                 <select id="s-mini-auto-cycle-mode" class="sched-select">
                                     <option value="sequential" selected data-i18n="settings.cycle.sequential">Sequential</option>
                                     <option value="random" data-i18n="settings.cycle.random">Random</option>
@@ -2129,7 +2128,7 @@
                             </div>
                         </div>
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.mini.transparency">Transparency</div>
+                            <h3 class="s-sec-t" data-i18n="settings.mini.transparency">Transparency</h3>
                             <p class="s-sec-d" data-i18n="settings.mini.transparencyDesc">Opacity of the background and the content.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="copy"></span>
@@ -2151,7 +2150,7 @@
                             </div>
                         </div>
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.mini.posBehavior">Position & Behavior</div>
+                            <h3 class="s-sec-t" data-i18n="settings.mini.posBehavior">Position & Behavior</h3>
                             <p class="s-sec-d" data-i18n="settings.mini.posBehaviorDesc">Always on top, position lock, and collapsed date.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="pin"></span>
@@ -2256,13 +2255,13 @@
                     <!-- Backup & Data -->
                     <div class="s-panel" id="stab-backup" role="tabpanel" aria-labelledby="s-tab-backup">
                         <div class="s-sec s-tab-intro">
-                            <h2 class="s-sec-t" data-i18n="settings.tab.backup">Backup &amp; Data</h2>
+                            <h2 class="s-page-t" data-i18n="settings.tab.backup">Backup &amp; Data</h2>
                             <p class="s-sec-d" data-i18n="settings.tab.backupDesc">Export, import, automatic backups, local storage, and factory reset.</p>
                         </div>
                         <!-- Backups (Export / Import) -->
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.backup.backupsTitle">Backups</div>
-                            <div class="s-sec-d" data-i18n="settings.backup.backupsDesc" style="margin-bottom: 14px;">Export or restore all your alarms, notes, timers and preferences. The zip also carries your custom alarm sounds.</div>
+                            <h3 class="s-sec-t" data-i18n="settings.backup.backupsTitle">Backups</h3>
+                            <p class="s-sec-d is-spaced" data-i18n="settings.backup.backupsDesc">Export or restore all your alarms, notes, timers and preferences. The zip also carries your custom alarm sounds.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="upload"></span>
                                 <div class="s-lbl">
@@ -2289,9 +2288,9 @@
 
                         <!-- Automatic Backups (rotating) -->
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.backup.autoTitle">Automatic Backups</div>
-                            <div class="s-sec-d" data-i18n="settings.backup.autoDesc" style="margin-bottom: 14px;">A snapshot of your settings is taken on every launch and before each restore, keeping only the most recent copies.</div>
-                            <div class="s-sec-d" id="s-auto-backup-latest" hidden style="color: var(--text-md); margin-bottom: 14px;"></div>
+                            <h3 class="s-sec-t" data-i18n="settings.backup.autoTitle">Automatic Backups</h3>
+                            <p class="s-sec-d is-spaced" data-i18n="settings.backup.autoDesc">A snapshot of your settings is taken on every launch and before each restore, keeping only the most recent copies.</p>
+                            <p class="s-sec-d is-spaced" id="s-auto-backup-latest" hidden></p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="gem"></span>
                                 <div class="s-lbl">
@@ -2336,8 +2335,8 @@
 
                         <!-- Local Storage -->
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.backup.storageTitle">Local Storage</div>
-                            <div class="s-sec-d" data-i18n="settings.backup.storageDesc" style="margin-bottom: 14px;">CyberClock stores all your settings and custom sounds locally on your computer with no cloud syncing.</div>
+                            <h3 class="s-sec-t" data-i18n="settings.backup.storageTitle">Local Storage</h3>
+                            <p class="s-sec-d is-spaced" data-i18n="settings.backup.storageDesc">CyberClock stores all your settings and custom sounds locally on your computer with no cloud syncing.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="folder"></span>
                                 <div class="s-lbl">
@@ -2353,7 +2352,7 @@
 
                         <!-- Factory Reset -->
                         <div class="s-sec">
-                            <div class="s-sec-t" data-i18n="settings.backup.resetTitle">Factory Reset</div>
+                            <h3 class="s-sec-t" data-i18n="settings.backup.resetTitle">Factory Reset</h3>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="rotate-ccw"></span>
                                 <div class="s-lbl">
