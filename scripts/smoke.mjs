@@ -168,11 +168,47 @@ if (APP === 'CyberClock') {
   vm.runInNewContext(fs.readFileSync('src/shared/tint.js', 'utf8'), context);
   const tint = context.window.CCTint;
   assert.equal(tint.DEFAULT_ID, 'cyan');
-  assert.equal(tint.PRESETS.length, 11);
+  assert.equal(tint.PRESETS.length, 10);
   assert.equal(tint.PRESETS[0].id, 'cyan');
-  assert.equal(tint.PRESETS[2].id, 'azure');
+  // The list comes from another VM realm, so it is compared as a string.
+  assert.equal(
+    tint.PRESETS.map((preset) => preset.id).join(','),
+    'cyan,blue,violet,pink,rose,red,coral,amber,green,silver',
+  );
   assert.equal(tint.PRESETS.at(-1).id, 'silver');
-  assert.equal(tint.resolve('azure').seed, '#6f9fe8');
+  // The five tints that left the set still resolve, to their successor.
+  assert.equal(tint.resolve('azure').id, 'blue');
+  assert.equal(tint.resolve('ice').id, 'silver');
+  assert.equal(tint.resolve('blue').seed, '#5e7bd4');
+
+  // Every pair is visibly apart once normalized (SUITE-TINTS.md: CIE Lab 20).
+  const labOf = (hex) => {
+    const n = Number.parseInt(hex.slice(1), 16);
+    const channel = (c) => {
+      const v = c / 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    };
+    const r = channel((n >> 16) & 255);
+    const g = channel((n >> 8) & 255);
+    const b = channel(n & 255);
+    const x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047;
+    const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
+    const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+    return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+  };
+  const seeds = tint.PRESETS.map((preset) => tint.normalizeSeed(preset.seed));
+  for (let i = 0; i < seeds.length; i += 1) {
+    for (let j = i + 1; j < seeds.length; j += 1) {
+      const a = labOf(seeds[i]);
+      const b = labOf(seeds[j]);
+      const distance = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      assert.ok(
+        distance >= 20,
+        `${tint.PRESETS[i].id}/${tint.PRESETS[j].id} are only ${distance.toFixed(1)} apart`,
+      );
+    }
+  }
   assert.equal(tint.resolve('cyan').seed, '#5ac8dc');
   assert.equal(tint.apply(), 'cyan');
   const css = fs.readFileSync('src/shared/themes.css', 'utf8');

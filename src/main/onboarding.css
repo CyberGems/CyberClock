@@ -268,7 +268,7 @@
 
 .onb-tint-row {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 8px;
     padding: 10px 12px;
     border-radius: 10px;

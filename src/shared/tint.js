@@ -11,33 +11,40 @@
 (function () {
     "use strict";
 
-    // Curated tints, hue-separated. `seed` is normalized before
-    // use, so these hexes are starting points, not exact paints
-    // (swatch pickers should render normalizeSeed(seed) instead).
+    // Curated tints, hue-separated, in the suite's canonical order
+    // (SUITE-TINTS.md). `seed` is normalized before use, so these
+    // hexes are starting points, not exact paints (swatch pickers
+    // should render normalizeSeed(seed) instead).
     const PRESETS = [
         { id: "cyan",   seed: "#5ac8dc" },
-        { id: "ice",    seed: "#c8dce8" },
-        { id: "azure",  seed: "#6f9fe8" },
-        { id: "mint",   seed: "#7fd0b8" },
-        { id: "sage",   seed: "#a8c98f" },
-        { id: "gold",   seed: "#d4c06a" },
-        { id: "amber",  seed: "#d9b48a" },
-        { id: "coral",  seed: "#e09888" },
-        { id: "rose",   seed: "#d98fa8" },
+        { id: "blue",   seed: "#5e7bd4" },
         { id: "violet", seed: "#b39ddb" },
+        { id: "pink",   seed: "#d45ead" },
+        { id: "rose",   seed: "#d98fa8" },
+        { id: "red",    seed: "#d45e5e" },
+        { id: "coral",  seed: "#e09888" },
+        { id: "amber",  seed: "#d4bc5e" },
+        { id: "green",  seed: "#5ed485" },
         { id: "silver", seed: "#c2c2c2" },
     ];
 
     const DEFAULT_ID = "cyan";
 
-    // Settings saved by pre-tint versions carry old skin ids;
-    // each maps onto the tint that inherited its palette.
+    // Settings saved by earlier versions carry ids that no longer
+    // exist: the pre-tint skin ids, and the five tints that left when
+    // the set was standardized to ten. Each maps onto the tint that
+    // inherited its palette.
     const LEGACY_IDS = {
-        "arctic-ice":    "ice",
+        "arctic-ice":    "silver",
         "cyber-blue":    "cyan",
-        "neon-green":    "mint",
+        "neon-green":    "green",
         "plasma-purple": "violet",
         "solar-orange":  "amber",
+        "ice":           "silver",
+        "azure":         "blue",
+        "sage":          "green",
+        "mint":          "green",
+        "gold":          "amber",
     };
 
     // No tint may leave this band: accents stay readable on the
