@@ -7049,11 +7049,11 @@
         margin-bottom: 14px;
     }
 
-    /* Accent tint swatches: balanced rows of 6 + 5. */
+    /* Accent tint swatches: the ten tints in one row. */
     .tint-grid {
         display: grid;
-        grid-template-columns: repeat(6, 36px);
-        gap: 12px;
+        grid-template-columns: repeat(10, 36px);
+        gap: 10px;
         margin-top: 12px;
         padding: 4px 2px;
     }
