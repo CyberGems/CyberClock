@@ -99,7 +99,7 @@ La mayoría de las apps de reloj te muestran la hora y nada más. CyberClock tra
 | Necesidad | Solución |
 |---|---|
 | Medición elegante del tiempo | Reloj analógico renderizado en canvas + pantalla digital con 10 diseños de esfera seleccionables |
-| Mantente organizado | Calendario completo con agenda, notas por día, estadísticas, fase lunar y calendario flotante |
+| Mantente organizado | Calendario completo con agenda, notas por día, fase lunar y calendario flotante |
 | Mide tu trabajo | Temporizador, cronómetro de precisión y widgets flotantes de escritorio persistentes |
 | Relájate y concéntrate | 6 paisajes sonoros ambientales grabados con mezcla de capas |
 | Escucha la hora | Reloj parlante opcional con voces de Windows, tres estilos de anuncio, horas de silencio y lectura de alarmas |
@@ -116,7 +116,7 @@ La mayoría de las apps de reloj te muestran la hora y nada más. CyberClock tra
 - **Diez diseños de esfera:** Segmentos, Minimalista, Clásica, HUD, Cuántica, Cronógrafo, Matriz Hex, Núcleo Reactor, Circuito PCB y la esfera Corona de Gemas con el tinte de acento
 - **Pantalla digital:** fuente Space Grotesk con celdas de dígitos de ancho fijo (12H / 24H)
 - **Reloj ampliado:** haz clic en el reloj o la fecha de la barra de título para llenar toda la pantalla con el reloj digital: saludo, barra de progreso de segundos, próxima alarma y el nombre editable de la esfera (haz clic para cambiarlo). Incluye su propio botón de Modo Mini y muestra siempre los segundos; Esc, la flecha de regreso o un clic en el fondo vuelven al panel, y su estado abierto se recuerda entre reinicios
-- **Calendario completo:** vista mensual con agenda, notas por día y estadísticas
+- **Calendario completo:** vista mensual con agenda y notas por día
 - **Inteligencia de fechas:** día del año, semana ISO, días restantes, fase lunar
 - **Notas del día:** adjunta notas a fechas concretas con un editor en ventana
 - **Widget de calendario flotante:** calendario de escritorio compacto e independiente con 10 skins ciberpunk/neón, rotación automática diaria, ventana emergente de selección de fecha, vistas previas rápidas de notas, navegación multi-mes y menú contextual propio

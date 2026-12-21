@@ -99,7 +99,7 @@ Most clock apps show you the time and nothing more. CyberClock transforms your d
 | Need | Solution |
 |---|---|
 | Sleek timekeeping | Canvas-rendered analog clock + digital display with 10 selectable dial designs |
-| Stay organized | Full calendar with agenda, day notes, statistics, moon phase, and floating calendar |
+| Stay organized | Full calendar with agenda, day notes, moon phase, and floating calendar |
 | Time your work | Countdown timer, precision stopwatch, and persistent floating desktop widgets |
 | Relax and focus | 6 recorded ambient soundscapes with seamless layering |
 | Hear the time | Optional talking clock with Windows voices, three announcement styles, quiet hours and alarm read-aloud |
@@ -116,7 +116,7 @@ Most clock apps show you the time and nothing more. CyberClock transforms your d
 - **Ten Dial Designs**: Segments, Minimal, Classic, HUD, Quantum, Chrono, Hex Matrix, Reactor Core, Circuit PCB, and the accent-tinted Gem Crown dial
 - **Digital Display** — Space Grotesk font with fixed-width digit cells (12H / 24H)
 - **Expanded Clock** — Click the titlebar clock or date to fill the whole screen with the digital clock: greeting, seconds progress bar, next alarm line, and the dial's editable brand name (click it to rename). It includes its own Mini Mode button and always shows seconds; Esc, the back arrow, or a background click returns to the panel, and the open state is remembered across restarts
-- **Full Calendar** — Month view with agenda, day notes, and statistics
+- **Full Calendar** — Month view with agenda and day notes
 - **Date Intelligence** — Day of year, ISO week, days remaining, moon phase
 - **Day Notes** — Attach notes to specific dates with an editor modal
 - **Floating Calendar Widget** — Standalone compact desktop calendar with 10 cyberpunk/neon skins, daily auto-rotation, date picker popover, quick note peeks, multi-month navigation, and dedicated context menu
