@@ -88,14 +88,19 @@
         display: block;
         flex-shrink: 0;
         border-radius: 4px;
-        filter: drop-shadow(0 0 6px rgba(var(--rgb-accent), 0.35));
+        filter: drop-shadow(0 0 6px rgba(var(--rgb-brand-mid), 0.35));
     }
     .tbar-name {
         font-family: "Outfit", "Space Grotesk", "Segoe UI Variable", system-ui, sans-serif;
-        font-size: 12.5px;
-        font-weight: 500;
+        font-size: calc(13.5px * var(--ui-scale, 1));
+        letter-spacing: 0.2px;
+        color: var(--text-hi);
         line-height: 1;
         white-space: nowrap;
+    }
+    .tbar-name-a {
+        font-weight: 550;
+        opacity: 0.8;
     }
     .tbar-welcome {
         max-width: 0;
@@ -127,11 +132,11 @@
         padding-left: 10px;
         transform: translateX(0);
     }
-    /* "Clock" keeps the fixed logo teal so the two-tone wordmark
-       stays consistent beside icon.png across every accent tint. */
+    /* "Clock" follows the calibrated adaptive brand token across tints. */
     .tbar-name-b {
-        color: var(--brand-name-accent);
-        text-shadow: 0 0 16px rgba(var(--rgb-brand-name), 0.45);
+        font-weight: 600;
+        color: var(--brand-wordmark-suffix);
+        text-shadow: none;
     }
     /* Pulse LED now lives next to the clock time; keeps the accent
        glowing on the titlebar without competing with the brand. */
@@ -6778,8 +6783,13 @@
         margin-left: 2px;
     }
     /* Two-tone wordmark, same as the titlebar and tray header */
+    .s-brand-prefix {
+        font-weight: 550;
+        opacity: 0.82;
+    }
     .s-brand-accent {
-        color: var(--brand-name-accent);
+        font-weight: 600;
+        color: var(--brand-wordmark-suffix);
     }
     .s-brand-copyright {
         color: var(--text-lo);

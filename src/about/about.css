@@ -167,16 +167,17 @@ body {
 .ab-logo {
     width: 64px;
     height: 64px;
+    display: block;
     border-radius: 14px;
     position: relative;
     z-index: 2;
-    filter: drop-shadow(0 0 16px rgba(var(--rgb-brand-name), 0.45));
+    filter: drop-shadow(0 0 16px rgba(var(--rgb-brand-mid), 0.45));
 }
 .ab-logo-glow {
     position: absolute;
     inset: -6px;
     border-radius: 20px;
-    background: radial-gradient(circle, rgba(var(--rgb-brand-name), 0.28) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(var(--rgb-brand-mid), 0.28) 0%, transparent 70%);
     z-index: 1;
     pointer-events: none;
 }
@@ -201,11 +202,13 @@ body {
     white-space: nowrap;
 }
 .ab-name-a {
+    font-weight: 700;
+    opacity: 0.84;
     color: var(--text-hi, #f2f5f8);
 }
 .ab-name-b {
-    color: var(--brand-name-accent);
-    text-shadow: 0 0 16px rgba(var(--rgb-brand-name), 0.45);
+    color: var(--brand-wordmark-suffix);
+    text-shadow: 0 0 16px rgba(var(--rgb-brand-mid), 0.35);
 }
 .ab-version-chip {
     font-family: var(--font-mono, "JetBrains Mono", monospace);

@@ -63,17 +63,32 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-weight: 700;
-    font-size: 13.5px;
+    font-size: calc(13.5px * var(--ui-scale, 1));
+    letter-spacing: 0.2px;
     color: var(--text-hi);
     flex-shrink: 0;
 }
 
-.onb-brand img {
+.onb-brand svg {
     width: 20px;
     height: 20px;
-    object-fit: contain;
-    border-radius: 5px;
+    display: block;
+    flex-shrink: 0;
+}
+
+.onb-brand-wordmark {
+    display: inline-flex;
+    align-items: baseline;
+}
+
+.onb-brand-prefix {
+    font-weight: 550;
+    opacity: 0.8;
+}
+
+.onb-brand-suffix {
+    font-weight: 600;
+    color: var(--brand-wordmark-suffix);
 }
 
 .onb-steps {
@@ -179,10 +194,10 @@
     justify-content: center;
 }
 
-.onb-hero img {
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
+.onb-hero svg {
+    width: 30px;
+    height: 30px;
+    display: block;
 }
 
 .onb-done-badge {
