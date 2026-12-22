@@ -163,23 +163,37 @@
     .tray-header:hover {
         color: rgba(255, 255, 255, 0.85);
     }
-    /* Two-tone wordmark: "Cyber" neutral, "Clock" in the logo teal */
+    /* Two-tone wordmark synced to the active adaptive brand tint */
+    .tray-header .app-title {
+        font-size: calc(13.5px * var(--ui-scale, 1));
+        letter-spacing: 0.2px;
+    }
+    .tray-header .app-title-prefix {
+        font-weight: 550;
+        opacity: 0.82;
+    }
     .tray-header .app-title-accent {
-        color: var(--brand-name-accent);
+        font-weight: 600;
+        color: var(--brand-wordmark-suffix);
     }
     .tray-header:hover .app-ver {
         color: rgba(255, 255, 255, 0.8);
     }
     .tray-header .tray-head-ico {
-        width: 14px;
-        height: 14px;
+        width: 16px;
+        height: 16px;
         display: block;
         flex-shrink: 0;
-        filter: grayscale(0.5);
+        filter: drop-shadow(0 0 4px rgba(var(--rgb-brand-mid), 0.55));
         transition: filter 0.12s ease;
     }
     .tray-header:hover .tray-head-ico {
-        filter: grayscale(0);
+        filter: drop-shadow(0 0 7px rgba(var(--rgb-brand-mid), 0.8));
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .tray-header .tray-head-ico {
+            transition: none;
+        }
     }
 
     .tray-header .app-ver {

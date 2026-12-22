@@ -54,12 +54,15 @@
   --hand-sec: #ff6699;
   --rgb-sec:  255, 102, 153;
 
-  /* ── Brand wordmark accent — the teal of the official logo,
-     sampled from icon.png. Fixed, like the logo itself: the
-     "Clock" half of the two-tone wordmark never follows the
-     accent tint. */
-  --brand-name-accent: #2ea9bd;
-  --rgb-brand-name:    46, 169, 189;
+  /* ── Decoupled adaptive brand icon tokens (SUITE-BRANDING.md)
+     Defaults = cyan on the default dark theme. tint.js updates
+     these inline on <body> from _Branding/palette.json. */
+  --brand-base:        #11161f;
+  --brand-mid:         #249bb3;
+  --brand-bright:      #5fd4e8;
+  --brand-tab:         #7bc6d4;
+  --brand-line:        #e6e8ec;
+  --rgb-brand-mid:     36, 155, 179;
 
   /* ── Danger family — one fixed red for every destructive or
      warning cue: deletes, resets, exit, and the timer's warning
@@ -83,6 +86,7 @@ body {
   --accent-b:   rgb(var(--rgb-b));
   --accent-c:   rgb(var(--rgb-c));
   --accent-dim: rgba(var(--rgb-accent), 0.08);
+  --brand-wordmark-suffix: color-mix(in srgb, var(--brand-bright) 55%, var(--text-hi));
 
   --glow-xs: 0 0 4px rgba(var(--rgb-accent), 0.40);
   --glow-sm: 0 0 8px rgba(var(--rgb-accent), 0.50), 0 0 16px rgba(var(--rgb-accent), 0.18);

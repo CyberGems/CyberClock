@@ -225,10 +225,33 @@ if (APP === 'CyberClock') {
     assert.equal(parts[1], parts[2]);
   }
   assert.equal(properties['--bg-01'], '#0e1117');
-  assert.match(fs.readFileSync('src/main/app.css', 'utf8'), /\.tbar-name-b\s*\{[^}]*color:\s*var\(--brand-name-accent\)/);
-  assert.match(fs.readFileSync('src/about/about.css', 'utf8'), /\.ab-name-b\s*\{[^}]*color:\s*var\(--brand-name-accent\)/);
+  assert.match(fs.readFileSync('src/main/app.css', 'utf8'), /\.tbar-name-b\s*\{[^}]*color:\s*var\(--brand-wordmark-suffix\)/);
+  assert.match(fs.readFileSync('src/about/about.css', 'utf8'), /\.ab-name-b\s*\{[^}]*color:\s*var\(--brand-wordmark-suffix\)/);
   assert.match(fs.readFileSync('src-tauri/src/settings.rs', 'utf8'), /theme: "cyan"\.to_string\(\)/);
-  for (const preset of tint.PRESETS) assert.equal(tint.apply(preset.id), preset.id);
+  for (const preset of tint.PRESETS) {
+    assert.equal(tint.apply(preset.id), preset.id);
+    for (const token of ['--brand-base', '--brand-mid', '--brand-bright', '--brand-tab', '--brand-line', '--rgb-brand-mid', '--brand-wordmark-suffix']) {
+      assert.ok(properties[token], `${preset.id} did not set ${token}`);
+    }
+  }
+  const graySilver = tint.getBrandPalette('silver', 'gray');
+  for (const hex of Object.values(graySilver)) {
+    assert.equal(hex.slice(1, 3), hex.slice(3, 5), `gray.silver must stay monochrome: ${hex}`);
+    assert.equal(hex.slice(3, 5), hex.slice(5, 7), `gray.silver must stay monochrome: ${hex}`);
+  }
+  const lightSilver = tint.getBrandPalette('silver', 'light');
+  assert.equal(lightSilver.mid, '#9aa3b2');
+  assert.equal(lightSilver.bright, '#4b5563');
+  for (const page of ['src/main/index.html', 'src/about/index.html', 'src/tray/menu.html']) {
+    const markup = fs.readFileSync(page, 'utf8');
+    assert.ok(!markup.includes('assets/images/icon.png'), `${page} still references fixed icon.png`);
+    assert.ok(markup.includes('var(--brand-mid'), `${page} missing adaptive brand SVG`);
+  }
+  const pinMarkup = fs.readFileSync('src/tray/pin-tip.html', 'utf8');
+  const pinHead = pinMarkup.slice(0, pinMarkup.indexOf('tray-pin-anim-stage'));
+  const pinAnim = pinMarkup.slice(pinMarkup.indexOf('tray-pin-anim-stage'));
+  assert.ok(!pinHead.includes('assets/images/icon.png') && pinHead.includes('var(--brand-mid'), 'pin-tip header must use adaptive SVG');
+  assert.ok(pinAnim.includes('assets/images/icon.png'), 'pin-tip Windows taskbar tutorial must keep official cyan icon.png');
   vm.runInNewContext(fs.readFileSync('src/shared/analog-engine.js', 'utf8'), context);
   const analog = context.window.CCAnalog;
   assert.equal(analog.getDialDesignName(), 'Segments');
