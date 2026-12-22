@@ -329,6 +329,11 @@
             if (!HAS_TAURI) return;
             await invoke("open_taskbar_settings");
         },
+        showTrayPinTip: async () => {
+            // Opens the standalone tray pin tip popup (manual pass).
+            if (!HAS_TAURI) return;
+            await invoke("show_tray_pin_tip");
+        },
         openDatetimeProperties: async () => {
             // Opens the classic Windows "Date and Time" dialog
             // (timedate.cpl), like the taskbar clock's context menu.

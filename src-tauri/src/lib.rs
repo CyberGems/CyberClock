@@ -2154,14 +2154,34 @@ fn refresh_auxiliary_language(app: &AppHandle, language: &str) {
     }
 }
 
+fn tray_pin_tip_monitor(app: &AppHandle, tip: &WebviewWindow) -> Option<tauri::Monitor> {
+    use tauri::{Position, Size};
+    let anchor = app
+        .tray_by_id("main")
+        .and_then(|tray| tray.rect().ok().flatten())
+        .and_then(|rect| match (rect.position, rect.size) {
+            (Position::Physical(p), Size::Physical(s)) => {
+                Some((p.x + s.width as i32 / 2, p.y + s.height as i32 / 2))
+            }
+            (Position::Logical(p), Size::Logical(s)) => Some((
+                (p.x + s.width / 2.0).round() as i32,
+                (p.y + s.height / 2.0).round() as i32,
+            )),
+            _ => None,
+        })
+        .or_else(|| {
+            app.cursor_position()
+                .ok()
+                .map(|p| (p.x.round() as i32, p.y.round() as i32))
+        });
+    anchor
+        .and_then(|(x, y)| app.monitor_from_point(x as f64, y as f64).ok().flatten())
+        .or_else(|| tip.current_monitor().ok().flatten())
+        .or_else(|| app.primary_monitor().ok().flatten())
+}
+
 fn position_tray_pin_tip(tip: &WebviewWindow, logical_h: f64) {
-    let monitor = tip
-        .app_handle()
-        .primary_monitor()
-        .ok()
-        .flatten()
-        .or_else(|| tip.current_monitor().ok().flatten());
-    let Some(mon) = monitor else {
+    let Some(mon) = tray_pin_tip_monitor(tip.app_handle(), tip) else {
         return;
     };
     let scale = mon.scale_factor();
@@ -2201,7 +2221,27 @@ async fn show_tray_pin_tip_window(app: &AppHandle, automatic: bool) {
     }
     position_tray_pin_tip(&tip, 360.0);
     let _ = app.emit("tray-pin-tip-state", tray_pin_tip_state_payload(app));
+    reveal_tray_pin_tip(&tip);
+}
+
+/// Shows the tip without taking focus away from the app the user is using.
+fn reveal_tray_pin_tip(tip: &WebviewWindow) {
+    #[cfg(target_os = "windows")]
+    if let Ok(hwnd) = tip.hwnd() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_SHOWNOACTIVATE};
+        unsafe {
+            ShowWindow(hwnd.0 as _, SW_SHOWNOACTIVATE);
+        }
+        return;
+    }
     let _ = tip.show();
+}
+
+/// Manual entry from the tray menu: opens the standalone popup without
+/// offering to remember the dismissal.
+#[tauri::command]
+async fn show_tray_pin_tip(app: AppHandle) {
+    show_tray_pin_tip_window(&app, false).await;
 }
 
 #[tauri::command]
@@ -7469,6 +7509,7 @@ pub fn run() {
             cancel_update_download,
             install_update,
             open_taskbar_settings,
+            show_tray_pin_tip,
             get_tray_pin_tip_state,
             resize_tray_pin_tip,
             dismiss_tray_pin_tip,

@@ -231,14 +231,6 @@
         setLbl("lbl-ctp-all-on", T("tray.ctpAllOn", "Enable all"));
         setLbl("lbl-ctp-all-off", T("tray.ctpAllOff", "Disable all"));
         setLbl("lbl-suite-all", T("tray.suiteAll", "More details online..."));
-        setLbl("lbl-pin-tip-title", T("tray.pinTip.title", "Keep CyberClock visible in the tray"));
-        setLbl("lbl-pin-tip-got-it", T("tray.pinTip.gotIt", "Got it"));
-        setLbl("lbl-pin-tip-open-settings", T("tray.pinTip.openSettings", "Open Windows Settings"));
-        setLbl("lbl-back-pin-tip", T("tray.back", "Back"));
-        renderTrayPinTipBody(T(
-            "tray.pinTip.body",
-            "Windows may hide new tray icons behind the overflow (^). Drag CyberClock onto the taskbar, or pin it in Windows Settings."
-        ));
 
         // Suite section visibility
         const showSuite = state.show_suite_recommendations !== false;
@@ -428,7 +420,6 @@
 
     // Aligns the flyout with the row that opened it, clamped inside its slot so
     // a long flyout on a low row never spills past the stage's bottom edge.
-    // The pin-tip demo panel keeps its edge anchoring on purpose.
     function positionFlyoutAtTrigger(panel, trigger) {
         if (!panel || !trigger || !panel.parentElement) return;
         const triggerRect = trigger.getBoundingClientRect();
@@ -441,11 +432,10 @@
 
     function setActiveFlyout(name) {
         activeFlyout = name || null;
-        const activeTrigger = activeFlyout === "pin-tip" ? "help" : activeFlyout;
         document.querySelectorAll(".tray-flyout[data-flyout-panel]").forEach((panel) => {
             const isOpen = panel.dataset.flyoutPanel === activeFlyout;
-            if (isOpen && activeFlyout !== "pin-tip") {
-                const trigger = document.querySelector(`.tray-nav-item[data-flyout="${activeTrigger}"]`);
+            if (isOpen) {
+                const trigger = document.querySelector(`.tray-nav-item[data-flyout="${activeFlyout}"]`);
                 positionFlyoutAtTrigger(panel, trigger);
             }
             panel.classList.toggle("is-open", isOpen);
@@ -453,7 +443,7 @@
             panel.inert = !isOpen;
         });
         document.querySelectorAll(".tray-nav-item[data-flyout]").forEach((trigger) => {
-            const isOpen = trigger.dataset.flyout === activeTrigger;
+            const isOpen = trigger.dataset.flyout === activeFlyout;
             trigger.classList.toggle("is-flyout-open", isOpen);
             trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
         });
@@ -492,7 +482,7 @@
     }
 
     function closeFlyoutAndReturnFocus() {
-        const prev = activeFlyout === "pin-tip" ? "help" : activeFlyout;
+        const prev = activeFlyout;
         cancelFlyoutTimers();
         setActiveFlyout(null);
         if (prev) {
@@ -576,58 +566,6 @@
         if (mainCardEl) mainCardEl.classList.toggle("is-offscreen", off);
     }
 
-    function renderTrayPinTipBody(text) {
-        const body = document.getElementById("tray-pin-tip-body");
-        if (!body) return;
-
-        body.replaceChildren();
-        const marker = "(^)";
-        const markerIndex = text.indexOf(marker);
-        if (markerIndex < 0) {
-            body.textContent = text;
-            return;
-        }
-
-        const beforeMarker = text.slice(0, markerIndex);
-        const afterMarker = text.slice(markerIndex + marker.length);
-        const match = beforeMarker.match(/^(.*\s)(\S+\s+\S+\s*)$/s);
-        const prefix = match ? match[1] : beforeMarker;
-        const overflowLead = match ? match[2].trimEnd() : "";
-
-        body.appendChild(document.createTextNode(prefix));
-
-        const noWrapGroup = document.createElement("span");
-        noWrapGroup.className = "tray-pin-tip-overflow-group";
-        noWrapGroup.appendChild(document.createTextNode(overflowLead));
-
-        const indicator = document.createElement("span");
-        indicator.className = "tray-overflow-indicator";
-        indicator.setAttribute("aria-hidden", "true");
-        noWrapGroup.appendChild(indicator);
-
-        body.appendChild(noWrapGroup);
-        body.appendChild(document.createTextNode(afterMarker));
-    }
-
-    function openTrayPinTip() {
-        cancelFlyoutTimers();
-        setActiveFlyout("pin-tip");
-    }
-
-    function closeTrayPinTip() {
-        cancelFlyoutTimers();
-        setActiveFlyout("help");
-    }
-
-    function openTrayPinTipSettings() {
-        if (window.cc && window.cc.openTaskbarSettings) {
-            window.cc.openTaskbarSettings().catch((e) => {
-                console.error("openTaskbarSettings failed:", e);
-            });
-        }
-        setTimeout(() => hideMenu(), 250);
-    }
-
     document.querySelectorAll(".tray-nav-item[data-flyout]").forEach((btn) => {
         const target = btn.dataset.flyout;
         btn.addEventListener("mouseenter", () => scheduleFlyoutOpen(target));
@@ -635,7 +573,7 @@
             e.preventDefault();
             e.stopPropagation();
             cancelFlyoutTimers();
-            const isSame = activeFlyout === target || (target === "help" && activeFlyout === "pin-tip");
+            const isSame = activeFlyout === target;
             setActiveFlyout(isSame ? null : target);
         });
     });
@@ -651,33 +589,6 @@
         panel.addEventListener("mouseenter", () => cancelFlyoutTimers());
         panel.addEventListener("mouseleave", () => scheduleFlyoutClose());
     });
-
-    const btnBackPinTip = document.getElementById("btn-back-pin-tip");
-    if (btnBackPinTip) {
-        btnBackPinTip.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            closeTrayPinTip();
-        });
-    }
-
-    const btnPinTipGotIt = document.getElementById("btn-pin-tip-got-it");
-    if (btnPinTipGotIt) {
-        btnPinTipGotIt.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            closeTrayPinTip();
-        });
-    }
-
-    const btnPinTipSettings = document.getElementById("btn-pin-tip-settings");
-    if (btnPinTipSettings) {
-        btnPinTipSettings.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            openTrayPinTipSettings();
-        });
-    }
 
     const btnSuiteMore = document.getElementById("btn-suite-more");
     if (btnSuiteMore) {
@@ -782,7 +693,12 @@
             } else if (action === "keyboard-shortcuts") {
                 runAction("keyboard-shortcuts");
             } else if (action === "pin-tray-icon") {
-                openTrayPinTip();
+                hideMenu();
+                if (window.cc && window.cc.showTrayPinTip) {
+                    window.cc.showTrayPinTip().catch((e) => {
+                        console.error("showTrayPinTip failed:", e);
+                    });
+                }
             } else if (action === "datetime-properties") {
                 if (window.cc && window.cc.openDatetimeProperties) {
                     window.cc.openDatetimeProperties();
@@ -859,9 +775,7 @@
 
         if (e.key === "Escape") {
             e.preventDefault();
-            if (activeFlyout === "pin-tip") {
-                closeTrayPinTip();
-            } else if (activeFlyout !== null) {
+            if (activeFlyout !== null) {
                 closeFlyoutAndReturnFocus();
             } else {
                 hideMenu();
@@ -872,7 +786,7 @@
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             const scope = (inFlyout && openPanel) ? openPanel : mainCardEl;
             if (!scope) return;
-            const buttons = Array.from(scope.querySelectorAll("button.tray-item:not(:disabled), button.tray-pin-tip-btn:not(:disabled), button.tray-back-btn:not(:disabled)"));
+            const buttons = Array.from(scope.querySelectorAll("button.tray-item:not(:disabled), button.tray-back-btn:not(:disabled)"));
             if (!buttons.length) return;
             e.preventDefault();
             const idx = buttons.indexOf(activeEl);
@@ -893,8 +807,7 @@
 
         if (e.key === closeKey && activeFlyout !== null) {
             e.preventDefault();
-            if (activeFlyout === "pin-tip") closeTrayPinTip();
-            else closeFlyoutAndReturnFocus();
+            closeFlyoutAndReturnFocus();
         }
     });
 
