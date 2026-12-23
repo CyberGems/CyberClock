@@ -59,6 +59,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Gate on the signing secrets before building. The updater refuses an
+      # installer it cannot verify, so a release built without the key or
+      # the password would fail the signature check at the end of the run;
+      # failing here fails faster and before any artifact is produced.
+      - name: Validate updater signing secrets
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrEmpty($env:TAURI_SIGNING_PRIVATE_KEY)) {
+            throw 'TAURI_SIGNING_PRIVATE_KEY is not configured for this repository. Add the minisign private key that matches the pubkey in src-tauri/tauri.conf.json.'
+          }
+          if ([string]::IsNullOrEmpty($env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD)) {
+            throw 'TAURI_SIGNING_PRIVATE_KEY_PASSWORD is not configured for this repository. Add the password for the minisign private key.'
+          }
+          Write-Host 'Updater signing secrets are present.'
+
       # Draft release: the tauri-action builds the NSIS installer, signs the
       # updater artifacts (.sig + latest.json, required by the app's updater
       # endpoint), and creates the GitHub release as a DRAFT. The template
@@ -75,6 +93,24 @@ jobs:
           releaseBody: 'Release ${{ github.ref_name }}'
           releaseDraft: true
           prerelease: false
+
+      # Fail before packaging or publishing anything if the build produced no
+      # signature. The updater refuses an installer it cannot verify, so a
+      # missing .sig means the release would be unusable.
+      - name: Verify the updater signature was published
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "${{ github.ref_name }}"
+          $assets = @(gh release view $tag --json assets --jq '.assets[].name')
+          if ($LASTEXITCODE -ne 0) { throw "Could not list release assets for $tag." }
+          $signature = $assets | Where-Object { $_ -match '\.sig$' } | Select-Object -First 1
+          if (-not $signature) {
+            throw "No updater signature was published for $tag. The build was not signed, and the updater refuses an installer it cannot verify."
+          }
+          Write-Host "Updater signature present: $signature"
 
       # Tauri does not provide a native Windows portable target. Package the
       # same verified release executable separately, with a marker that makes
