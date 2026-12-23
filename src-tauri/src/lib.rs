@@ -2301,9 +2301,7 @@ fn open_datetime_properties() {
 /// bypassed by smuggling a second command through shell metacharacters.
 fn is_allowed_external_url(url: &str) -> bool {
     let trimmed = url.trim();
-    if trimmed.is_empty()
-        || trimmed.chars().any(|c| c.is_whitespace() || c.is_control())
-    {
+    if trimmed.is_empty() || trimmed.chars().any(|c| c.is_whitespace() || c.is_control()) {
         return false;
     }
     if trimmed.starts_with("https://") {
@@ -7869,7 +7867,9 @@ mod external_url_tests {
         ));
         assert!(is_allowed_external_url("https://cybergems.org"));
         assert!(is_allowed_external_url("ms-settings:speech"));
-        assert!(is_allowed_external_url("  https://github.com/CyberGems/CyberClock  "));
+        assert!(is_allowed_external_url(
+            "  https://github.com/CyberGems/CyberClock  "
+        ));
     }
 
     #[test]
