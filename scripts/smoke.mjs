@@ -1307,4 +1307,44 @@ function smokeContextMenuKeyboard() {
 
 smokeContextMenuKeyboard();
 
+// Renderer isolation for a Tauri app: there is no Electron `sandbox` flag
+// here, so the CSP and the capability windows are the lockdown. The CSP must
+// stay set and complete, and every capability must name the windows it
+// grants instead of `"*"`; a regression to `csp: null` or a wildcard fails
+// here instead of at the next security audit.
+function smokeRendererIsolation() {
+  const problems = [];
+  const tauriConfig = JSON.parse(fs.readFileSync(path.join('src-tauri', 'tauri.conf.json'), 'utf8'));
+  const csp = tauriConfig.app?.security?.csp;
+  if (typeof csp !== 'string' || !csp.trim()) {
+    problems.push('src-tauri/tauri.conf.json app.security.csp is missing or empty');
+  } else {
+    if (!/default-src\s+'self'/.test(csp)) problems.push('CSP has no default-src \'self\'');
+    if (!/script-src\s+'self'/.test(csp)) problems.push('CSP has no script-src \'self\'');
+    if (/'unsafe-eval'/.test(csp)) problems.push('CSP allows \'unsafe-eval\'');
+    if (!/object-src\s+'none'/.test(csp)) problems.push('CSP has no object-src \'none\'');
+    if (!/base-uri\s+'none'/.test(csp)) problems.push('CSP has no base-uri \'none\'');
+    if (!/form-action\s+'none'/.test(csp)) problems.push('CSP has no form-action \'none\'');
+  }
+  const capabilitiesDir = path.join('src-tauri', 'capabilities');
+  const capabilityFiles = fs.readdirSync(capabilitiesDir).filter((name) => name.endsWith('.json'));
+  if (capabilityFiles.length === 0) problems.push('src-tauri/capabilities has no capability files');
+  for (const name of capabilityFiles) {
+    const capability = JSON.parse(fs.readFileSync(path.join(capabilitiesDir, name), 'utf8'));
+    if (capability.windows?.includes('*')) problems.push(`capabilities/${name} grants all windows`);
+    if ((capability.permissions ?? []).includes('opener:default')) {
+      problems.push(`capabilities/${name} grants opener:default, which allows any URL`);
+    }
+  }
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL renderer isolation (CSP / capabilities):');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS CSP is complete and capabilities name their windows');
+}
+
+smokeRendererIsolation();
+
 smokeNoTrackedIgnoredFiles();
