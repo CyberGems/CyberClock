@@ -1347,4 +1347,39 @@ function smokeRendererIsolation() {
 
 smokeRendererIsolation();
 
+// Release gate: the signing secrets are checked before the build and the
+// published .sig is verified right after it. The updater refuses an
+// installer it cannot verify, so a release built without a signature must
+// fail here instead of shipping an unusable draft.
+function smokeReleaseGate() {
+  const problems = [];
+  const workflow = fs.readFileSync(path.join('.github', 'workflows', 'release.yml'), 'utf8');
+  const gateIndex = workflow.indexOf('- name: Validate updater signing secrets');
+  const buildIndex = workflow.indexOf('- name: Build and create draft release');
+  const sigIndex = workflow.indexOf('- name: Verify the updater signature was published');
+  const portableIndex = workflow.indexOf('- name: Package portable build');
+  if (gateIndex === -1) {
+    problems.push('the release workflow has no signing-secret gate before the build');
+  } else {
+    if (!workflow.slice(gateIndex, gateIndex + 1200).includes('TAURI_SIGNING_PRIVATE_KEY_PASSWORD')) {
+      problems.push('the signing-secret gate does not check TAURI_SIGNING_PRIVATE_KEY_PASSWORD');
+    }
+    if (gateIndex > buildIndex) problems.push('the signing-secret gate must run before the build');
+  }
+  if (sigIndex === -1) {
+    problems.push('the release workflow has no updater signature check after the build');
+  } else if (buildIndex === -1 || sigIndex < buildIndex || sigIndex > portableIndex) {
+    problems.push('the updater signature check must run after the build and before packaging the portable build');
+  }
+  if (problems.length > 0) {
+    console.error('SMOKE FAIL release gate (signing secrets / .sig):');
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log('SMOKE PASS release gates on signing secrets and verifies the published .sig');
+}
+
+smokeReleaseGate();
+
 smokeNoTrackedIgnoredFiles();
