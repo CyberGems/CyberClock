@@ -2295,30 +2295,60 @@ fn open_datetime_properties() {
     }
 }
 
-/// Open an external URL with the OS default handler (ShellExecute).
-/// Only https URLs (plus the ms-settings scheme used above) are accepted —
-/// the value is validated before launch so the frontend can never ask the
-/// backend to run arbitrary protocols or executables.
+/// Validate an external URL before handing it to the OS handler. Only
+/// https and ms-settings are accepted, and the value must parse as a URL
+/// with no whitespace or control characters, so a prefix check cannot be
+/// bypassed by smuggling a second command through shell metacharacters.
+fn is_allowed_external_url(url: &str) -> bool {
+    let trimmed = url.trim();
+    if trimmed.is_empty()
+        || trimmed.chars().any(|c| c.is_whitespace() || c.is_control())
+    {
+        return false;
+    }
+    if trimmed.starts_with("https://") {
+        return trimmed
+            .get("https://".len()..)
+            .is_some_and(|rest| !rest.is_empty() && !rest.starts_with('/'));
+    }
+    if trimmed.starts_with("ms-settings:") {
+        return trimmed.get("ms-settings:".len()..).is_some_and(|rest| {
+            !rest.is_empty() && !rest.starts_with('/') && !rest.starts_with('\\')
+        });
+    }
+    false
+}
+
+/// Open an external URL with the OS default handler (ShellExecuteW). The
+/// URL is passed as a single wide-string argument, never through `cmd`,
+/// so metacharacters in the value cannot be interpreted as a second
+/// command by an intermediate shell.
 #[tauri::command]
 fn open_external_url(url: String) -> bool {
     let parsed = url.trim();
-    let allowed = parsed.starts_with("https://") || parsed.starts_with("ms-settings:");
-    if !allowed {
+    if !is_allowed_external_url(parsed) {
         warn!("open_external_url: rejected non-https url {:?}", parsed);
         return false;
     }
 
     #[cfg(target_os = "windows")]
     {
-        use std::os::windows::process::CommandExt;
-        use std::process::Command;
-        // `cmd /c start "" <url>` — the empty title argument is required
-        // so cmd doesn't treat the URL as the window title.
-        Command::new("cmd")
-            .args(["/C", "start", "", parsed])
-            .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
-            .spawn()
-            .is_ok()
+        use windows_sys::Win32::UI::Shell::ShellExecuteW;
+        use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+
+        let wide: Vec<u16> = parsed.encode_utf16().chain(std::iter::once(0)).collect();
+        let verb: Vec<u16> = "open".encode_utf16().chain(std::iter::once(0)).collect();
+        let result = unsafe {
+            ShellExecuteW(
+                std::ptr::null_mut(),
+                verb.as_ptr(),
+                wide.as_ptr(),
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                SW_SHOWNORMAL,
+            )
+        };
+        (result as isize) > 32
     }
 
     #[cfg(not(target_os = "windows"))]
@@ -7825,6 +7855,37 @@ mod backup_zip_external_tests {
         let archive = dir.join("sample.zip");
         write_backup_zip(&archive, &json, &dir.join("alarm-sounds"), &names).unwrap();
         println!("SAMPLE_ARCHIVE={}", archive.display());
+    }
+}
+
+#[cfg(test)]
+mod external_url_tests {
+    use super::is_allowed_external_url;
+
+    #[test]
+    fn accepts_https_and_ms_settings_urls() {
+        assert!(is_allowed_external_url(
+            "https://github.com/CyberGems/CyberClock/releases"
+        ));
+        assert!(is_allowed_external_url("https://cybergems.org"));
+        assert!(is_allowed_external_url("ms-settings:speech"));
+        assert!(is_allowed_external_url("  https://github.com/CyberGems/CyberClock  "));
+    }
+
+    #[test]
+    fn rejects_other_schemes_and_bare_prefixes() {
+        assert!(!is_allowed_external_url("http://example.com"));
+        assert!(!is_allowed_external_url("file:///etc/passwd"));
+        assert!(!is_allowed_external_url("ms-settings:"));
+        assert!(!is_allowed_external_url("https://"));
+        assert!(!is_allowed_external_url(""));
+    }
+
+    #[test]
+    fn rejects_whitespace_and_control_characters() {
+        assert!(!is_allowed_external_url("https://example.com & calc"));
+        assert!(!is_allowed_external_url("https://example.com\ncalc"));
+        assert!(!is_allowed_external_url("https://example.com\tfoo"));
     }
 }
 
