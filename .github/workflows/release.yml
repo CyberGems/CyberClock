@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -16,10 +16,14 @@ concurrency:
 jobs:
   release:
     runs-on: windows-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Refresh About icons from official app repositories
         uses: CyberGems/CyberSnap/.github/actions/sync-suite-icons@80266c5b4ad7fa4c5768e2543a4c7c7a461fc8f7
@@ -43,16 +47,16 @@ jobs:
           fi
 
       - name: Setup Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
           cache: npm
 
       - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
 
       - name: Rust cache
-        uses: swatinem/rust-cache@v2
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: src-tauri
 
@@ -82,7 +86,7 @@ jobs:
       # endpoint), and creates the GitHub release as a DRAFT. The template
       # render below replaces the body; publishing stays a manual step.
       - name: Build and create draft release
-        uses: tauri-apps/tauri-action@v0
+        uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -141,8 +145,27 @@ jobs:
           Compress-Archive -Path (Join-Path $portableDir "CyberClock.exe"), (Join-Path $portableDir "open-taskbar-settings.exe"), (Join-Path $portableDir "portable.flag") -DestinationPath $zip -CompressionLevel Optimal
           Write-Host "Portable package: $zip"
 
+      - name: Generate SBOM
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          config: .github/syft.yaml
+          format: spdx-json
+          output-file: sbom.spdx.json
+          syft-version: v1.58.0
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            src-tauri/target/release/bundle/nsis/*-setup.exe
+            src-tauri/target/release/bundle/nsis/*-setup.exe.sig
+            src-tauri/target/release/bundle/portable/*-portable.zip
+
       - name: Upload portable package to draft release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: ${{ github.ref_name }}
           files: src-tauri/target/release/bundle/portable/*-portable.zip
@@ -283,7 +306,7 @@ jobs:
       # unpublished; this is the action's real input (a previous
       # 'make_draft' input was silently ignored, publishing the release).
       - name: Upload checksums to release (keep draft)
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           files: src-tauri/target/release/bundle/checksums.sha256
           draft: true
@@ -318,6 +341,15 @@ jobs:
             exit 1
           fi
           echo "Release $TAG (id $RELEASE_ID) confirmed as draft."
+      - name: Upload SBOM to draft release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ github.ref_name }}" sbom.spdx.json --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Could not upload sbom.spdx.json.' }
+
       # Publish a downloadable checksum file so users can verify assets with
       # sha256sum -c without copying hashes from the release notes.
       - name: Publish SHA256SUMS.txt

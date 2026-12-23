@@ -1,0 +1,27 @@
+# Syft configuration for the release SBOM (SUITE-SECURITY.md section 6).
+# Build outputs and vendored folders are excluded so the SBOM describes the
+# dependencies the app is built from, not compiled binaries or caches.
+exclude:
+  - "**/.git/**"
+  - "**/node_modules/**"
+  - "**/artifacts/**"
+  - "**/scratch/**"
+  - "**/dist/**"
+  - "**/dist-electron/**"
+  - "**/build/**"
+  - "**/out/**"
+  - "**/release/**"
+  - "**/release-build/**"
+  - "**/target/**"
+  - "**/bin/**"
+  - "**/obj/**"
+  - "**/publish/**"
+  - "**/publish-win64/**"
+  - "**/publish-win32/**"
+  - "**/publish-win-arm64/**"
+  - "**/coverage/**"
+  - "**/test-results/**"
+  - "**/TestResults/**"
+  - "**/winget-pkg/**"
+  - "**/staging/**"
+  - "**/native/shell-ext/build/**"
