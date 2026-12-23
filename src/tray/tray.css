@@ -335,12 +335,16 @@
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        color: var(--accent-a);
-        filter: drop-shadow(0 0 4px rgba(var(--rgb-accent), 0.45));
-        transition: transform 0.15s ease;
+        color: var(--text-md);
+        transition:
+            color 0.12s ease,
+            transform 0.15s ease;
     }
 
-    .tray-item:hover .ico {
+    .tray-item:hover .ico,
+    .tray-item:focus-visible .ico,
+    .tray-nav-item.is-flyout-open .ico {
+        color: var(--accent-a);
         transform: scale(1.08);
     }
 
@@ -602,6 +606,11 @@
     }
     .tray-sub-item:hover {
         transform: none;
+    }
+
+    .tray-sub-item:hover .ico,
+    .tray-sub-item:focus-visible .ico {
+        color: var(--accent-a);
     }
     .tray-sub-item .ico {
         width: 14px;
