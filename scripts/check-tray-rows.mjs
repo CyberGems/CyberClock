@@ -701,24 +701,27 @@ async function checkMainHelpLayout(origin) {
       // probe places it beside the Help row the way openHelpFlyout does
       // instead of leaving it at the viewport origin.
       const placeFlyout = () => {
-        const btnRect = helpBtn.getBoundingClientRect();
         const gap = 6;
         const margin = 8;
-        const width = help.offsetWidth;
-        const spaceRight = window.innerWidth - btnRect.right - gap - margin;
-        const spaceLeft = btnRect.left - gap - margin;
-        let left;
-        if (spaceRight >= width) {
-          left = btnRect.right + gap;
-        } else if (spaceLeft >= width) {
-          left = btnRect.left - gap - width;
-        } else {
-          left = spaceLeft > spaceRight ? margin : Math.max(margin, window.innerWidth - width - margin);
-        }
-        help.style.left = left + 'px';
-        help.style.top = btnRect.top + 'px';
-        help.style.maxHeight = 'calc(100vh - ' + (btnRect.top + margin) + 'px)';
+        const targetLeft = () => {
+          const btnRect = helpBtn.getBoundingClientRect();
+          const width = help.offsetWidth;
+          const spaceRight = window.innerWidth - btnRect.right - gap - margin;
+          const spaceLeft = btnRect.left - gap - margin;
+          if (spaceRight >= width) return btnRect.right + gap;
+          if (spaceLeft >= width) return btnRect.left - gap - width;
+          return spaceLeft > spaceRight ? margin : Math.max(margin, window.innerWidth - width - margin);
+        };
+        help.style.left = targetLeft() + 'px';
+        help.style.top = helpBtn.getBoundingClientRect().top + 'px';
+        help.style.maxHeight = 'calc(100vh - ' + (helpBtn.getBoundingClientRect().top + margin) + 'px)';
         help.style.overflowY = 'auto';
+        // The width guess can go stale between a language switch and the
+        // reflow, so read the placed rect back and nudge once to the target.
+        void help.offsetWidth;
+        const placed = help.getBoundingClientRect();
+        const delta = targetLeft() - placed.left;
+        if (delta !== 0) help.style.left = (placed.left + delta) + 'px';
       };
       placeFlyout();
       for (const code of languages) {
@@ -757,7 +760,8 @@ async function checkMainHelpLayout(origin) {
         const besideRight = Math.abs(helpRect.left - (btnRect.right + 6)) <= 1;
         const besideLeft = Math.abs(helpRect.right - (btnRect.left - 6)) <= 1;
         if (!besideRight && !besideLeft) {
-          problems.push('flyout not 6px beside Help row');
+          problems.push('flyout not 6px beside Help row (help ' + Math.round(helpRect.left) + '-' + Math.round(helpRect.right)
+            + ', btn ' + Math.round(btnRect.left) + '-' + Math.round(btnRect.right) + ')');
         }
         if (Math.abs(helpRect.top - btnRect.top) > 1) problems.push('flyout not aligned with Help row');
         if (helpRect.right > window.innerWidth + 0.5 || helpRect.left < -0.5) {
