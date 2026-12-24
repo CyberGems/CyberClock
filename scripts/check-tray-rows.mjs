@@ -731,6 +731,13 @@ async function checkMainHelpLayout(origin) {
         window.ccI18n.apply(document);
         void menu.offsetWidth;
         placeFlyout();
+        const diag = {
+          innerWidth: window.innerWidth,
+          styleLeft: help.style.left,
+          btnLeft: Math.round(helpBtn.getBoundingClientRect().left),
+          btnRight: Math.round(helpBtn.getBoundingClientRect().right),
+          width: help.offsetWidth,
+        };
         const nodes = [...help.children];
         const actions = nodes.map((el) => (el.classList.contains('tbar-more-divider') ? 'sep' : el.dataset.action));
         const rows = [...help.querySelectorAll('.tbar-more-item')];
@@ -763,7 +770,9 @@ async function checkMainHelpLayout(origin) {
         const besideLeft = Math.abs(helpRect.right - (btnRect.left - 6)) <= 1;
         if (!besideRight && !besideLeft) {
           problems.push('flyout not 6px beside Help row (help ' + Math.round(helpRect.left) + '-' + Math.round(helpRect.right)
-            + ', btn ' + Math.round(btnRect.left) + '-' + Math.round(btnRect.right) + ')');
+            + ', btn ' + Math.round(btnRect.left) + '-' + Math.round(btnRect.right)
+            + ', styleLeft=' + diag.styleLeft + ', innerWidth=' + diag.innerWidth
+            + ', btnLeft=' + diag.btnLeft + ', btnRight=' + diag.btnRight + ', width=' + diag.width + ')');
         }
         if (Math.abs(helpRect.top - btnRect.top) > 1) problems.push('flyout not aligned with Help row');
         if (helpRect.right > window.innerWidth + 0.5 || helpRect.left < -0.5) {
