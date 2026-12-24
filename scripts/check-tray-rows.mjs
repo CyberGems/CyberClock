@@ -703,30 +703,28 @@ async function checkMainHelpLayout(origin) {
       const placeFlyout = () => {
         const gap = 6;
         const margin = 8;
-        const targetLeft = () => {
-          // Force reflow before reading the width: offsetWidth can still
-          // report the previous language's layout right after a switch.
-          void help.offsetWidth;
-          const btnRect = helpBtn.getBoundingClientRect();
-          const width = help.offsetWidth;
-          const spaceRight = window.innerWidth - btnRect.right - gap - margin;
-          const spaceLeft = btnRect.left - gap - margin;
-          if (spaceRight >= width) return btnRect.right + gap;
-          if (spaceLeft >= width) return btnRect.left - gap - width;
-          return spaceLeft > spaceRight
+        // Force reflow, then size from the measured rect: the width is read
+        // from the panel itself, so a language switch cannot leave a stale
+        // guess behind.
+        void help.offsetWidth;
+        const btnRect = helpBtn.getBoundingClientRect();
+        const width = help.offsetWidth;
+        const spaceRight = window.innerWidth - btnRect.right - gap - margin;
+        const spaceLeft = btnRect.left - gap - margin;
+        let left;
+        if (spaceRight >= width) {
+          left = btnRect.right + gap;
+        } else if (spaceLeft >= width) {
+          left = btnRect.left - gap - width;
+        } else {
+          left = spaceLeft > spaceRight
             ? Math.max(margin, btnRect.left - gap - width)
             : Math.max(margin, window.innerWidth - width - margin);
-        };
-        help.style.left = targetLeft() + 'px';
-        help.style.top = helpBtn.getBoundingClientRect().top + 'px';
-        help.style.maxHeight = 'calc(100vh - ' + (helpBtn.getBoundingClientRect().top + margin) + 'px)';
+        }
+        help.style.left = left + 'px';
+        help.style.top = btnRect.top + 'px';
+        help.style.maxHeight = 'calc(100vh - ' + (btnRect.top + margin) + 'px)';
         help.style.overflowY = 'auto';
-        // The width can still go stale between a language switch and the
-        // reflow, so read the placed rect back and nudge once to the target.
-        void help.offsetWidth;
-        const placed = help.getBoundingClientRect();
-        const delta = targetLeft() - placed.left;
-        if (delta !== 0) help.style.left = (placed.left + delta) + 'px';
       };
       placeFlyout();
       for (const code of languages) {
