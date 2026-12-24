@@ -695,6 +695,7 @@ async function checkMainHelpLayout(origin) {
       const helpBtn = menu.querySelector('[data-action="help"]');
       menu.hidden = false;
       help.hidden = false;
+      help.classList.add('is-settled');
       const out = [];
       // The flyout is fixed-position and sized by its longest label, so the
       // probe places it beside the Help row the way openHelpFlyout does
