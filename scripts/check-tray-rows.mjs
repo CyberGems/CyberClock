@@ -57,7 +57,13 @@ function request(path, method = 'GET') {
             reject(new Error(`${path} answered ${res.statusCode}`));
             return;
           }
-          resolve(body ? JSON.parse(body) : null);
+          try {
+            resolve(body ? JSON.parse(body) : null);
+          } catch (error) {
+            // Some DevTools endpoints (/json/close) answer plain text; callers
+            // that ignore the response rely on the rejection, not a crash.
+            reject(new Error(`${path} answered invalid JSON: ${error.message}`));
+          }
         });
       },
     );
@@ -351,6 +357,138 @@ async function readRows(session) {
 }
 
 /**
+ * Check the Help flyout against the suite standard in every shipped language.
+ *
+ * Reads the real rendered rows: order, separators, resolved labels and
+ * geometry. The flyout must grow to its longest label and never clip text or
+ * overflow the reserved tray slot (see SUITE-TRAY-HELP.md).
+ */
+const HELP_ORDER = [
+  'center-widgets',
+  'datetime-properties',
+  'sep',
+  'keyboard-shortcuts',
+  'docs',
+  'faq',
+  'changelog',
+  'report-issue',
+  'sep',
+  'github-star',
+  'website',
+  'donate',
+  'sep',
+  'pin-tray-icon',
+  'sep',
+  'check-updates',
+  'about-modal',
+];
+
+const HELP_KEYS = {
+  'center-widgets': 'tray.centerWidgets',
+  'datetime-properties': 'tray.datetimeProperties',
+  'keyboard-shortcuts': 'shortcuts.title',
+  docs: 'tray.docs',
+  faq: 'tray.faq',
+  changelog: 'tray.changelog',
+  'report-issue': 'tray.reportIssue',
+  'github-star': 'github.star',
+  website: 'tray.homepage',
+  donate: 'tray.donate',
+  'pin-tray-icon': 'tray.pinTrayIcon',
+  'check-updates': 'tray.checkUpdates',
+  'about-modal': 'tray.aboutItem',
+};
+
+async function checkTrayHelp(session) {
+  const result = await session.evaluate(`(() => {
+    const order = ${JSON.stringify(HELP_ORDER)};
+    const keys = ${JSON.stringify(HELP_KEYS)};
+    const languages = ${JSON.stringify(LANGUAGES)};
+    const card = document.getElementById('flyout-help');
+    if (!card) return { error: 'no #flyout-help in the tray menu' };
+    const slot = document.querySelector('.tray-flyout-slot');
+    const stage = document.getElementById('tray-stage');
+    const out = [];
+    for (const code of languages) {
+      window.ccI18n.setLang(code);
+      window.ccI18n.apply(document);
+      void card.offsetWidth;
+      const group = card.querySelector('.tray-group');
+      const nodes = [...group.children].filter((el) => el.matches('.tray-sub-item, .tray-sub-sep'));
+      const actions = nodes.map((el) => (el.matches('.tray-sub-sep') ? 'sep' : el.dataset.action));
+      const rows = nodes.filter((el) => el.matches('.tray-sub-item'));
+      const problems = [];
+      if (actions.join('|') !== order.join('|')) {
+        problems.push('order ' + actions.join('|'));
+      }
+      const labels = [];
+      for (const row of rows) {
+        const label = row.querySelector('.label');
+        const key = label ? label.getAttribute('data-i18n') : null;
+        const text = label ? label.textContent : '';
+        labels.push(text);
+        if (keys[row.dataset.action] !== key) {
+          problems.push(row.dataset.action + ' key ' + key);
+        }
+        if (key && text !== window.ccI18n.t(key)) {
+          problems.push(row.dataset.action + ' label');
+        }
+        if (!label || label.scrollWidth > label.clientWidth + 1) {
+          problems.push(row.dataset.action + ' label clipped');
+        }
+        if (row.scrollWidth > row.clientWidth + 1) {
+          problems.push(row.dataset.action + ' row clipped');
+        }
+        if (label && label.getBoundingClientRect().right > row.getBoundingClientRect().right + 0.5) {
+          problems.push(row.dataset.action + ' label outside row');
+        }
+      }
+      const cardRect = card.getBoundingClientRect();
+      const slotRect = slot ? slot.getBoundingClientRect() : { width: 0 };
+      if (card.scrollWidth > card.clientWidth + 1) problems.push('card scroll overflow');
+      if (cardRect.width > slotRect.width + 1) {
+        problems.push('card wider than reserved slot ' + Math.round(cardRect.width) + '>' + Math.round(slotRect.width));
+      }
+      for (const row of rows) {
+        if (row.getBoundingClientRect().right > cardRect.right + 0.5) {
+          problems.push((row.dataset.action || '?') + ' row outside card');
+        }
+      }
+      out.push({
+        code,
+        labels,
+        problems,
+        cardWidth: Math.round(cardRect.width),
+        slotWidth: Math.round(slotRect.width),
+      });
+    }
+    window.ccI18n.setLang('en');
+    window.ccI18n.apply(document);
+    return { out, stageOverflow: stage ? stage.scrollWidth > stage.clientWidth + 1 : false };
+  })()`);
+  if (result.error) {
+    console.error(`HELP FAIL: ${result.error}`);
+    return 1;
+  }
+  let failed = 0;
+  for (const entry of result.out) {
+    if (entry.problems.length > 0) {
+      console.error(`HELP FAIL ${entry.code}: ${entry.problems.join('; ')}`);
+      failed += 1;
+    } else {
+      console.log(
+        `HELP PASS ${entry.code} (card ${entry.cardWidth}px / slot ${entry.slotWidth}px): ${entry.labels.join(' | ')}`,
+      );
+    }
+  }
+  if (result.stageOverflow) {
+    console.error('HELP FAIL: the tray stage overflows its window');
+    failed += 1;
+  }
+  return failed;
+}
+
+/**
  * Check one surface: the tray popup, and the About window.
  *
  * Both render the same suite rows from the same manifest. About builds them
@@ -468,6 +606,10 @@ async function checkSurface({ host, label, open, fallbackUrl, expectedSuffix, pr
     } else {
       console.log(`${label} PASS distinct: ${Object.values(sample).join(' | ')}`);
     }
+
+    if (first.kind === 'tray') {
+      failed += await checkTrayHelp(session);
+    }
   } finally {
     // Close the surface through the app window, before this session is torn
     // down: `hide_window('about')` closes that webview, and a socket to a window
@@ -479,6 +621,129 @@ async function checkSurface({ host, label, open, fallbackUrl, expectedSuffix, pr
       await request(`/json/close/${targetId}`).catch(() => {});
     }
     session.socket.close();
+  }
+  return failed;
+}
+
+/**
+ * Check the Help submenu inside the in-app More menu in every shipped language.
+ *
+ * Loads the main window page from the same dev origin, reveals the menu and
+ * measures its real rows. The More menu has no width cap, so every localized
+ * label must fit without clipping and without pushing rows outside the card.
+ */
+const MORE_HELP_ORDER = [
+  'center_widgets',
+  'datetime_properties',
+  'sep',
+  'shortcuts',
+  'docs',
+  'faq',
+  'changelog',
+  'report_issue',
+  'sep',
+  'github-star',
+  'website',
+  'sep',
+  'pin_tray_icon',
+  'sep',
+  'check_updates',
+  'about',
+];
+
+const MORE_HELP_KEYS = {
+  center_widgets: 'tray.centerWidgets',
+  datetime_properties: 'tray.datetimeProperties',
+  shortcuts: 'shortcuts.title',
+  docs: 'tray.docs',
+  faq: 'tray.faq',
+  changelog: 'tray.changelog',
+  report_issue: 'tray.reportIssue',
+  'github-star': 'github.star',
+  website: 'tray.homepage',
+  pin_tray_icon: 'tray.pinTrayIcon',
+  check_updates: 'tray.checkUpdates',
+  about: 'tray.aboutItem',
+};
+
+async function checkMainHelpLayout(origin) {
+  let page;
+  try {
+    page = await openMenuTarget(`${origin}/main/index.html`);
+  } catch (error) {
+    console.error(`MORE HELP FAIL: could not open main/index.html (${error.message})`);
+    return 1;
+  }
+  let failed = 0;
+  try {
+    await page.session.evaluate(`new Promise((resolve) => {
+      const ready = () => window.ccI18n && document.getElementById('tbar-help-menu') && document.getElementById('tbar-more-menu');
+      if (ready()) return resolve(true);
+      const timer = setInterval(() => {
+        if (ready()) {
+          clearInterval(timer);
+          resolve(true);
+        }
+      }, 50);
+    })`);
+    const result = await page.session.evaluate(`(() => {
+      const order = ${JSON.stringify(MORE_HELP_ORDER)};
+      const keys = ${JSON.stringify(MORE_HELP_KEYS)};
+      const languages = ${JSON.stringify(LANGUAGES)};
+      const menu = document.getElementById('tbar-more-menu');
+      const help = document.getElementById('tbar-help-menu');
+      menu.hidden = false;
+      help.hidden = false;
+      const out = [];
+      for (const code of languages) {
+        window.ccI18n.setLang(code);
+        window.ccI18n.apply(document);
+        void menu.offsetWidth;
+        const nodes = [...help.children];
+        const actions = nodes.map((el) => (el.classList.contains('tbar-more-divider') ? 'sep' : el.dataset.action));
+        const rows = [...help.querySelectorAll('.tbar-more-item')];
+        const problems = [];
+        if (actions.join('|') !== order.join('|')) problems.push('order ' + actions.join('|'));
+        const labels = [];
+        for (const row of rows) {
+          const label = row.querySelector('.lbl');
+          const key = label ? label.getAttribute('data-i18n') : null;
+          const text = label ? label.textContent : '';
+          labels.push(text);
+          if (keys[row.dataset.action] !== key) problems.push(row.dataset.action + ' key ' + key);
+          if (key && text !== window.ccI18n.t(key)) problems.push(row.dataset.action + ' label');
+          if (!label || label.scrollWidth > label.clientWidth + 1) problems.push(row.dataset.action + ' label clipped');
+          if (row.scrollWidth > row.clientWidth + 1) problems.push(row.dataset.action + ' row clipped');
+          if (label && label.getBoundingClientRect().right > row.getBoundingClientRect().right + 0.5) {
+            problems.push(row.dataset.action + ' label outside row');
+          }
+        }
+        const menuRect = menu.getBoundingClientRect();
+        if (menu.scrollWidth > menu.clientWidth + 1) problems.push('menu scroll overflow');
+        for (const row of rows) {
+          if (row.getBoundingClientRect().right > menuRect.right + 0.5) {
+            problems.push((row.dataset.action || '?') + ' row outside menu');
+          }
+        }
+        out.push({ code, labels, problems, menuWidth: Math.round(menuRect.width) });
+      }
+      window.ccI18n.setLang('en');
+      window.ccI18n.apply(document);
+      return out;
+    })()`);
+    for (const entry of result) {
+      if (entry.problems.length > 0) {
+        console.error(`MORE HELP FAIL ${entry.code}: ${entry.problems.join('; ')}`);
+        failed += 1;
+      } else {
+        console.log(
+          `MORE HELP PASS ${entry.code} (menu ${entry.menuWidth}px): ${entry.labels.join(' | ')}`,
+        );
+      }
+    }
+  } finally {
+    await request(`/json/close/${page.targetId}`).catch(() => {});
+    page.session.socket.close();
   }
   return failed;
 }
@@ -698,6 +963,8 @@ failures += await checkSurface({
   expectedSuffix: '/about/index.html',
   probe: `!!document.getElementById('ab-suite-grid')?.children.length && !!window.ccI18n`,
 });
+
+failures += await checkMainHelpLayout(origin);
 
 // The icon's own behaviour, once the two surfaces have been read: both presses
 // here move the clock and the popup, which would disturb those checks.

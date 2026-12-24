@@ -6428,7 +6428,7 @@ static TRAY_MENU_PENDING_SHOW: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 
 const TRAY_MENU_SHADOW_PAD: f64 = 20.0;
-const TRAY_MENU_FLYOUT_EXTRA_W: f64 = 254.0; // 250px flyout card + 4px gap
+const TRAY_MENU_FLYOUT_EXTRA_W: f64 = 364.0; // 360px flyout slot + 4px gap
 
 /// Query the target monitor's work area and effective DPI scale at `(anchor_x, anchor_y)`.
 /// Always resolves against the monitor under the anchor rather than `win.scale_factor()`,

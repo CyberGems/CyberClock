@@ -78,7 +78,7 @@
 
     .tray-flyout-slot {
         position: relative;
-        width: 250px;
+        width: 360px;
         height: 100%;
         flex-shrink: 0;
         pointer-events: none;
@@ -86,7 +86,7 @@
 
     .tray-flyout {
         position: absolute;
-        left: 0;
+        left: auto;
         right: 0;
         bottom: 0;
         width: 250px;
@@ -96,7 +96,19 @@
         transition: opacity 0.14s ease, transform 0.14s ease;
     }
     .tray-stage[data-flyout-side="right"] .tray-flyout {
+        left: 0;
+        right: auto;
         transform: translateX(-6px) scale(0.985);
+    }
+    /* The Help flyout grows to fit its longest localized label; the slot
+       reserves that width in the popup window (see TRAY_MENU_FLYOUT_EXTRA_W). */
+    #flyout-help {
+        width: max-content;
+        min-width: 250px;
+    }
+    #flyout-help .tray-item .label {
+        overflow: visible;
+        text-overflow: clip;
     }
     .tray-stage[data-vertical-align="top"] .tray-flyout {
         bottom: auto;
