@@ -644,8 +644,17 @@
             const ico = document.createElement("span");
             ico.className = "tray-suite-ico";
             const img = document.createElement("img");
-            img.src = `../assets/suite/${app.slug}.png`;
             img.alt = "";
+            img.addEventListener("error", () => {
+                img.style.display = "none";
+                if (!window.ccIcons) return;
+                const fallback = document.createElement("span");
+                fallback.setAttribute("data-ico", "gem");
+                fallback.setAttribute("data-ico-size", "16");
+                ico.appendChild(fallback);
+                window.ccIcons.replaceIcons(ico);
+            }, { once: true });
+            img.src = `../assets/suite/${app.slug}.png`;
             ico.appendChild(img);
             const copy = document.createElement("span");
             copy.className = "tray-suite-copy";
