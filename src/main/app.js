@@ -9794,11 +9794,101 @@
     // ── Titlebar More Menu ────────────────────────────────────
     const tbarBtnMore = document.getElementById("tbar-btn-more");
     const tbarMoreMenu = document.getElementById("tbar-more-menu");
+    const tbarHelpMenu = document.getElementById("tbar-help-menu");
+    const tbarHelpBtn = tbarMoreMenu ? tbarMoreMenu.querySelector('[data-action="help"]') : null;
     let lastMenuPointerX = -1;
     let lastMenuPointerY = -1;
+    let helpFlyoutTimer = null;
+
+    function helpMenuItems() {
+        return Array.from(tbarHelpMenu ? tbarHelpMenu.querySelectorAll(".tbar-more-item") : [])
+            .filter(item => item.getClientRects().length > 0);
+    }
+
+    function focusHelpMenuItem(index) {
+        const items = helpMenuItems();
+        if (!items.length) return;
+        const clamped = (index + items.length) % items.length;
+        if (tbarHelpMenu) tbarHelpMenu.classList.add("keyboard-nav");
+        items[clamped].focus();
+    }
+
+    function clearHelpFlyoutTimer() {
+        if (helpFlyoutTimer) {
+            clearTimeout(helpFlyoutTimer);
+            helpFlyoutTimer = null;
+        }
+    }
+
+    // Opens the Help flyout beside the Help row, aligned with it. It prefers
+    // the right side and flips to the left when the row sits too close to the
+    // right edge, then clamps the top inside the viewport.
+    function openHelpFlyout(trigger, fromKeyboard = false) {
+        if (!tbarHelpMenu || !trigger) return;
+        clearHelpFlyoutTimer();
+        const rect = trigger.getBoundingClientRect();
+        const gap = 6;
+        const margin = 8;
+        // Measure the flyout while it is visible to size against it.
+        const wasHidden = tbarHelpMenu.hidden;
+        if (wasHidden) tbarHelpMenu.hidden = false;
+        const width = tbarHelpMenu.offsetWidth;
+        if (wasHidden) tbarHelpMenu.hidden = true;
+        const spaceRight = window.innerWidth - rect.right - gap - margin;
+        const spaceLeft = rect.left - gap - margin;
+        let left;
+        let flipped = false;
+        if (spaceRight >= width) {
+            left = rect.right + gap;
+        } else if (spaceLeft >= width) {
+            left = rect.left - gap - width;
+            flipped = true;
+        } else {
+            flipped = spaceLeft > spaceRight;
+            left = flipped ? margin : Math.max(margin, window.innerWidth - width - margin);
+        }
+        const top = Math.max(margin, Math.min(rect.top, window.innerHeight - margin));
+        tbarHelpMenu.classList.toggle("is-flipped", flipped);
+        tbarHelpMenu.style.left = `${left}px`;
+        tbarHelpMenu.style.top = `${top}px`;
+        tbarHelpMenu.style.maxHeight = `calc(100vh - ${top + margin}px)`;
+        tbarHelpMenu.style.overflowY = "auto";
+        tbarHelpMenu.hidden = false;
+        if (tbarHelpBtn) tbarHelpBtn.setAttribute("aria-expanded", "true");
+        if (fromKeyboard) {
+            requestAnimationFrame(() => {
+                if (tbarHelpMenu && !tbarHelpMenu.hidden) focusHelpMenuItem(0);
+            });
+        }
+    }
+
+    function closeHelpFlyout(refocus = false) {
+        clearHelpFlyoutTimer();
+        if (!tbarHelpMenu || tbarHelpMenu.hidden) return false;
+        tbarHelpMenu.hidden = true;
+        tbarHelpMenu.style.removeProperty("left");
+        tbarHelpMenu.style.removeProperty("top");
+        tbarHelpMenu.style.removeProperty("max-height");
+        tbarHelpMenu.style.removeProperty("overflow-y");
+        tbarHelpMenu.classList.remove("keyboard-nav");
+        if (tbarHelpBtn) tbarHelpBtn.setAttribute("aria-expanded", "false");
+        if (refocus && tbarHelpBtn) tbarHelpBtn.focus();
+        return true;
+    }
+
+    function scheduleHelpFlyoutOpen(fromKeyboard = false) {
+        clearHelpFlyoutTimer();
+        helpFlyoutTimer = setTimeout(() => openHelpFlyout(tbarHelpBtn, fromKeyboard), 120);
+    }
+
+    function scheduleHelpFlyoutClose() {
+        clearHelpFlyoutTimer();
+        helpFlyoutTimer = setTimeout(() => closeHelpFlyout(false), 220);
+    }
 
     function getMoreMenuItems() {
-        return Array.from(tbarMoreMenu ? tbarMoreMenu.querySelectorAll(".tbar-more-item") : []).filter(item => item.getClientRects().length > 0);
+        return Array.from(tbarMoreMenu ? tbarMoreMenu.querySelectorAll(":scope > .tbar-more-item") : [])
+            .filter(item => item.getClientRects().length > 0);
     }
 
     function focusMoreMenuItem(index) {
@@ -9811,9 +9901,8 @@
 
     function hideTbarMoreMenu(returnFocus = false) {
         if (!tbarMoreMenu || tbarMoreMenu.hidden) return;
+        closeHelpFlyout(false);
         tbarMoreMenu.hidden = true;
-        document.getElementById("tbar-help-menu").hidden = true;
-        tbarMoreMenu.querySelector('[data-action="help"]').setAttribute("aria-expanded", "false");
         tbarMoreMenu.classList.remove("keyboard-nav");
         if (tbarBtnMore) {
             tbarBtnMore.setAttribute("aria-expanded", "false");
@@ -9877,6 +9966,7 @@
                 tbarMoreMenu.classList.remove("keyboard-nav");
             }
         } else {
+            closeHelpFlyout(false);
             tbarMoreMenu.classList.remove("keyboard-nav");
             if (fromKeyboard && tbarBtnMore) {
                 tbarBtnMore.focus();
@@ -9891,7 +9981,7 @@
         });
         document.addEventListener("pointerdown", (e) => {
             if (!tbarMoreMenu || tbarMoreMenu.hidden) return;
-            if (e.target.closest("#tbar-more-menu, #tbar-btn-more")) return;
+            if (e.target.closest("#tbar-more-menu, #tbar-help-menu, #tbar-btn-more")) return;
             hideTbarMoreMenu(false);
         }, true);
         document.addEventListener("pointermove", (e) => {
@@ -9907,15 +9997,33 @@
             lastMenuPointerY = e.clientY;
         }, true);
 
-        tbarMoreMenu.querySelectorAll(".tbar-more-item").forEach((btn) => {
+        if (tbarHelpBtn) {
+            tbarHelpBtn.addEventListener("mouseenter", () => scheduleHelpFlyoutOpen(false));
+            tbarHelpBtn.addEventListener("mouseleave", scheduleHelpFlyoutClose);
+        }
+        if (tbarHelpMenu) {
+            tbarHelpMenu.addEventListener("mouseenter", clearHelpFlyoutTimer);
+            tbarHelpMenu.addEventListener("mouseleave", scheduleHelpFlyoutClose);
+            tbarHelpMenu.addEventListener("focusin", clearHelpFlyoutTimer);
+            tbarHelpMenu.addEventListener("focusout", (e) => {
+                if (tbarHelpMenu && !tbarHelpMenu.contains(e.relatedTarget)) scheduleHelpFlyoutClose();
+            });
+        }
+
+        const allMoreItems = [
+            ...tbarMoreMenu.querySelectorAll(".tbar-more-item"),
+            ...(tbarHelpMenu ? tbarHelpMenu.querySelectorAll(".tbar-more-item") : []),
+        ];
+        allMoreItems.forEach((btn) => {
             btn.addEventListener("click", async (e) => {
                 e.stopPropagation();
                 const action = btn.dataset.action;
                 if (action === "help") {
-                    const help = document.getElementById("tbar-help-menu");
-                    help.hidden = !help.hidden;
-                    btn.setAttribute("aria-expanded", String(!help.hidden));
-                    btn.querySelector("[data-help-chevron]").textContent = help.hidden ? "›" : "⌄";
+                    if (tbarHelpMenu && !tbarHelpMenu.hidden) {
+                        closeHelpFlyout(false);
+                    } else {
+                        openHelpFlyout(btn, false);
+                    }
                     return;
                 }
                 hideTbarMoreMenu(false);
@@ -10201,11 +10309,79 @@
             return;
         }
 
+        // ── Active Help Flyout Navigation ────────────────────────
+        // The flyout owns the keyboard while it is open and focus is inside
+        // it: arrows stay within it, ArrowLeft and Escape return to the
+        // Help row, Enter and Space activate the focused row.
+        if (tbarHelpMenu && !tbarHelpMenu.hidden) {
+            const flyoutItems = helpMenuItems();
+            const flyoutIndex = flyoutItems.indexOf(document.activeElement);
+            if (flyoutIndex !== -1 || document.activeElement === tbarHelpBtn) {
+                if (e.key === "Escape") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    closeHelpFlyout(true);
+                    return;
+                }
+                if (e.key === "ArrowLeft") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    closeHelpFlyout(true);
+                    return;
+                }
+                if (flyoutIndex !== -1) {
+                    if (e.key === "ArrowDown") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        focusHelpMenuItem(flyoutIndex + 1);
+                        return;
+                    }
+                    if (e.key === "ArrowUp") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        focusHelpMenuItem(flyoutIndex - 1);
+                        return;
+                    }
+                    if (e.key === "Home") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        focusHelpMenuItem(0);
+                        return;
+                    }
+                    if (e.key === "End") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        focusHelpMenuItem(flyoutItems.length - 1);
+                        return;
+                    }
+                    if (e.key === "Tab") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const delta = e.shiftKey ? -1 : 1;
+                        focusHelpMenuItem(flyoutIndex + delta);
+                        return;
+                    }
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        document.activeElement.click();
+                        return;
+                    }
+                }
+            }
+        }
+
         // ── Active More Menu Navigation ──────────────────────────
         if (tbarMoreMenu && !tbarMoreMenu.hidden) {
             const items = getMoreMenuItems();
             const currentIndex = items.indexOf(document.activeElement);
 
+            if (e.key === "ArrowRight" && document.activeElement === tbarHelpBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                openHelpFlyout(tbarHelpBtn, true);
+                return;
+            }
             if (e.key === "ArrowDown") {
                 e.preventDefault();
                 e.stopPropagation();

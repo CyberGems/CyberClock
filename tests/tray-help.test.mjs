@@ -2,7 +2,7 @@
 //
 // Pins the order, separators, localized labels, destinations, diamond website
 // icon and no-clipping layout contract for both the tray Help flyout and the
-// Help submenu inside the in-app More menu. Runtime geometry is measured in
+// Help flyout inside the in-app More menu. Runtime geometry is measured in
 // scripts/check-tray-rows.mjs while a real build is running.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -118,25 +118,65 @@ test('tray Help flyout follows the suite order and uses the approved keys', () =
   assert.ok(!tokens.some((token) => token.icon === 'globe'), 'Help must not use the globe glyph');
 });
 
-test('in-app More Help submenu matches the tray standard, with Donate only at the top', () => {
+test('in-app More Help flyout matches the tray standard, with Donate only at the top', () => {
   const helpBlock = extractById(mainHtml, 'tbar-help-menu');
   const tokens = parseMenuTokens(helpBlock);
   assert.deepEqual(
     tokens.map((token) => (token.type === 'sep' ? { type: 'sep' } : { type: 'action', action: token.action, key: token.key })),
     expectedTokens(MORECASE),
   );
-  assert.ok(!tokens.some((token) => token.action === 'donate'), 'Donate must not be repeated inside the More Help submenu');
+  assert.ok(!tokens.some((token) => token.action === 'donate'), 'Donate must not be repeated inside the More Help flyout');
 
   const website = tokens.find((token) => token.action === 'website');
   assert.equal(website.icon, 'gem', 'the website row must use the suite diamond glyph');
 
   const menuBlock = extractById(mainHtml, 'tbar-more-menu');
-  const withoutHelp = menuBlock.replace(helpBlock, '');
-  const topLevel = parseMenuTokens(withoutHelp).filter((token) => token.type === 'item');
+  const topLevel = parseMenuTokens(menuBlock).filter((token) => token.type === 'item');
   assert.equal(topLevel[0]?.action, 'donate', 'Donate stays first in the More menu');
+  assert.ok(topLevel.some((token) => token.action === 'help' && token.key === 'tray.help'),
+    'Help stays a top-level row in the More menu');
   assert.ok(!topLevel.some((token) => token.action === 'github-star'), 'Star on GitHub lives inside Help only');
   assert.ok(!topLevel.some((token) => token.action === 'center_widgets' || token.action === 'datetime_properties'),
-    'CyberClock extras live in the Help block only');
+    'CyberClock extras live in the Help flyout only');
+  assert.ok(menuBlock.indexOf('id="tbar-help-menu"') === -1,
+    'Help rows live outside the More menu, in their own flyout panel');
+  assert.ok(mainHtml.indexOf('id="tbar-help-menu"') > mainHtml.indexOf('id="tbar-more-menu"'),
+    'the Help flyout is a sibling after the More menu, not nested inside it');
+  assert.match(helpBlock, /class="tbar-help-flyout"/, 'the Help panel is a flyout, not an inline accordion section');
+});
+
+test('Help flyout opens beside the Help row, flips at the edge and closes with the More menu', () => {
+  for (const fragment of [
+    'function openHelpFlyout(trigger, fromKeyboard = false)',
+    'function closeHelpFlyout(refocus = false)',
+    'function scheduleHelpFlyoutOpen(fromKeyboard = false)',
+    'function scheduleHelpFlyoutClose()',
+    'const spaceRight = window.innerWidth - rect.right - gap - margin',
+    'const spaceLeft = rect.left - gap - margin',
+    'tbarHelpBtn.addEventListener("mouseenter", () => scheduleHelpFlyoutOpen(false))',
+    'tbarHelpBtn.addEventListener("mouseleave", scheduleHelpFlyoutClose)',
+    'tbarHelpMenu.addEventListener("mouseenter", clearHelpFlyoutTimer)',
+    'tbarHelpMenu.addEventListener("mouseleave", scheduleHelpFlyoutClose)',
+    'function helpMenuItems()',
+    'function focusHelpMenuItem(index)',
+    'if (e.key === "ArrowRight" && document.activeElement === tbarHelpBtn)',
+    'if (e.key === "ArrowLeft")',
+    'closeHelpFlyout(true)',
+    'if (action === "help")',
+  ]) {
+    assert.ok(appJs.includes(fragment), `app.js missing flyout behavior "${fragment}"`);
+  }
+  assert.ok(!appJs.includes('btn.querySelector("[data-help-chevron]").textContent'),
+    'the chevron must rotate with CSS, not be swapped in JS');
+
+  const flyoutRule = /\.tbar-help-flyout\s*\{[^}]*\}/.exec(appCss)?.[0] ?? '';
+  assert.match(flyoutRule, /position:\s*fixed\s*;/, 'Help flyout positions itself in the viewport');
+  assert.match(flyoutRule, /width:\s*max-content\s*;/, 'Help flyout must size to its longest label');
+  assert.doesNotMatch(flyoutRule, /max-width\s*:/, 'Help flyout must not cap its width');
+  assert.match(appCss, /\.tbar-help-flyout\[hidden\]\s*\{[^}]*display:\s*none\s*!important/s,
+    'a hidden flyout must stay out of layout');
+  assert.match(appCss, /\.tbar-more-item\.help-item\[aria-expanded="true"\]\s*\[data-help-chevron\]\s*\{[^}]*transform:\s*rotate\(90deg\)/s,
+    'the chevron rotates while the flyout is open');
 });
 
 test('Help labels match the standard in English and Spanish and exist in all six locales', () => {
@@ -244,4 +284,8 @@ test('Help rows cannot clip: the flyout grows and More menu has no width cap', (
   assert.doesNotMatch(moreMenuRule, /max-width\s*:/, 'More menu must not cap its width');
   const moreLabelRule = /\.tbar-more-item\s+\.lbl\s*\{[^}]*\}/.exec(appCss)?.[0] ?? '';
   assert.doesNotMatch(moreLabelRule, /text-overflow|overflow:\s*hidden/, 'More menu labels must not clip');
+
+  const flyoutRule = /\.tbar-help-flyout\s*\{[^}]*\}/.exec(appCss)?.[0] ?? '';
+  assert.match(flyoutRule, /width:\s*max-content\s*;/, 'Help flyout must size to its longest label');
+  assert.doesNotMatch(flyoutRule, /max-width\s*:/, 'Help flyout must not cap its width');
 });
