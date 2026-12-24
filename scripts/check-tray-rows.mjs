@@ -700,6 +700,20 @@ async function checkMainHelpLayout(origin) {
       // The flyout is fixed-position and sized by its longest label, so the
       // probe places it beside the Help row the way openHelpFlyout does
       // instead of leaving it at the viewport origin.
+      // The app closes the flyout on a 220ms timer when the pointer leaves
+      // or focus leaves the panel. Disarm those timers while measuring, or
+      // the probe reads the panel after the timer has reverted it.
+      const realSetTimeout = window.setTimeout;
+      const realClearTimeout = window.clearTimeout;
+      const armed = [];
+      window.setTimeout = (fn, delay) => {
+        if (typeof delay === 'number' && delay >= 100 && delay <= 300) {
+          armed.push(() => { try { fn(); } catch {} });
+          return 0;
+        }
+        return realSetTimeout(fn, delay, ...Array.from(arguments).slice(2));
+      };
+      window.clearTimeout = () => {};
       const placeFlyout = () => {
         const gap = 6;
         const margin = 8;
@@ -794,6 +808,8 @@ async function checkMainHelpLayout(origin) {
       }
       window.ccI18n.setLang('en');
       window.ccI18n.apply(document);
+      window.setTimeout = realSetTimeout;
+      window.clearTimeout = realClearTimeout;
       return out;
     })()`);
     for (const entry of result) {
