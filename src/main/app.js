@@ -9813,6 +9813,15 @@
         items[clamped].focus();
     }
 
+    // Routes arrow/Home/End/Tab focus to the panel that owns the keyboard.
+    function focusMenuItemByPanel(panel, index) {
+        if (panel === "help") {
+            focusHelpMenuItem(index);
+        } else {
+            focusMoreMenuItem(index);
+        }
+    }
+
     function clearHelpFlyoutTimer() {
         if (helpFlyoutTimer) {
             clearTimeout(helpFlyoutTimer);
@@ -10309,117 +10318,69 @@
             return;
         }
 
-        // ── Active Help Flyout Navigation ────────────────────────
-        // The flyout owns the keyboard while it is open and focus is inside
-        // it: arrows stay within it, ArrowLeft and Escape return to the
-        // Help row, Enter and Space activate the focused row.
-        if (tbarHelpMenu && !tbarHelpMenu.hidden) {
-            const flyoutItems = helpMenuItems();
-            const flyoutIndex = flyoutItems.indexOf(document.activeElement);
-            if (flyoutIndex !== -1 || document.activeElement === tbarHelpBtn) {
-                if (e.key === "Escape") {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    closeHelpFlyout(true);
-                    return;
-                }
-                if (e.key === "ArrowLeft") {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    closeHelpFlyout(true);
-                    return;
-                }
-                if (flyoutIndex !== -1) {
-                    if (e.key === "ArrowDown") {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        focusHelpMenuItem(flyoutIndex + 1);
-                        return;
-                    }
-                    if (e.key === "ArrowUp") {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        focusHelpMenuItem(flyoutIndex - 1);
-                        return;
-                    }
-                    if (e.key === "Home") {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        focusHelpMenuItem(0);
-                        return;
-                    }
-                    if (e.key === "End") {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        focusHelpMenuItem(flyoutItems.length - 1);
-                        return;
-                    }
-                    if (e.key === "Tab") {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        const delta = e.shiftKey ? -1 : 1;
-                        focusHelpMenuItem(flyoutIndex + delta);
-                        return;
-                    }
-                    if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        document.activeElement.click();
-                        return;
-                    }
-                }
-            }
-        }
-
         // ── Active More Menu Navigation ──────────────────────────
+        // One branch owns both panels: the flyout while focus is inside it,
+        // the More menu otherwise. ArrowLeft and Escape close the flyout and
+        // return focus to the Help row; ArrowRight opens it from that row.
         if (tbarMoreMenu && !tbarMoreMenu.hidden) {
-            const items = getMoreMenuItems();
+            const inFlyout = !!(tbarHelpMenu && !tbarHelpMenu.hidden
+                && document.activeElement && tbarHelpMenu.contains(document.activeElement));
+            const activePanel = inFlyout ? "help" : "more";
+            const items = inFlyout ? helpMenuItems() : getMoreMenuItems();
             const currentIndex = items.indexOf(document.activeElement);
-
             if (e.key === "ArrowRight" && document.activeElement === tbarHelpBtn) {
                 e.preventDefault();
                 e.stopPropagation();
                 openHelpFlyout(tbarHelpBtn, true);
                 return;
             }
+            if (activePanel === "help" && e.key === "ArrowLeft") {
+                e.preventDefault();
+                e.stopPropagation();
+                closeHelpFlyout(true);
+                return;
+            }
             if (e.key === "ArrowDown") {
                 e.preventDefault();
                 e.stopPropagation();
-                const nextIdx = currentIndex === -1 ? 0 : currentIndex + 1;
-                focusMoreMenuItem(nextIdx);
+                focusMenuItemByPanel(activePanel, currentIndex + 1);
                 return;
             }
             if (e.key === "ArrowUp") {
                 e.preventDefault();
                 e.stopPropagation();
-                const prevIdx = currentIndex === -1 ? items.length - 1 : currentIndex - 1;
-                focusMoreMenuItem(prevIdx);
+                focusMenuItemByPanel(activePanel, currentIndex - 1);
                 return;
             }
             if (e.key === "Home") {
                 e.preventDefault();
                 e.stopPropagation();
-                focusMoreMenuItem(0);
+                focusMenuItemByPanel(activePanel, 0);
                 return;
             }
             if (e.key === "End") {
                 e.preventDefault();
                 e.stopPropagation();
-                focusMoreMenuItem(items.length - 1);
+                focusMenuItemByPanel(activePanel, items.length - 1);
                 return;
             }
             if (e.key === "Escape") {
                 e.preventDefault();
                 e.stopPropagation();
-                hideTbarMoreMenu(true);
+                if (activePanel === "help") {
+                    closeHelpFlyout(true);
+                } else {
+                    hideTbarMoreMenu(true);
+                }
                 return;
             }
             if (e.key === "Tab") {
                 e.preventDefault();
                 e.stopPropagation();
-                const delta = e.shiftKey ? -1 : 1;
-                const targetIdx = currentIndex === -1 ? (e.shiftKey ? items.length - 1 : 0) : currentIndex + delta;
-                focusMoreMenuItem(targetIdx);
+                const targetIdx = e.shiftKey
+                    ? (currentIndex === -1 ? items.length - 1 : currentIndex - 1)
+                    : (currentIndex === -1 ? 0 : currentIndex + 1);
+                focusMenuItemByPanel(activePanel, targetIdx);
                 return;
             }
             if (e.key === "Enter" || e.key === " ") {

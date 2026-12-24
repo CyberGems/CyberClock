@@ -160,7 +160,9 @@ test('Help flyout opens beside the Help row, flips at the edge and closes with t
     'function helpMenuItems()',
     'function focusHelpMenuItem(index)',
     'if (e.key === "ArrowRight" && document.activeElement === tbarHelpBtn)',
-    'if (e.key === "ArrowLeft")',
+    'if (activePanel === "help" && e.key === "ArrowLeft")',
+    'const inFlyout = !!(tbarHelpMenu && !tbarHelpMenu.hidden',
+    'function focusMenuItemByPanel(panel, index)',
     'closeHelpFlyout(true)',
     'if (action === "help")',
   ]) {

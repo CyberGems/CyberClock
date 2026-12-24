@@ -696,10 +696,35 @@ async function checkMainHelpLayout(origin) {
       menu.hidden = false;
       help.hidden = false;
       const out = [];
+      // The flyout is fixed-position and sized by its longest label, so the
+      // probe places it beside the Help row the way openHelpFlyout does
+      // instead of leaving it at the viewport origin.
+      const placeFlyout = () => {
+        const btnRect = helpBtn.getBoundingClientRect();
+        const gap = 6;
+        const margin = 8;
+        const width = help.offsetWidth;
+        const spaceRight = window.innerWidth - btnRect.right - gap - margin;
+        const spaceLeft = btnRect.left - gap - margin;
+        let left;
+        if (spaceRight >= width) {
+          left = btnRect.right + gap;
+        } else if (spaceLeft >= width) {
+          left = btnRect.left - gap - width;
+        } else {
+          left = spaceLeft > spaceRight ? margin : Math.max(margin, window.innerWidth - width - margin);
+        }
+        help.style.left = left + 'px';
+        help.style.top = btnRect.top + 'px';
+        help.style.maxHeight = 'calc(100vh - ' + (btnRect.top + margin) + 'px)';
+        help.style.overflowY = 'auto';
+      };
+      placeFlyout();
       for (const code of languages) {
         window.ccI18n.setLang(code);
         window.ccI18n.apply(document);
         void menu.offsetWidth;
+        placeFlyout();
         const nodes = [...help.children];
         const actions = nodes.map((el) => (el.classList.contains('tbar-more-divider') ? 'sep' : el.dataset.action));
         const rows = [...help.querySelectorAll('.tbar-more-item')];
