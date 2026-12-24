@@ -8,6 +8,7 @@
         <link rel="stylesheet" href="../shared/themes.css" />
         <link rel="stylesheet" href="../shared/base.css" />
         <script src="../shared/tauri-bridge.js"></script>
+        <script src="../shared/diagnostics.js"></script>
         <script src="../shared/tint.js"></script>
         <script src="../shared/languages.js"></script>
         <script src="../shared/locales.generated.js"></script>
@@ -215,6 +216,10 @@
                             <button type="button" class="tray-item tray-sub-item" data-action="report-issue">
                                 <span class="ico" data-ico="alert"></span>
                                 <span class="label" data-i18n="tray.reportIssue" id="lbl-report-issue">Report an issue</span>
+                            </button>
+                            <button type="button" class="tray-item tray-sub-item" data-action="copy-diagnostic-info">
+                                <span class="ico" data-ico="clipboard"></span>
+                                <span class="label" data-i18n="about.linkDiag" id="lbl-copy-diag">Copy diagnostic info</span>
                             </button>
                             <div class="tray-sub-sep"></div>
                             <button type="button" class="tray-item tray-sub-item" data-action="github-star">

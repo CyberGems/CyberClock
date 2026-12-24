@@ -221,6 +221,7 @@
         setLbl("lbl-faq", T("tray.faq", "FAQ"));
         setLbl("lbl-changelog", T("tray.changelog", "Changelog"));
         setLbl("lbl-report-issue", T("tray.reportIssue", "Report an issue"));
+        setLbl("lbl-copy-diag", T("about.linkDiag", "Copy diagnostic info"));
         setLbl("lbl-website", T("tray.homepage", "Official website"));
         setLbl("lbl-donate", T("tray.donate", "Donate"));
         setLbl("lbl-about", T("tray.aboutItem", "About CyberClock..."));
@@ -696,7 +697,17 @@
             e.preventDefault();
             e.stopPropagation();
             const action = btn.dataset.action;
-            if (action === "github-star") {
+            if (action === "copy-diagnostic-info") {
+                const finish = () => setTimeout(() => hideMenu(), 120);
+                if (window.ccDiagnostics) {
+                    window.ccDiagnostics.copy().then(finish).catch((error) => {
+                        console.warn("Could not copy diagnostic info:", error);
+                        finish();
+                    });
+                } else {
+                    finish();
+                }
+            } else if (action === "github-star") {
                 hideMenu();
                 void window.cc.starRepository().catch(console.error);
             } else if (action === "center-widgets") {
