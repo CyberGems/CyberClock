@@ -731,9 +731,14 @@ async function checkMainHelpLayout(origin) {
         window.ccI18n.apply(document);
         void menu.offsetWidth;
         placeFlyout();
+        const computed = window.getComputedStyle(help);
         const diag = {
           innerWidth: window.innerWidth,
           styleLeft: help.style.left,
+          computedPosition: computed.position,
+          computedLeft: computed.left,
+          computedTransform: computed.transform,
+          settled: help.classList.contains('is-settled'),
           btnLeft: Math.round(helpBtn.getBoundingClientRect().left),
           btnRight: Math.round(helpBtn.getBoundingClientRect().right),
           width: help.offsetWidth,
@@ -772,6 +777,8 @@ async function checkMainHelpLayout(origin) {
           problems.push('flyout not 6px beside Help row (help ' + Math.round(helpRect.left) + '-' + Math.round(helpRect.right)
             + ', btn ' + Math.round(btnRect.left) + '-' + Math.round(btnRect.right)
             + ', styleLeft=' + diag.styleLeft + ', innerWidth=' + diag.innerWidth
+            + ', pos=' + diag.computedPosition + ', compLeft=' + diag.computedLeft
+            + ', transform=' + diag.computedTransform + ', settled=' + diag.settled
             + ', btnLeft=' + diag.btnLeft + ', btnRight=' + diag.btnRight + ', width=' + diag.width + ')');
         }
         if (Math.abs(helpRect.top - btnRect.top) > 1) problems.push('flyout not aligned with Help row');
