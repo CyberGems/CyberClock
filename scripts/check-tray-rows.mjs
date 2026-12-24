@@ -752,7 +752,11 @@ async function checkMainHelpLayout(origin) {
         if (help.scrollWidth > help.clientWidth + 1) problems.push('flyout scroll overflow');
         // The flyout sits beside the Help row, never inside the More menu.
         if (menu.contains(help)) problems.push('flyout nested inside menu');
-        if (helpRect.left !== btnRect.right + 6 && helpRect.right !== btnRect.left - 6) {
+        // getBoundingClientRect() reports sub-pixel floats, so compare with
+        // the same 1px tolerance as the top alignment below.
+        const besideRight = Math.abs(helpRect.left - (btnRect.right + 6)) <= 1;
+        const besideLeft = Math.abs(helpRect.right - (btnRect.left - 6)) <= 1;
+        if (!besideRight && !besideLeft) {
           problems.push('flyout not 6px beside Help row');
         }
         if (Math.abs(helpRect.top - btnRect.top) > 1) problems.push('flyout not aligned with Help row');
