@@ -704,6 +704,9 @@ async function checkMainHelpLayout(origin) {
         const gap = 6;
         const margin = 8;
         const targetLeft = () => {
+          // Force reflow before reading the width: offsetWidth can still
+          // report the previous language's layout right after a switch.
+          void help.offsetWidth;
           const btnRect = helpBtn.getBoundingClientRect();
           const width = help.offsetWidth;
           const spaceRight = window.innerWidth - btnRect.right - gap - margin;
@@ -718,7 +721,7 @@ async function checkMainHelpLayout(origin) {
         help.style.top = helpBtn.getBoundingClientRect().top + 'px';
         help.style.maxHeight = 'calc(100vh - ' + (helpBtn.getBoundingClientRect().top + margin) + 'px)';
         help.style.overflowY = 'auto';
-        // The width guess can go stale between a language switch and the
+        // The width can still go stale between a language switch and the
         // reflow, so read the placed rect back and nudge once to the target.
         void help.offsetWidth;
         const placed = help.getBoundingClientRect();
