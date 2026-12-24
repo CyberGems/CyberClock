@@ -703,28 +703,27 @@ async function checkMainHelpLayout(origin) {
       const placeFlyout = () => {
         const gap = 6;
         const margin = 8;
-        // Force reflow, then size from the measured rect: the width is read
-        // from the panel itself, so a language switch cannot leave a stale
-        // guess behind.
+        // Place from the measured rect, never from a width guess: the
+        // panel's width is read back after it is placed, so the flipped
+        // branch keeps its 6px gap even when a language switch reflows it.
+        help.style.left = '8px';
+        help.style.top = helpBtn.getBoundingClientRect().top + 'px';
+        help.style.maxHeight = 'calc(100vh - ' + (helpBtn.getBoundingClientRect().top + margin) + 'px)';
+        help.style.overflowY = 'auto';
         void help.offsetWidth;
         const btnRect = helpBtn.getBoundingClientRect();
         const width = help.offsetWidth;
         const spaceRight = window.innerWidth - btnRect.right - gap - margin;
         const spaceLeft = btnRect.left - gap - margin;
-        let left;
         if (spaceRight >= width) {
-          left = btnRect.right + gap;
+          help.style.left = (btnRect.right + gap) + 'px';
         } else if (spaceLeft >= width) {
-          left = btnRect.left - gap - width;
+          help.style.left = (btnRect.left - gap - width) + 'px';
+        } else if (spaceLeft > spaceRight) {
+          help.style.left = Math.max(margin, btnRect.left - gap - width) + 'px';
         } else {
-          left = spaceLeft > spaceRight
-            ? Math.max(margin, btnRect.left - gap - width)
-            : Math.max(margin, window.innerWidth - width - margin);
+          help.style.left = Math.max(margin, window.innerWidth - width - margin) + 'px';
         }
-        help.style.left = left + 'px';
-        help.style.top = btnRect.top + 'px';
-        help.style.maxHeight = 'calc(100vh - ' + (btnRect.top + margin) + 'px)';
-        help.style.overflowY = 'auto';
       };
       placeFlyout();
       for (const code of languages) {
