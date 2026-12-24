@@ -710,7 +710,9 @@ async function checkMainHelpLayout(origin) {
           const spaceLeft = btnRect.left - gap - margin;
           if (spaceRight >= width) return btnRect.right + gap;
           if (spaceLeft >= width) return btnRect.left - gap - width;
-          return spaceLeft > spaceRight ? margin : Math.max(margin, window.innerWidth - width - margin);
+          return spaceLeft > spaceRight
+            ? Math.max(margin, btnRect.left - gap - width)
+            : Math.max(margin, window.innerWidth - width - margin);
         };
         help.style.left = targetLeft() + 'px';
         help.style.top = helpBtn.getBoundingClientRect().top + 'px';

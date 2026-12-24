@@ -9850,11 +9850,12 @@
         if (spaceRight >= width) {
             left = rect.right + gap;
         } else if (spaceLeft >= width) {
+            // The flyout's right edge lands 6px left of the row.
             left = rect.left - gap - width;
             flipped = true;
         } else {
             flipped = spaceLeft > spaceRight;
-            left = flipped ? margin : Math.max(margin, window.innerWidth - width - margin);
+            left = flipped ? Math.max(margin, rect.left - gap - width) : Math.max(margin, window.innerWidth - width - margin);
         }
         const top = Math.max(margin, Math.min(rect.top, window.innerHeight - margin));
         tbarHelpMenu.classList.toggle("is-flipped", flipped);
