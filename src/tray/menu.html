@@ -187,57 +187,61 @@
                     <!-- HELP FLYOUT -->
                     <div class="tray-card tray-flyout" id="flyout-help" data-flyout-panel="help" role="menu" aria-hidden="true" inert>
                         <div class="tray-group tray-group-exit">
+                            <button type="button" class="tray-item tray-sub-item" data-action="center-widgets" data-tooltip="Center open clock and widgets on the active screen" data-i18n-attr="data-tooltip:tray.centerWidgetsTip" data-tooltip-dir="left">
+                                <span class="ico" data-ico="target"></span>
+                                <span class="label" data-i18n="tray.centerWidgets" id="lbl-center-widgets">Center widgets on screen</span>
+                            </button>
+                            <button type="button" class="tray-item tray-sub-item" data-action="datetime-properties">
+                                <span class="ico" data-ico="clock"></span>
+                                <span class="label" data-i18n="tray.datetimeProperties" id="lbl-datetime">Date and time properties...</span>
+                            </button>
+                            <div class="tray-sub-sep"></div>
                             <button type="button" class="tray-item tray-sub-item" data-action="keyboard-shortcuts">
                                 <span class="ico" data-ico="keyboard"></span>
                                 <span class="label" data-i18n="shortcuts.title" id="lbl-shortcuts">Keyboard shortcuts</span>
                             </button>
-                            <div class="tray-sub-sep"></div>
-                            <button type="button" class="tray-item tray-sub-item" data-action="center-widgets" data-tooltip="Center open clock and widgets on the active screen" data-i18n-attr="data-tooltip:tray.centerWidgetsTip" data-tooltip-dir="left">
-                                <span class="ico" data-ico="target"></span>
-                                <span class="label" id="lbl-center-widgets">Center widgets on screen</span>
-                            </button>
-                            <div class="tray-sub-sep"></div>
-                            <button type="button" class="tray-item tray-sub-item" data-action="pin-tray-icon">
-                                <span class="ico" data-ico="pin"></span>
-                                <span class="label" id="lbl-pin-tray">Pin icon to taskbar...</span>
-                            </button>
-                            <button type="button" class="tray-item tray-sub-item" data-action="datetime-properties">
-                                <span class="ico" data-ico="clock"></span>
-                                <span class="label" id="lbl-datetime">Date and time properties...</span>
-                            </button>
-                            <div class="tray-sub-sep"></div>
                             <button type="button" class="tray-item tray-sub-item" data-action="docs">
                                 <span class="ico" data-ico="book"></span>
-                                <span class="label" id="lbl-docs">Online Documentation</span>
+                                <span class="label" data-i18n="tray.docs" id="lbl-docs">Online documentation</span>
                             </button>
                             <button type="button" class="tray-item tray-sub-item" data-action="faq">
                                 <span class="ico" data-ico="faq"></span>
-                                <span class="label" id="lbl-faq">FAQ</span>
+                                <span class="label" data-i18n="tray.faq" id="lbl-faq">FAQ</span>
                             </button>
                             <button type="button" class="tray-item tray-sub-item" data-action="changelog">
                                 <span class="ico" data-ico="changelog"></span>
-                                <span class="label" id="lbl-changelog">Changelog</span>
+                                <span class="label" data-i18n="tray.changelog" id="lbl-changelog">Changelog</span>
                             </button>
-                            <button type="button" class="tray-item tray-sub-item" data-action="website">
-                                <span class="ico" data-ico="globe"></span>
-                                <span class="label" id="lbl-website">Website</span>
+                            <button type="button" class="tray-item tray-sub-item" data-action="report-issue">
+                                <span class="ico" data-ico="alert"></span>
+                                <span class="label" data-i18n="tray.reportIssue" id="lbl-report-issue">Report an issue</span>
                             </button>
-                            <button type="button" class="tray-item tray-sub-item" data-action="donate">
-                                <span class="ico ico-heart" data-ico="heart"></span>
-                                <span class="label" id="lbl-donate">Donate</span>
-                            </button>
+                            <div class="tray-sub-sep"></div>
                             <button type="button" class="tray-item tray-sub-item" data-action="github-star">
                                 <span class="ico" data-ico="star"></span>
                                 <span class="label" data-i18n="github.star" id="lbl-star">Star on GitHub</span>
                             </button>
-                            <div class="tray-sub-sep"></div>
-                            <button type="button" class="tray-item tray-sub-item" data-action="about-modal">
-                                <span class="ico" data-ico="info"></span>
-                                <span class="label" id="lbl-about">About...</span>
+                            <button type="button" class="tray-item tray-sub-item" data-action="website">
+                                <span class="ico" data-ico="gem"></span>
+                                <span class="label" data-i18n="tray.homepage" id="lbl-website">Official website</span>
                             </button>
+                            <button type="button" class="tray-item tray-sub-item" data-action="donate">
+                                <span class="ico ico-heart" data-ico="heart"></span>
+                                <span class="label" data-i18n="tray.donate" id="lbl-donate">Donate</span>
+                            </button>
+                            <div class="tray-sub-sep"></div>
+                            <button type="button" class="tray-item tray-sub-item" data-action="pin-tray-icon">
+                                <span class="ico" data-ico="pin"></span>
+                                <span class="label" data-i18n="tray.pinTrayIcon" id="lbl-pin-tray">Keep visible in tray...</span>
+                            </button>
+                            <div class="tray-sub-sep"></div>
                             <button type="button" class="tray-item tray-sub-item" data-action="check-updates">
                                 <span class="ico" data-ico="refresh"></span>
-                                <span class="label" id="lbl-check-updates">Check for Update...</span>
+                                <span class="label" data-i18n="tray.checkUpdates" id="lbl-check-updates">Check for updates...</span>
+                            </button>
+                            <button type="button" class="tray-item tray-sub-item" data-action="about-modal">
+                                <span class="ico" data-ico="info"></span>
+                                <span class="label" data-i18n="tray.aboutItem" id="lbl-about">About CyberClock...</span>
                             </button>
                         </div>
                     </div>

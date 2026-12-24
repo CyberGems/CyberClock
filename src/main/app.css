@@ -299,7 +299,6 @@
         right: 0;
         width: max-content;
         min-width: 228px;
-        max-width: 320px;
         background: rgba(12, 16, 24, 0.95);
         border: 1px solid rgba(var(--rgb-accent), 0.3);
         border-radius: 8px;

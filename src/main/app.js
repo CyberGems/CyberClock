@@ -9944,7 +9944,13 @@
                 } else if (action === "faq") {
                     window.cc.openExternalUrl("https://github.com/CyberGems/CyberClock/wiki/FAQ");
                 } else if (action === "changelog") {
-                    window.cc.openExternalUrl("https://github.com/CyberGems/CyberClock/releases");
+                    window.cc.openExternalUrl("https://github.com/CyberGems/CyberClock/blob/master/CHANGELOG.md");
+                } else if (action === "report_issue") {
+                    window.cc.openExternalUrl("https://github.com/CyberGems/CyberClock/issues");
+                } else if (action === "pin_tray_icon") {
+                    if (window.cc && window.cc.showTrayPinTip) {
+                        window.cc.showTrayPinTip().catch((error) => console.error("showTrayPinTip failed:", error));
+                    }
                 } else if (action === "website") {
                     window.cc.openExternalUrl("https://cybergems.org");
                 } else if (action === "check_updates") {

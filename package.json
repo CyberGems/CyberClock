@@ -9,7 +9,7 @@
     "tauri": "tauri",
     "dev": "tauri dev",
     "build": "tauri build",
-    "test": "node --test tests/update-utils.test.mjs tests/i18n-typography.test.mjs tests/i18n-inline-language-maps.test.mjs tests/onboarding.test.mjs tests/shortcuts-sheet.test.mjs",
+    "test": "node --test tests/update-utils.test.mjs tests/i18n-typography.test.mjs tests/i18n-inline-language-maps.test.mjs tests/onboarding.test.mjs tests/shortcuts-sheet.test.mjs tests/tray-help.test.mjs",
     "i18n:check": "node scripts/check-i18n.mjs",
     "i18n:sync": "node scripts/sync-locales.mjs && node scripts/sync-suite-data.mjs",
     "installer-graphics": "python scripts/generate-installer-art.py src-tauri/icons/icon.png src-tauri/nsis installerSidebar",

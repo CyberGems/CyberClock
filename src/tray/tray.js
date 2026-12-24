@@ -215,15 +215,16 @@
         setLbl("lbl-shortcuts", T("shortcuts.title", "Keyboard shortcuts"));
         setLbl("lbl-star", T("github.star", "Star on GitHub"));
         setLbl("lbl-center-widgets", T("tray.centerWidgets", "Center widgets on screen"));
-        setLbl("lbl-pin-tray", T("tray.pinTrayIcon", "Pin icon to taskbar..."));
+        setLbl("lbl-pin-tray", T("tray.pinTrayIcon", "Keep visible in tray..."));
         setLbl("lbl-datetime", T("tray.datetimeProperties", "Date and time properties..."));
-        setLbl("lbl-docs", T("tray.docs", "Online Documentation"));
+        setLbl("lbl-docs", T("tray.docs", "Online documentation"));
         setLbl("lbl-faq", T("tray.faq", "FAQ"));
         setLbl("lbl-changelog", T("tray.changelog", "Changelog"));
-        setLbl("lbl-website", T("tray.homepage", "Website"));
+        setLbl("lbl-report-issue", T("tray.reportIssue", "Report an issue"));
+        setLbl("lbl-website", T("tray.homepage", "Official website"));
         setLbl("lbl-donate", T("tray.donate", "Donate"));
-        setLbl("lbl-about", T("tray.about", "About..."));
-        setLbl("lbl-check-updates", T("tray.checkUpdates", "Check for Update..."));
+        setLbl("lbl-about", T("tray.aboutItem", "About CyberClock..."));
+        setLbl("lbl-check-updates", T("tray.checkUpdates", "Check for updates..."));
         setLbl("lbl-suite", T("tray.suite", "More from CyberGems"));
         setLbl("lbl-back-help", T("tray.back", "Back"));
         setLbl("lbl-back-suite", T("tray.back", "Back"));
@@ -283,7 +284,8 @@
     const HELP_URLS = {
         docs: `${REPO_URL}/wiki`,
         faq: `${REPO_URL}/wiki/FAQ`,
-        changelog: `${REPO_URL}/releases`,
+        changelog: `${REPO_URL}/blob/master/CHANGELOG.md`,
+        "report-issue": `${REPO_URL}/issues`,
         website: "https://cybergems.org",
         donate: "https://github.com/CyberGems/CyberClock#%EF%B8%8F-donate",
         github: REPO_URL,
