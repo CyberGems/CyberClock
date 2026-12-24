@@ -166,7 +166,7 @@ body.pin-ready .card {
   background: rgba(255, 255, 255, 0.04);
   display: grid;
   place-items: center;
-  color: #071018;
+  color: #ffffff;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
@@ -179,8 +179,8 @@ body.pin-ready .card {
 }
 
 .check-input:checked + .check-box {
-  background: var(--accent-a);
-  border-color: var(--accent-a);
+  background: var(--pin-primary-fill, #0e7490);
+  border-color: var(--pin-primary-fill, #0e7490);
 }
 
 .check-input:checked + .check-box svg {
@@ -232,9 +232,9 @@ body.pin-ready .card {
 }
 
 .btn-primary {
-  background: var(--accent-a);
-  border: 1px solid var(--accent-a);
-  color: var(--bg-00);
+  background: var(--pin-primary-fill, #0e7490);
+  border: 1px solid var(--pin-primary-fill, #0e7490);
+  color: #ffffff;
   font-weight: 700;
 }
 
