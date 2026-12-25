@@ -9906,7 +9906,9 @@
         if (!items.length) return;
         const clamped = (index + items.length) % items.length;
         if (tbarMoreMenu) tbarMoreMenu.classList.add("keyboard-nav");
-        items[clamped].focus();
+        const target = items[clamped];
+        if (target !== tbarHelpBtn) closeHelpFlyout(false);
+        target.focus();
     }
 
     function hideTbarMoreMenu(returnFocus = false) {
@@ -10065,6 +10067,10 @@
                     window.cc.openExternalUrl("https://github.com/CyberGems/CyberClock/blob/master/CHANGELOG.md");
                 } else if (action === "report_issue") {
                     window.cc.openExternalUrl("https://github.com/CyberGems/CyberClock/issues");
+                } else if (action === "copy_diagnostic_info") {
+                    if (window.ccDiagnostics) {
+                        window.ccDiagnostics.copy().catch((error) => console.warn("Could not copy diagnostic info:", error));
+                    }
                 } else if (action === "pin_tray_icon") {
                     if (window.cc && window.cc.showTrayPinTip) {
                         window.cc.showTrayPinTip().catch((error) => console.error("showTrayPinTip failed:", error));

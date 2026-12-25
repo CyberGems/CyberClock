@@ -13,6 +13,7 @@ const trayHtml = read('src/tray/menu.html');
 const mainHtml = read('src/main/index.html');
 const trayJs = read('src/tray/tray.js');
 const appJs = read('src/main/app.js');
+const aboutJs = read('src/about/about.js');
 const trayCss = read('src/tray/tray.css');
 const appCss = read('src/main/app.css');
 const libRs = read('src-tauri/src/lib.rs');
@@ -73,6 +74,7 @@ const TRAYCASE = [
   ['faq', 'tray.faq'],
   ['changelog', 'tray.changelog'],
   ['report-issue', 'tray.reportIssue'],
+  ['copy-diagnostic-info', 'about.linkDiag'],
   ['sep'],
   ['github-star', 'github.star'],
   ['website', 'tray.homepage'],
@@ -93,6 +95,7 @@ const MORECASE = [
   ['faq', 'tray.faq'],
   ['changelog', 'tray.changelog'],
   ['report_issue', 'tray.reportIssue'],
+  ['copy_diagnostic_info', 'about.linkDiag'],
   ['sep'],
   ['github-star', 'github.star'],
   ['website', 'tray.homepage'],
@@ -163,6 +166,7 @@ test('Help flyout opens beside the Help row, flips at the edge and closes with t
     'if (activePanel === "help" && e.key === "ArrowLeft")',
     'const inFlyout = !!(tbarHelpMenu && !tbarHelpMenu.hidden',
     'function focusMenuItemByPanel(panel, index)',
+    'if (target !== tbarHelpBtn) closeHelpFlyout(false);',
     'closeHelpFlyout(true)',
     'if (action === "help")',
   ]) {
@@ -190,6 +194,7 @@ test('Help labels match the standard in English and Spanish and exist in all six
       'tray.faq': 'FAQ',
       'tray.changelog': 'Changelog',
       'tray.reportIssue': 'Report an issue',
+      'about.linkDiag': 'Copy diagnostic info',
       'github.star': 'Star on GitHub',
       'tray.homepage': 'Official website',
       'tray.donate': 'Donate',
@@ -204,6 +209,7 @@ test('Help labels match the standard in English and Spanish and exist in all six
       'tray.faq': 'Preguntas frecuentes',
       'tray.changelog': 'Registro de cambios',
       'tray.reportIssue': 'Reportar un problema',
+      'about.linkDiag': 'Copiar info de diagnóstico',
       'github.star': 'Dar una estrella en GitHub',
       'tray.homepage': 'Sitio web oficial',
       'tray.donate': 'Donar',
@@ -230,7 +236,7 @@ test('Help labels match the standard in English and Spanish and exist in all six
   // The four new or reworded standard strings must be real translations, not
   // English placeholders, in every non-English catalog.
   for (const code of LANGUAGES.filter((item) => item !== 'en')) {
-    for (const key of ['tray.docs', 'tray.homepage', 'tray.pinTrayIcon', 'tray.reportIssue', 'tray.aboutItem']) {
+    for (const key of ['tray.docs', 'tray.homepage', 'tray.pinTrayIcon', 'tray.reportIssue', 'about.linkDiag', 'tray.aboutItem']) {
       assert.notEqual(catalogs[code][key], catalogs.en[key], `${code} ${key} copies English`);
     }
   }
@@ -257,6 +263,8 @@ test('Help destinations point at each repository resource', () => {
     'openExternalUrl("https://github.com/CyberGems/CyberClock/wiki/FAQ")',
     'openExternalUrl("https://github.com/CyberGems/CyberClock/blob/master/CHANGELOG.md")',
     'openExternalUrl("https://github.com/CyberGems/CyberClock/issues")',
+    'action === "copy_diagnostic_info"',
+    'window.ccDiagnostics.copy()',
     'openExternalUrl("https://cybergems.org")',
     'https://github.com/CyberGems/CyberClock#%EF%B8%8F-donate',
     'action === "report_issue"',
@@ -290,4 +298,24 @@ test('Help rows cannot clip: the flyout grows and More menu has no width cap', (
   const flyoutRule = /\.tbar-help-flyout\s*\{[^}]*\}/.exec(appCss)?.[0] ?? '';
   assert.match(flyoutRule, /width:\s*max-content\s*;/, 'Help flyout must size to its longest label');
   assert.doesNotMatch(flyoutRule, /max-width\s*:/, 'Help flyout must not cap its width');
+});
+
+
+test('Copy diagnostic info shares one builder across About and both Help menus', () => {
+  for (const rel of ['src/about/index.html', 'src/tray/menu.html', 'src/main/index.html']) {
+    assert.ok(read(rel).includes('<script src="../shared/diagnostics.js"></script>'),
+      `${rel} must load the shared diagnostics script`);
+  }
+  const shared = read('src/shared/diagnostics.js');
+  for (const fragment of [
+    'window.ccDiagnostics = { build, copy };',
+    '### CyberClock Diagnostic Information',
+    'navigator.clipboard.writeText(text)',
+  ]) {
+    assert.ok(shared.includes(fragment), `diagnostics.js missing "${fragment}"`);
+  }
+  assert.ok(aboutJs.includes('window.ccDiagnostics.copy()'),
+    'About must use the shared diagnostics builder');
+  assert.ok(!aboutJs.includes('### CyberClock Diagnostic Information'),
+    'About must not duplicate the diagnostic report lines');
 });

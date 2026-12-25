@@ -352,11 +352,6 @@
     .tbar-help-flyout.is-flipped {
         animation-name: tbar-help-in-flip;
     }
-    /* Measurement states skip the entrance animation so geometry reads
-       stay stable while the panel is open. */
-    .tbar-help-flyout.is-settled {
-        animation: none;
-    }
     @keyframes tbar-help-in-flip {
         from {
             opacity: 0;

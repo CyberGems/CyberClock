@@ -372,6 +372,7 @@ const HELP_ORDER = [
   'faq',
   'changelog',
   'report-issue',
+  'copy-diagnostic-info',
   'sep',
   'github-star',
   'website',
@@ -391,6 +392,7 @@ const HELP_KEYS = {
   faq: 'tray.faq',
   changelog: 'tray.changelog',
   'report-issue': 'tray.reportIssue',
+  'copy-diagnostic-info': 'about.linkDiag',
   'github-star': 'github.star',
   website: 'tray.homepage',
   donate: 'tray.donate',
@@ -641,6 +643,7 @@ const MORE_HELP_ORDER = [
   'faq',
   'changelog',
   'report_issue',
+  'copy_diagnostic_info',
   'sep',
   'github-star',
   'website',
@@ -659,6 +662,7 @@ const MORE_HELP_KEYS = {
   faq: 'tray.faq',
   changelog: 'tray.changelog',
   report_issue: 'tray.reportIssue',
+  copy_diagnostic_info: 'about.linkDiag',
   'github-star': 'github.star',
   website: 'tray.homepage',
   pin_tray_icon: 'tray.pinTrayIcon',
@@ -686,77 +690,30 @@ async function checkMainHelpLayout(origin) {
         }
       }, 50);
     })`);
-    const result = await page.session.evaluate(`(() => {
+    const result = await page.session.evaluate(`(async () => {
       const order = ${JSON.stringify(MORE_HELP_ORDER)};
       const keys = ${JSON.stringify(MORE_HELP_KEYS)};
       const languages = ${JSON.stringify(LANGUAGES)};
       const menu = document.getElementById('tbar-more-menu');
       const help = document.getElementById('tbar-help-menu');
+      const moreBtn = document.getElementById('tbar-btn-more');
       const helpBtn = menu.querySelector('[data-action="help"]');
-      menu.hidden = false;
-      help.hidden = false;
-      help.classList.add('is-settled');
+      // Drive the real click handlers rather than re-implementing placement
+      // in the probe, and finish the entrance animation before reading rects.
+      const settleFlyout = async () => {
+        for (const anim of help.getAnimations()) {
+          try { anim.finish(); } catch {}
+        }
+        await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+      };
+      if (menu.hidden) moreBtn.click();
       const out = [];
-      // The flyout is fixed-position and sized by its longest label, so the
-      // probe places it beside the Help row the way openHelpFlyout does
-      // instead of leaving it at the viewport origin.
-      // The app closes the flyout on a 220ms timer when the pointer leaves
-      // or focus leaves the panel. Disarm those timers while measuring, or
-      // the probe reads the panel after the timer has reverted it.
-      const realSetTimeout = window.setTimeout;
-      const realClearTimeout = window.clearTimeout;
-      const armed = [];
-      window.setTimeout = (fn, delay) => {
-        if (typeof delay === 'number' && delay >= 100 && delay <= 300) {
-          armed.push(() => { try { fn(); } catch {} });
-          return 0;
-        }
-        return realSetTimeout(fn, delay, ...Array.from(arguments).slice(2));
-      };
-      window.clearTimeout = () => {};
-      const placeFlyout = () => {
-        const gap = 6;
-        const margin = 8;
-        // Place from the measured rect, never from a width guess: the
-        // panel's width is read back after it is placed, so the flipped
-        // branch keeps its 6px gap even when a language switch reflows it.
-        help.style.left = '8px';
-        help.style.top = helpBtn.getBoundingClientRect().top + 'px';
-        help.style.maxHeight = 'calc(100vh - ' + (helpBtn.getBoundingClientRect().top + margin) + 'px)';
-        help.style.overflowY = 'auto';
-        void help.offsetWidth;
-        const btnRect = helpBtn.getBoundingClientRect();
-        const width = help.offsetWidth;
-        const spaceRight = window.innerWidth - btnRect.right - gap - margin;
-        const spaceLeft = btnRect.left - gap - margin;
-        if (spaceRight >= width) {
-          help.style.left = (btnRect.right + gap) + 'px';
-        } else if (spaceLeft >= width) {
-          help.style.left = (btnRect.left - gap - width) + 'px';
-        } else if (spaceLeft > spaceRight) {
-          help.style.left = Math.max(margin, btnRect.left - gap - width) + 'px';
-        } else {
-          help.style.left = Math.max(margin, window.innerWidth - width - margin) + 'px';
-        }
-      };
-      placeFlyout();
       for (const code of languages) {
         window.ccI18n.setLang(code);
         window.ccI18n.apply(document);
-        void menu.offsetWidth;
-        placeFlyout();
-        const computed = window.getComputedStyle(help);
-        const diag = {
-          innerWidth: window.innerWidth,
-          styleLeft: help.style.left,
-          computedPosition: computed.position,
-          computedLeft: computed.left,
-          computedTransform: computed.transform,
-          settled: help.classList.contains('is-settled'),
-          btnLeft: Math.round(helpBtn.getBoundingClientRect().left),
-          btnRight: Math.round(helpBtn.getBoundingClientRect().right),
-          width: help.offsetWidth,
-        };
+        if (!help.hidden) helpBtn.click();
+        helpBtn.click();
+        await settleFlyout();
         const nodes = [...help.children];
         const actions = nodes.map((el) => (el.classList.contains('tbar-more-divider') ? 'sep' : el.dataset.action));
         const rows = [...help.querySelectorAll('.tbar-more-item')];
@@ -787,16 +744,15 @@ async function checkMainHelpLayout(origin) {
         // the same 1px tolerance as the top alignment below.
         const besideRight = Math.abs(helpRect.left - (btnRect.right + 6)) <= 1;
         const besideLeft = Math.abs(helpRect.right - (btnRect.left - 6)) <= 1;
+        if (help.hidden) problems.push('flyout closed after Help click');
+        if (helpBtn.getAttribute('aria-expanded') !== 'true') problems.push('Help aria-expanded is not true');
         if (!besideRight && !besideLeft) {
-          problems.push('flyout not 6px beside Help row (help ' + Math.round(helpRect.left) + '-' + Math.round(helpRect.right)
-            + ', btn ' + Math.round(btnRect.left) + '-' + Math.round(btnRect.right)
-            + ', styleLeft=' + diag.styleLeft + ', innerWidth=' + diag.innerWidth
-            + ', pos=' + diag.computedPosition + ', compLeft=' + diag.computedLeft
-            + ', transform=' + diag.computedTransform + ', settled=' + diag.settled
-            + ', btnLeft=' + diag.btnLeft + ', btnRight=' + diag.btnRight + ', width=' + diag.width + ')');
+          problems.push('flyout not 6px beside Help row (help ' + helpRect.left.toFixed(2) + '-' + helpRect.right.toFixed(2)
+            + ', btn ' + btnRect.left.toFixed(2) + '-' + btnRect.right.toFixed(2) + ')');
         }
         if (Math.abs(helpRect.top - btnRect.top) > 1) problems.push('flyout not aligned with Help row');
-        if (helpRect.right > window.innerWidth + 0.5 || helpRect.left < -0.5) {
+        if (helpRect.right > window.innerWidth + 0.5 || helpRect.left < -0.5
+          || helpRect.bottom > window.innerHeight + 0.5 || helpRect.top < -0.5) {
           problems.push('flyout outside viewport');
         }
         for (const row of rows) {
@@ -806,10 +762,10 @@ async function checkMainHelpLayout(origin) {
         }
         out.push({ code, labels, problems, menuWidth: Math.round(menuRect.width), flyoutWidth: Math.round(helpRect.width) });
       }
+      if (!help.hidden) helpBtn.click();
+      if (!menu.hidden) moreBtn.click();
       window.ccI18n.setLang('en');
       window.ccI18n.apply(document);
-      window.setTimeout = realSetTimeout;
-      window.clearTimeout = realClearTimeout;
       return out;
     })()`);
     for (const entry of result) {
