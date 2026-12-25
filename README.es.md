@@ -350,7 +350,7 @@ Después de editar `src/shared/locales/*.json`, ejecuta `npm run i18n:sync` ante
 
 - `TAURI_SIGNING_PRIVATE_KEY` y `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: firman los artefactos del actualizador y `latest.json`. Sin ellas, el empaquetado se detiene con "A public key has been found, but no private key".
 - `--startup`: bandera interna que escribe la entrada de inicio de Windows; es la que selecciona el Modo Mini al arrancar cuando esa opción está activa.
-- `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222`: solo en compilaciones de depuración; la usa `npm run tray:check:local`.
+- `CYBERCLOCK_TEST_WEBVIEW2_ARGS=--remote-debugging-port=9222` y `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222`: solo en compilaciones de depuración; las define `npm run tray:check:local` (`scripts/run-tray-check.ps1`) para que WebView2 abra el puerto de DevTools que usa `scripts/check-tray-rows.mjs`. El runner escribe sus logs en una carpeta temporal, no en la raíz del repositorio, y admite `-StopAfter` para detener la app al terminar.
 - Compilación para Microsoft Store: `npx tauri build --features msstore --config src-tauri/tauri.msstore.json` (ya documentada en `Cargo.toml`).
 
 ### 🎨 Temas y personalización
