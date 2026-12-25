@@ -443,13 +443,13 @@ async function runOnboardingFlow(port) {
     await session.evaluate(`
       (() => {
         const input = document.getElementById('s-search-input');
-        input.value = 'welcome guide';
+        input.value = 'quick setup';
         input.dispatchEvent(new Event('input', { bubbles: true }));
         return true;
       })()
     `);
     await session.waitFor(
-      "[...document.querySelectorAll('.s-search-result')].some((b) => /welcome guide/i.test(b.textContent || ''))",
+      "[...document.querySelectorAll('.s-search-result')].some((b) => /quick setup/i.test(b.textContent || ''))",
       10000,
     );
     await session.evaluate(`
