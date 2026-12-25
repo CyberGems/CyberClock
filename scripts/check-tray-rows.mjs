@@ -628,11 +628,11 @@ async function checkSurface({ host, label, open, fallbackUrl, expectedSuffix, pr
 }
 
 /**
- * Check the Help submenu inside the in-app More menu in every shipped language.
- *
+ * Check the Help flyout beside the in-app More menu in every shipped language.
  * Loads the main window page from the same dev origin, reveals the menu and
- * measures its real rows. The More menu has no width cap, so every localized
- * label must fit without clipping and without pushing rows outside the card.
+ * measures its real rows. The More menu and flyout have no width cap, so every
+ * localized label must fit without clipping and without pushing rows outside
+ * their card.
  */
 const MORE_HELP_ORDER = [
   'center_widgets',
@@ -690,19 +690,30 @@ async function checkMainHelpLayout(origin) {
         }
       }, 50);
     })`);
-    const result = await page.session.evaluate(`(() => {
+    const result = await page.session.evaluate(`(async () => {
       const order = ${JSON.stringify(MORE_HELP_ORDER)};
       const keys = ${JSON.stringify(MORE_HELP_KEYS)};
       const languages = ${JSON.stringify(LANGUAGES)};
       const menu = document.getElementById('tbar-more-menu');
       const help = document.getElementById('tbar-help-menu');
-      menu.hidden = false;
-      help.hidden = false;
+      const moreBtn = document.getElementById('tbar-btn-more');
+      const helpBtn = menu.querySelector('[data-action="help"]');
+      // Drive the real click handlers rather than re-implementing placement
+      // in the probe, and finish the entrance animation before reading rects.
+      const settleFlyout = async () => {
+        for (const anim of help.getAnimations()) {
+          try { anim.finish(); } catch {}
+        }
+        await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+      };
+      if (menu.hidden) moreBtn.click();
       const out = [];
       for (const code of languages) {
         window.ccI18n.setLang(code);
         window.ccI18n.apply(document);
-        void menu.offsetWidth;
+        if (!help.hidden) helpBtn.click();
+        helpBtn.click();
+        await settleFlyout();
         const nodes = [...help.children];
         const actions = nodes.map((el) => (el.classList.contains('tbar-more-divider') ? 'sep' : el.dataset.action));
         const rows = [...help.querySelectorAll('.tbar-more-item')];
@@ -723,14 +734,36 @@ async function checkMainHelpLayout(origin) {
           }
         }
         const menuRect = menu.getBoundingClientRect();
+        const helpRect = help.getBoundingClientRect();
+        const btnRect = helpBtn.getBoundingClientRect();
         if (menu.scrollWidth > menu.clientWidth + 1) problems.push('menu scroll overflow');
+        if (help.scrollWidth > help.clientWidth + 1) problems.push('flyout scroll overflow');
+        // The flyout sits beside the Help row, never inside the More menu.
+        if (menu.contains(help)) problems.push('flyout nested inside menu');
+        // getBoundingClientRect() reports sub-pixel floats, so compare with
+        // the same 1px tolerance as the top alignment below.
+        const besideRight = Math.abs(helpRect.left - (btnRect.right + 6)) <= 1;
+        const besideLeft = Math.abs(helpRect.right - (btnRect.left - 6)) <= 1;
+        if (help.hidden) problems.push('flyout closed after Help click');
+        if (helpBtn.getAttribute('aria-expanded') !== 'true') problems.push('Help aria-expanded is not true');
+        if (!besideRight && !besideLeft) {
+          problems.push('flyout not 6px beside Help row (help ' + helpRect.left.toFixed(2) + '-' + helpRect.right.toFixed(2)
+            + ', btn ' + btnRect.left.toFixed(2) + '-' + btnRect.right.toFixed(2) + ')');
+        }
+        if (Math.abs(helpRect.top - btnRect.top) > 1) problems.push('flyout not aligned with Help row');
+        if (helpRect.right > window.innerWidth + 0.5 || helpRect.left < -0.5
+          || helpRect.bottom > window.innerHeight + 0.5 || helpRect.top < -0.5) {
+          problems.push('flyout outside viewport');
+        }
         for (const row of rows) {
-          if (row.getBoundingClientRect().right > menuRect.right + 0.5) {
-            problems.push((row.dataset.action || '?') + ' row outside menu');
+          if (row.getBoundingClientRect().right > helpRect.right + 0.5) {
+            problems.push((row.dataset.action || '?') + ' row outside flyout');
           }
         }
-        out.push({ code, labels, problems, menuWidth: Math.round(menuRect.width) });
+        out.push({ code, labels, problems, menuWidth: Math.round(menuRect.width), flyoutWidth: Math.round(helpRect.width) });
       }
+      if (!help.hidden) helpBtn.click();
+      if (!menu.hidden) moreBtn.click();
       window.ccI18n.setLang('en');
       window.ccI18n.apply(document);
       return out;
@@ -741,7 +774,7 @@ async function checkMainHelpLayout(origin) {
         failed += 1;
       } else {
         console.log(
-          `MORE HELP PASS ${entry.code} (menu ${entry.menuWidth}px): ${entry.labels.join(' | ')}`,
+          `MORE HELP PASS ${entry.code} (menu ${entry.menuWidth}px, flyout ${entry.flyoutWidth}px): ${entry.labels.join(' | ')}`,
         );
       }
     }

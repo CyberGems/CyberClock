@@ -315,6 +315,65 @@
     .tbar-more-menu[hidden] {
         display: none !important;
     }
+    /* Help opens as a side flyout next to the Help row, like CyberNotes,
+       instead of expanding inline inside the More menu. It keeps the same
+       card chrome, grows to its longest localized label, and flips to the
+       left when the row sits too close to the right edge. */
+    .tbar-help-flyout {
+        position: fixed;
+        width: max-content;
+        min-width: 228px;
+        background: rgba(12, 16, 24, 0.95);
+        border: 1px solid rgba(var(--rgb-accent), 0.3);
+        border-radius: 8px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65), var(--glow-xs);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        z-index: 10001;
+        padding: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        animation: tbar-help-in 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .tbar-help-flyout[hidden] {
+        display: none !important;
+    }
+    @keyframes tbar-help-in {
+        from {
+            opacity: 0;
+            transform: translateX(6px) scale(0.96);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+        }
+    }
+    .tbar-help-flyout.is-flipped {
+        animation-name: tbar-help-in-flip;
+    }
+    @keyframes tbar-help-in-flip {
+        from {
+            opacity: 0;
+            transform: translateX(-6px) scale(0.96);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+        }
+    }
+    .tbar-help-flyout.keyboard-nav .tbar-more-item:not(:focus) {
+        background: transparent !important;
+        color: var(--text-md) !important;
+    }
+    .tbar-more-item.help-item [data-help-chevron] {
+        flex-shrink: 0;
+        margin-left: 4px;
+        transition: transform 0.15s ease;
+    }
+    .tbar-more-item.help-item[aria-expanded="true"] [data-help-chevron] {
+        transform: rotate(90deg);
+    }
     @keyframes tbar-menu-in {
         from {
             opacity: 0;
