@@ -750,7 +750,24 @@ async function checkMainHelpLayout(origin) {
           problems.push('flyout not 6px beside Help row (help ' + helpRect.left.toFixed(2) + '-' + helpRect.right.toFixed(2)
             + ', btn ' + btnRect.left.toFixed(2) + '-' + btnRect.right.toFixed(2) + ')');
         }
-        if (Math.abs(helpRect.top - btnRect.top) > 1) problems.push('flyout not aligned with Help row');
+        // The flyout lives at body level, above .floating-nav in paint order.
+        if (help.parentElement !== document.body) problems.push('flyout not a direct child of body');
+        // Aligned with the row unless shifted up to clear the footer tab bar.
+        if (helpRect.top > btnRect.top + 1) problems.push('flyout pushed below Help row');
+        const footerNav = document.querySelector('.floating-nav');
+        const footerRect = footerNav && footerNav.getClientRects().length > 0 ? footerNav.getBoundingClientRect() : null;
+        if (footerRect && helpRect.bottom > footerRect.top - 4) {
+          problems.push('flyout too close to or behind footer nav (flyout bottom ' + helpRect.bottom.toFixed(2)
+            + ', footer top ' + footerRect.top.toFixed(2) + ')');
+        }
+        // Last row must be hit-testable and not covered by the footer bar.
+        const lastRow = rows[rows.length - 1];
+        if (lastRow) {
+          lastRow.scrollIntoView({ block: 'nearest' });
+          const lr = lastRow.getBoundingClientRect();
+          const hit = document.elementFromPoint(lr.left + lr.width / 2, lr.top + lr.height / 2);
+          if (!hit || !lastRow.contains(hit)) problems.push('last Help row is occluded');
+        }
         if (helpRect.right > window.innerWidth + 0.5 || helpRect.left < -0.5
           || helpRect.bottom > window.innerHeight + 0.5 || helpRect.top < -0.5) {
           problems.push('flyout outside viewport');

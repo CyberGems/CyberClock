@@ -145,6 +145,10 @@ test('in-app More Help flyout matches the tray standard, with Donate only at the
     'Help rows live outside the More menu, in their own flyout panel');
   assert.ok(mainHtml.indexOf('id="tbar-help-menu"') > mainHtml.indexOf('id="tbar-more-menu"'),
     'the Help flyout is a sibling after the More menu, not nested inside it');
+  // Lives directly under <body>, after the .app root: outside .tbar (z-index 20)
+  // so .floating-nav (z-index 50) can never paint above it.
+  assert.ok(mainHtml.indexOf('id="tbar-help-menu"') > mainHtml.lastIndexOf('id="onb-finish"'),
+    'the Help flyout lives outside the app shell and titlebar stacking context');
   assert.match(helpBlock, /class="tbar-help-flyout"/, 'the Help panel is a flyout, not an inline accordion section');
 });
 
@@ -156,6 +160,10 @@ test('Help flyout opens beside the Help row, flips at the edge and closes with t
     'function scheduleHelpFlyoutClose()',
     'const spaceRight = window.innerWidth - rect.right - gap - margin',
     'const spaceLeft = rect.left - gap - margin',
+    'const footerNav = document.querySelector(".floating-nav");',
+    'footerNav.getBoundingClientRect().top - margin',
+    'const maxTop = Math.max(margin, bottomLimit - naturalHeight);',
+    'const maxHeightPx = Math.max(margin, bottomLimit - top);',
     'tbarHelpBtn.addEventListener("mouseenter", () => scheduleHelpFlyoutOpen(false))',
     'tbarHelpBtn.addEventListener("mouseleave", scheduleHelpFlyoutClose)',
     'tbarHelpMenu.addEventListener("mouseenter", clearHelpFlyoutTimer)',
