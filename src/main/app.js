@@ -9838,10 +9838,12 @@
         const rect = trigger.getBoundingClientRect();
         const gap = 6;
         const margin = 8;
-        // Measure the flyout while it is visible to size against it.
+        // Measure the flyout at natural size (no leftover max-height cap).
         const wasHidden = tbarHelpMenu.hidden;
+        tbarHelpMenu.style.removeProperty("max-height");
         if (wasHidden) tbarHelpMenu.hidden = false;
         const width = tbarHelpMenu.offsetWidth;
+        const naturalHeight = tbarHelpMenu.offsetHeight;
         if (wasHidden) tbarHelpMenu.hidden = true;
         const spaceRight = window.innerWidth - rect.right - gap - margin;
         const spaceLeft = rect.left - gap - margin;
@@ -9857,11 +9859,22 @@
             flipped = spaceLeft > spaceRight;
             left = flipped ? Math.max(margin, rect.left - gap - width) : Math.max(margin, window.innerWidth - width - margin);
         }
-        const top = Math.max(margin, Math.min(rect.top, window.innerHeight - margin));
+        // Reserve the footer tab bar band so the flyout ends above it instead
+        // of sliding behind it. Shift up to fit first; only scroll internally
+        // if the window itself is too short for the whole panel.
+        const footerNav = document.querySelector(".floating-nav");
+        const footerVisible = footerNav && footerNav.getClientRects().length > 0
+            && getComputedStyle(footerNav).visibility !== "hidden";
+        const bottomLimit = footerVisible
+            ? Math.max(margin * 2, Math.min(window.innerHeight - margin, footerNav.getBoundingClientRect().top - margin))
+            : window.innerHeight - margin;
+        const maxTop = Math.max(margin, bottomLimit - naturalHeight);
+        const top = Math.min(Math.max(margin, rect.top), maxTop);
+        const maxHeightPx = Math.max(margin, bottomLimit - top);
         tbarHelpMenu.classList.toggle("is-flipped", flipped);
         tbarHelpMenu.style.left = `${left}px`;
         tbarHelpMenu.style.top = `${top}px`;
-        tbarHelpMenu.style.maxHeight = `calc(100vh - ${top + margin}px)`;
+        tbarHelpMenu.style.maxHeight = `${maxHeightPx}px`;
         tbarHelpMenu.style.overflowY = "auto";
         tbarHelpMenu.hidden = false;
         if (tbarHelpBtn) tbarHelpBtn.setAttribute("aria-expanded", "true");
