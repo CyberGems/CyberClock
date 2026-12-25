@@ -162,6 +162,16 @@ if (!cfg) {
 
 const problems = [];
 if (APP === 'CyberClock') {
+  // Local tray-row runner mirrors the CI builder hook and keeps wrapper/logs
+  // out of the repository root.
+  const trayRunner = fs.readFileSync('scripts/run-tray-check.ps1', 'utf8');
+  assert.ok(trayRunner.includes('$env:CYBERCLOCK_TEST_WEBVIEW2_ARGS = "--remote-debugging-port=$Port"'),
+    'run-tray-check.ps1 must set CYBERCLOCK_TEST_WEBVIEW2_ARGS for the debug builder hook');
+  assert.ok(trayRunner.includes('$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$Port"'),
+    'run-tray-check.ps1 must keep WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS aligned');
+  assert.ok(!trayRunner.includes("Set-Content -Path '") && !trayRunner.includes('Set-Content -Path dev'),
+    'run-tray-check.ps1 must not write wrapper scripts or logs into the repository root');
+
   const properties = {};
   const context = {
     window: {},

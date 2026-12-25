@@ -350,7 +350,7 @@ After editing `src/shared/locales/*.json`, run `npm run i18n:sync` before the gu
 
 - `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: sign the updater artifacts and `latest.json`. Without them the bundle step stops with "A public key has been found, but no private key".
 - `--startup`: internal flag written by the Windows Run entry; it is what selects Mini Mode at boot when that option is on.
-- `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222`: debug builds only; used by `npm run tray:check:local`.
+- `CYBERCLOCK_TEST_WEBVIEW2_ARGS=--remote-debugging-port=9222` and `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222`: debug builds only; both are set by `npm run tray:check:local` (`scripts/run-tray-check.ps1`) so WebView2 opens the DevTools port for `scripts/check-tray-rows.mjs`. The runner writes its logs to a temporary folder, not the repository root, and accepts `-StopAfter` to stop the app afterwards.
 - Microsoft Store build: `npx tauri build --features msstore --config src-tauri/tauri.msstore.json` (already documented in `Cargo.toml`).
 
 ### 🎨 Themes & Customization
