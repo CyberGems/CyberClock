@@ -422,6 +422,8 @@
     "settings.tab.backupDesc": "Exportar, importar, backups automáticos, armazenamento local e restauração de fábrica.",
     "settings.saved": "Salvo",
     "settings.close": "Fechar",
+    "settings.scope.fullOnly": "Afeta apenas o Modo completo.",
+    "settings.scope.miniOnly": "Afeta apenas o Modo Mini.",
     "settings.appearance.themeTitle": "Tom de destaque",
     "settings.appearance.themeDesc": "Define a cor de destaque usada na interface.",
     "settings.appearance.tint.cyan": "Ciano",

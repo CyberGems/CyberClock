@@ -2218,7 +2218,7 @@
                     mSel.appendChild(o);
                 }
             }
-            apSel.style.display = is12 ? '' : 'none';
+            apSel.hidden = !is12;
         });
     }
     function setAlarmSchedTime(prefix, hhmm) {
@@ -2276,7 +2276,7 @@
                     mSel.appendChild(o);
                 }
             }
-            if (apSel) apSel.style.display = is12 ? '' : 'none';
+            if (apSel) apSel.hidden = !is12;
         });
     }
 
@@ -2554,7 +2554,7 @@
         const clockAutoCycleEl = document.getElementById("s-clock-auto-cycle");
         if (clockAutoCycleEl) clockAutoCycleEl.checked = s.clockAutoCycle === true;
         const clockAutoCycleSub = document.getElementById("s-clock-auto-cycle-sub");
-        if (clockAutoCycleSub) clockAutoCycleSub.style.display = s.clockAutoCycle ? "flex" : "none";
+        if (clockAutoCycleSub) clockAutoCycleSub.hidden = !s.clockAutoCycle;
         const clockAutoCycleIntervalEl = document.getElementById("s-clock-auto-cycle-interval");
         if (clockAutoCycleIntervalEl) clockAutoCycleIntervalEl.value = String(s.clockAutoCycleInterval || 15);
         const clockAutoCycleModeEl = document.getElementById("s-clock-auto-cycle-mode");
@@ -2620,7 +2620,7 @@
         const widgetHintsEl = document.getElementById("s-widget-hints");
         if (widgetHintsEl) widgetHintsEl.checked = s.showWidgetHints !== false;
         const suMiniRow = document.getElementById("s-startup-mini-row");
-        if (suMiniRow) suMiniRow.style.display = (s.startWithWindows !== false) ? "flex" : "none";
+        if (suMiniRow) suMiniRow.hidden = s.startWithWindows === false;
         const suMiniEl = document.getElementById("s-startup-mini");
         if (suMiniEl) suMiniEl.checked = s.startInMiniMode !== false;
         const audioMuteEl = document.getElementById("s-audio-mute");
@@ -2740,7 +2740,7 @@
         const vQuietEn = document.getElementById("s-voice-quiet-en");
         if (vQuietEn) vQuietEn.checked = !!va.quietHoursEnabled;
         const vQuietRow = document.getElementById("s-voice-quiet-row");
-        if (vQuietRow) vQuietRow.style.display = va.quietHoursEnabled ? "" : "none";
+        if (vQuietRow) vQuietRow.hidden = !va.quietHoursEnabled;
         buildVoiceQuietTimeOptions();
         setVoiceQuietTime("start", va.quietHoursStart || "22:00");
         setVoiceQuietTime("end", va.quietHoursEnd || "08:00");
@@ -2885,7 +2885,7 @@
         const miniAutoCycleEl = document.getElementById("s-mini-auto-cycle");
         if (miniAutoCycleEl) miniAutoCycleEl.checked = s.miniAutoCycle === true;
         const miniAutoCycleSub = document.getElementById("s-mini-auto-cycle-sub");
-        if (miniAutoCycleSub) miniAutoCycleSub.style.display = s.miniAutoCycle ? "flex" : "none";
+        if (miniAutoCycleSub) miniAutoCycleSub.hidden = !s.miniAutoCycle;
         const miniAutoCycleIntervalEl = document.getElementById("s-mini-auto-cycle-interval");
         if (miniAutoCycleIntervalEl) miniAutoCycleIntervalEl.value = String(s.miniAutoCycleInterval || 15);
         const miniAutoCycleModeEl = document.getElementById("s-mini-auto-cycle-mode");
@@ -2902,10 +2902,10 @@
         if (!lbl) return;
         const name = document.getElementById(`s-${which}-fname`);
         if (p) {
-            lbl.style.display = "flex";
+            lbl.hidden = false;
             name.textContent = p.split(/[/\\]/).pop();
         } else {
-            lbl.style.display = "none";
+            lbl.hidden = true;
         }
     }
 
@@ -7881,19 +7881,18 @@
 
                 card.innerHTML = `
                   <span class="s-row-ico" data-ico="monitor"></span>
-                  <div style="flex:1;min-width:0;">
-                    <div style="font-family:var(--font-ui);font-size:13px;font-weight:500;
-                      letter-spacing:.1px;color:var(--text-hi);margin-bottom:3px;">
+                  <div class="s-screen-main">
+                    <div class="s-screen-name">
                       ${s.label}
-                      ${s.primary ? `<span style="font-size:9px;font-weight:600;background:var(--accent-dim);border:1px solid var(--border-bright);color:var(--accent-a);border-radius:4px;padding:1px 6px;margin-left:6px;">${primaryText}</span>` : ""}
-                      ${s.current ? `<span style="font-size:9px;font-weight:600;background:rgba(var(--rgb-accent),.2);border:1px solid var(--border-active);color:var(--accent-a);border-radius:4px;padding:1px 4px;margin-left:4px;">${activeText}</span>` : ""}
+                      ${s.primary ? `<span class="s-screen-badge">${primaryText}</span>` : ""}
+                      ${s.current ? `<span class="s-screen-badge is-active">${activeText}</span>` : ""}
                     </div>
-                    <div style="font-family:var(--font-ui);font-size:12px;color:var(--text-md);">
+                    <div class="s-screen-meta">
                       ${s.width} × ${s.height} px  &nbsp;·&nbsp;
                       pos (${s.x}, ${s.y})
                     </div>
                   </div>
-                  ${s.current ? `<span style="font-family:var(--font-mono);font-size:9px;letter-spacing:.5px;color:var(--accent-a);">${inUseText}</span>` : ""}
+                  ${s.current ? `<span class="s-screen-inuse">${inUseText}</span>` : ""}
                 `;
                 if (!s.current) {
                     // The whole card selects this display.
@@ -8186,7 +8185,7 @@
             const val = e.target.checked;
             cfg.clockAutoCycle = val;
             const sub = document.getElementById("s-clock-auto-cycle-sub");
-            if (sub) sub.style.display = val ? "flex" : "none";
+            if (sub) sub.hidden = !val;
             window.cc.saveSettings({ clockAutoCycle: val });
             setupClockAutoCycle();
         });
@@ -8227,7 +8226,7 @@
     function refreshClockNameRestoreBtn() {
         if (!sClockName || !sClockNameRestore) return;
         const changed = (sClockName.value || "").trim() !== CLOCK_NAME_DEFAULT;
-        sClockNameRestore.style.display = changed ? "" : "none";
+        sClockNameRestore.hidden = !changed;
     }
     if (sClockName) {
         sClockName.addEventListener("input", refreshClockNameRestoreBtn);
@@ -8261,7 +8260,7 @@
             nameInp.disabled = !isShown;
         }
         if (restoreBtn && !isShown) {
-            restoreBtn.style.display = "none";
+            restoreBtn.hidden = true;
         } else if (typeof refreshClockNameRestoreBtn === "function") {
             refreshClockNameRestoreBtn();
         }
@@ -8406,7 +8405,7 @@
             const val = e.target.checked;
             cfg.miniAutoCycle = val;
             const sub = document.getElementById("s-mini-auto-cycle-sub");
-            if (sub) sub.style.display = val ? "flex" : "none";
+            if (sub) sub.hidden = !val;
             window.cc.saveSettings({ miniAutoCycle: val });
         });
     }
@@ -8543,7 +8542,7 @@
         .addEventListener("change", (e) => {
             const checked = e.target.checked;
             window.cc.setStartup(checked);
-            document.getElementById("s-startup-mini-row").style.display = checked ? "flex" : "none";
+            document.getElementById("s-startup-mini-row").hidden = !checked;
             window.cc.saveSettings({
                 startWithWindows: checked,
             });
@@ -8553,7 +8552,7 @@
         window.cc.saveSettings({ autoUpdate: e.target.checked });
     });
     window.cc.isMsStore().then((isStore) => {
-        if (!isStore) document.getElementById("s-update-notifications-row").style.display = "";
+        if (!isStore) document.getElementById("s-update-notifications-row").hidden = false;
     }).catch(console.error);
 
     const sTooltips = document.getElementById("s-tooltips");
@@ -9046,7 +9045,7 @@
             sBtnSyncTime.disabled = true;
             const statusEl = document.getElementById("s-timesync-run-status");
             if (statusEl) {
-                statusEl.style.display = "inline-block";
+                statusEl.hidden = false;
                 statusEl.className = "s-status-badge warning";
                 statusEl.textContent = window.ccI18n.t("settings.general.timeSyncing");
             }
@@ -9060,14 +9059,14 @@
                     if (statusEl) {
                         statusEl.className = "s-status-badge active";
                         statusEl.textContent = window.ccI18n.t("settings.general.timeSyncSuccess");
-                        setTimeout(() => { statusEl.style.display = "none"; }, 4000);
+                        setTimeout(() => { statusEl.hidden = true; }, 4000);
                     }
                 }
             } catch (e) {
                 if (statusEl) {
                     statusEl.className = "s-status-badge warning";
                     statusEl.textContent = window.ccI18n.t("settings.general.timeSyncError");
-                    setTimeout(() => { statusEl.style.display = "none"; }, 4000);
+                    setTimeout(() => { statusEl.hidden = true; }, 4000);
                 }
             } finally {
                 sBtnSyncTime.disabled = false;
@@ -9204,7 +9203,7 @@
         wrap.replaceChildren();
         if (!items.length) {
             const empty = document.createElement("small");
-            empty.style.color = "var(--text-lo)";
+            empty.className = "s-backup-empty";
             empty.textContent = window.ccI18n.t("settings.backup.autoEmpty");
             wrap.appendChild(empty);
             return;
@@ -9212,10 +9211,9 @@
         const restoreText = window.ccI18n.t("settings.backup.autoRestore");
         items.forEach((it) => {
             const row = document.createElement("div");
-            row.style.cssText = "display:flex;align-items:center;gap:10px;padding:4px 0;";
+            row.className = "s-backup-row";
             const nm = document.createElement("span");
-            nm.style.cssText =
-                "font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-md);flex:1;";
+            nm.className = "s-backup-name";
             const kb = Math.max(1, Math.round((it.size || 0) / 1024));
             nm.textContent = `${autoBackupFriendlyName(it.name)}  ·  ${kb} KB`;
             row.append(nm);
@@ -9224,12 +9222,7 @@
             // which is which instead of leaving it to the extension.
             const carriesSounds = /\.zip$/i.test(it.name);
             const badge = document.createElement("span");
-            badge.style.cssText =
-                "font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.4px;" +
-                "padding:1px 6px;border-radius:4px;white-space:nowrap;" +
-                (carriesSounds
-                    ? "color:var(--accent-a);border:1px solid var(--border-active);"
-                    : "color:var(--text-lo);border:1px solid var(--border);");
+            badge.className = carriesSounds ? "s-backup-badge is-zip" : "s-backup-badge";
             badge.textContent = window.ccI18n.t(
                 carriesSounds ? "settings.backup.badgeZip" : "settings.backup.badgeJson",
             );
@@ -9329,16 +9322,18 @@
     const voiceMaster = document.getElementById("s-voice-en");
     chimeMaster.addEventListener("change", () => {
         const enabled = chimeMaster.checked;
+        const patch = enabled
+            ? { hourlyChimesEnabled: true, voiceAnnouncer: { enabled: false } }
+            : { hourlyChimesEnabled: false };
         if (enabled) {
             voiceMaster.checked = false;
-            if (!document.querySelector('input[name="s-chime-interval"]:checked')) {
+            if (!document.querySelector('.s-chime-interval:checked')) {
                 document.getElementById("s-full-en").checked = true;
+                patch.alarmFullHour = { enabled: true };
             }
         }
         updateChimeStatesUI();
-        window.cc.saveSettings(enabled
-            ? { hourlyChimesEnabled: true, voiceAnnouncer: { enabled: false } }
-            : { hourlyChimesEnabled: false });
+        window.cc.saveSettings(patch);
     });
     voiceMaster.addEventListener("change", () => {
         const enabled = voiceMaster.checked;
@@ -9355,9 +9350,15 @@
         "s-quart-en": "alarmQuarterHour"
     };
     for (const [id, setting] of Object.entries(chimeIntervals)) {
-        document.getElementById(id).addEventListener("change", () => {
+        document.getElementById(id).addEventListener("change", (e) => {
+            const enabled = e.target.checked;
+            for (const [otherId, otherSetting] of Object.entries(chimeIntervals)) {
+                if (otherSetting === setting) continue;
+                const other = document.getElementById(otherId);
+                if (other) other.checked = false;
+            }
             const patch = Object.fromEntries(Object.values(chimeIntervals).map(key => [
-                key, { enabled: key === setting }
+                key, { enabled: key === setting && enabled }
             ]));
             updateChimeStatesUI();
             window.cc.saveSettings(patch);
@@ -9549,7 +9550,7 @@
     if (sVoiceQuietEn) {
         sVoiceQuietEn.addEventListener("change", (e) => {
             const row = document.getElementById("s-voice-quiet-row");
-            if (row) row.style.display = e.target.checked ? "" : "none";
+            if (row) row.hidden = !e.target.checked;
             window.cc.saveSettings({ voiceAnnouncer: { quietHoursEnabled: e.target.checked } });
         });
     }

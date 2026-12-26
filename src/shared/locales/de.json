@@ -422,6 +422,8 @@
     "settings.tab.backupDesc": "Export, Import, automatische Sicherungen, lokaler Speicher und Zurücksetzen.",
     "settings.saved": "Gespeichert",
     "settings.close": "Schließen",
+    "settings.scope.fullOnly": "Betrifft nur den Vollmodus.",
+    "settings.scope.miniOnly": "Betrifft nur den Mini-Modus.",
     "settings.appearance.themeTitle": "Akzentfarbe",
     "settings.appearance.themeDesc": "Legt die Akzentfarbe fest, die in der gesamten Oberfläche verwendet wird.",
     "settings.appearance.tint.cyan": "Cyan",

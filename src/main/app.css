@@ -6661,43 +6661,8 @@
         45% { transform: scale(1.15); }
         100% { transform: scale(1); box-shadow: 0 0 0 6px rgba(var(--rgb-accent), 0); }
     }
-    .s-nav-close-row {
-        border-top: 1px solid var(--border);
-        padding-top: 12px;
-    }
-    .s-nav-close {
-        width: 100%;
-        min-height: 40px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        font-family: var(--font-ui);
-        font-weight: 500;
-        font-size: calc(14px * var(--ui-scale));
-        line-height: 1.25;
-        padding: 9px 16px;
-        border-radius: 10px;
-        border: 1px solid var(--border);
-        background: var(--accent-dim);
-        color: var(--text-md);
-        cursor: pointer;
-        transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
-    }
-    .s-nav-close:hover {
-        color: var(--text-hi);
-        background: rgba(var(--rgb-accent), 0.12);
-        border-color: var(--border-bright);
-    }
-    .s-nav-close:active { transform: scale(0.97); }
-    .s-nav-close .btn-kbd {
-        margin-left: 0;
-        border-color: var(--border);
-        background: var(--bg-04);
-    }
     @media (prefers-reduced-motion: reduce) {
-        .s-autosave-pill, .s-autosave-pill.is-hidden,
-        .s-nav-close, .s-nav-close:active { transition: none; transform: none; }
+        .s-autosave-pill, .s-autosave-pill.is-hidden { transition: none; transform: none; }
         .s-autosave-pill.is-saved .s-autosave-dot { animation: none; }
     }
 
@@ -6750,6 +6715,21 @@
             0 14px 28px rgba(0, 0, 0, 0.11),
             inset 0 1px 0 rgba(255, 255, 255, 0.018);
     }
+    .s-sec [hidden] {
+        display: none !important;
+    }
+    /* Tab intro sits above the section cards without a card of its own. */
+    .s-sec.s-tab-intro {
+        background: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 0;
+        margin-bottom: 22px;
+    }
+    .s-tab-intro .s-page-t {
+        margin-bottom: 6px;
+    }
     /* Page title: one per settings tab, above the section kickers. */
     .s-page-t {
         font-family: "Space Grotesk", system-ui, sans-serif;
@@ -6758,6 +6738,11 @@
         letter-spacing: 0.12em;
         color: var(--accent-a);
         margin: 0 0 4px;
+    }
+    .s-page-t:focus-visible {
+        outline: 2px solid var(--accent-a);
+        outline-offset: 4px;
+        border-radius: 4px;
     }
     /* Section kicker: uppercase by style, so catalogs keep sentence case. */
     .s-sec-t {
@@ -6922,6 +6907,25 @@
         accent-color: var(--accent-a);
         cursor: pointer;
     }
+    .s-row.s-chime-row {
+        align-items: flex-start;
+    }
+    .s-chime-row .s-row-ico {
+        margin-top: 2px;
+    }
+    .s-sound-ctrls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+        flex-wrap: wrap;
+    }
+    .s-row.s-row-indent {
+        padding-left: 20px;
+    }
+    .s-screens {
+        margin-top: 12px;
+    }
     .sched-time select {
         flex: none;
         text-align: center;
@@ -6962,11 +6966,60 @@
         border-color: var(--border-bright);
         box-shadow: var(--glow-sm);
     }
+    .s-screen-main {
+        flex: 1;
+        min-width: 0;
+    }
+    .s-screen-name {
+        font-family: var(--font-ui);
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0.1px;
+        color: var(--text-hi);
+        margin-bottom: 3px;
+    }
+    .s-screen-badge {
+        font-size: 9px;
+        font-weight: 600;
+        background: var(--accent-dim);
+        border: 1px solid var(--border-bright);
+        color: var(--accent-a);
+        border-radius: 4px;
+        padding: 1px 6px;
+        margin-left: 6px;
+    }
+    .s-screen-badge.is-active {
+        background: rgba(var(--rgb-accent), 0.2);
+        border-color: var(--border-active);
+        padding: 1px 4px;
+        margin-left: 4px;
+    }
+    .s-screen-meta {
+        font-family: var(--font-ui);
+        font-size: 12px;
+        color: var(--text-md);
+    }
+    .s-screen-inuse {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        letter-spacing: 0.5px;
+        color: var(--accent-a);
+    }
     .s-hotkey-input {
+        width: 150px;
+        text-align: center;
         font-family: var(--font-ui);
         font-size: calc(12.5px * var(--ui-scale));
         letter-spacing: 0.3px;
         cursor: pointer;
+    }
+    .s-hotkey-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    .s-abtn.s-hotkey-btn {
+        padding: 9px 11px;
     }
     .s-hotkey-input.is-empty {
         color: var(--text-lo);
@@ -7115,6 +7168,11 @@
     }
     .s-sec-d.is-spaced {
         margin-bottom: 14px;
+    }
+    .s-sec-d.s-scope-note {
+        margin-top: 6px;
+        color: var(--accent-b);
+        font-weight: 500;
     }
 
     /* Accent tint swatches: the ten tints in one row. */
@@ -7324,16 +7382,6 @@
         align-items: center;
         gap: 6px;
     }
-    .s-alarm-row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 10px;
-        flex-wrap: wrap;
-    }
-    .s-alarm-row:last-child {
-        margin-bottom: 0;
-    }
     .s-alarm-lbl {
         font-family: var(--font-ui);
         font-size: calc(12.5px * var(--ui-scale));
@@ -7388,6 +7436,9 @@
     }
     .s-abtn:active {
         transform: translateY(0);
+    }
+    .s-abtn.s-abtn-compact {
+        padding: 7px 12px;
     }
     .s-abtn.danger {
         background: var(--danger-dim);
@@ -7464,6 +7515,10 @@
     }
     .s-vol-control input[type="range"] {
         min-inline-size: 0;
+    }
+    .s-vol-row.s-vol-inline {
+        flex: 1;
+        max-width: 200px;
     }
     .s-vol-val {
         font-family: var(--font-mono);
@@ -7563,6 +7618,98 @@
         padding: 1px 6px;
         margin-left: 6px;
         letter-spacing: 0.8px;
+    }
+    .s-mini-layout-row {
+        gap: 8px;
+        padding: 6px 0;
+    }
+    .s-mini-layout-btn {
+        flex: 1;
+    }
+    .s-skin-row {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 0;
+    }
+    .s-mini-skin-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+        gap: 6px;
+        width: 100%;
+    }
+    .s-font-row {
+        gap: 8px;
+        padding: 6px 0;
+        align-items: center;
+    }
+    .s-font-row select {
+        flex: 1;
+        min-width: 0;
+    }
+    .s-font-style {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: 14px;
+    }
+    .s-backup-actions {
+        display: flex;
+        gap: 8px;
+    }
+    .s-backup-status {
+        color: var(--accent-a);
+    }
+    .s-backup-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    .s-backup-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 4px 0;
+    }
+    .s-backup-name {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--text-md);
+        flex: 1;
+    }
+    .s-backup-badge {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.4px;
+        padding: 1px 6px;
+        border-radius: 4px;
+        white-space: nowrap;
+        border: 1px solid var(--border);
+        color: var(--text-lo);
+    }
+    .s-backup-badge.is-zip {
+        color: var(--accent-a);
+        border-color: var(--border-active);
+    }
+    .s-backup-empty {
+        color: var(--text-lo);
+    }
+    .s-fmt:focus-visible,
+    .s-abtn:focus-visible,
+    .s-nav-btn:focus-visible {
+        outline: 2px solid var(--accent-a);
+        outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .s-modal,
+        .s-overlay {
+            transition: none;
+        }
+        .s-panel {
+            animation: none;
+        }
+        .s-inp:focus {
+            animation: none;
+        }
     }
 
     /* ── Premium Tooltips ── */

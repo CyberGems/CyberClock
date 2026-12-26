@@ -422,6 +422,8 @@
     "settings.tab.backupDesc": "Exportar, importar, respaldos automáticos, almacenamiento local y restablecimiento de fábrica.",
     "settings.saved": "Guardado",
     "settings.close": "Cerrar",
+    "settings.scope.fullOnly": "Solo afecta al Modo Full.",
+    "settings.scope.miniOnly": "Solo afecta al Modo Mini.",
     "settings.appearance.themeTitle": "Tinte de Acento",
     "settings.appearance.themeDesc": "Define el color de acento de la interfaz.",
     "settings.appearance.tint.cyan": "Cian",
