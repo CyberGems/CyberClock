@@ -422,6 +422,8 @@
     "settings.tab.backupDesc": "Esporta, importa, backup automatici, archiviazione locale e ripristino.",
     "settings.saved": "Salvato",
     "settings.close": "Chiudi",
+    "settings.scope.fullOnly": "Riguarda solo la modalità completa.",
+    "settings.scope.miniOnly": "Riguarda solo la modalità Mini.",
     "settings.appearance.themeTitle": "Tinta d'accento",
     "settings.appearance.themeDesc": "Definisce il colore d'accento usato nell'interfaccia.",
     "settings.appearance.tint.cyan": "Ciano",

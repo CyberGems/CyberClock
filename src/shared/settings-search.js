@@ -46,9 +46,9 @@
             for (const panel of root.querySelectorAll(".s-panel")) {
                 const tab = panel.id.replace(/^stab-/, "");
                 const tabLabel = root.querySelector(`[data-stab="${tab}"]`).textContent.trim();
-                const targets = Array.from(panel.querySelectorAll(".s-row, .s-alarm-row"));
+                const targets = Array.from(panel.querySelectorAll(".s-row"));
                 for (const section of panel.querySelectorAll(".s-sec")) {
-                    if (!section.querySelector(".s-row, .s-alarm-row")) targets.push(section);
+                    if (!section.querySelector(".s-row")) targets.push(section);
                 }
                 for (const target of targets) {
                     if (!available(target, panel)) continue;

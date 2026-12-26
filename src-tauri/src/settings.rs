@@ -846,8 +846,6 @@ fn normalize_hourly_audio(settings: &mut AppSettings) {
         settings.alarm_half_hour.enabled = false;
     } else if settings.alarm_half_hour.enabled {
         settings.alarm_full_hour.enabled = false;
-    } else if chimes_enabled {
-        settings.alarm_full_hour.enabled = true;
     }
 }
 
@@ -974,6 +972,36 @@ fn merge_json(base: &mut serde_json::Value, patch: serde_json::Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hourly_chime_normalization_keeps_one_interval_and_allows_none() {
+        let mut quarter = AppSettings::default();
+        quarter.alarm_full_hour.enabled = true;
+        quarter.alarm_half_hour.enabled = true;
+        quarter.alarm_quarter_hour.enabled = true;
+        normalize_hourly_audio(&mut quarter);
+        assert!(quarter.alarm_quarter_hour.enabled);
+        assert!(!quarter.alarm_full_hour.enabled);
+        assert!(!quarter.alarm_half_hour.enabled);
+
+        let mut half = AppSettings::default();
+        half.alarm_full_hour.enabled = true;
+        half.alarm_half_hour.enabled = true;
+        normalize_hourly_audio(&mut half);
+        assert!(!half.alarm_full_hour.enabled);
+        assert!(half.alarm_half_hour.enabled);
+
+        let mut none = AppSettings::default();
+        none.hourly_chimes_enabled = Some(true);
+        none.alarm_full_hour.enabled = false;
+        none.alarm_half_hour.enabled = false;
+        none.alarm_quarter_hour.enabled = false;
+        normalize_hourly_audio(&mut none);
+        assert_eq!(none.hourly_chimes_enabled, Some(true));
+        assert!(!none.alarm_full_hour.enabled);
+        assert!(!none.alarm_half_hour.enabled);
+        assert!(!none.alarm_quarter_hour.enabled);
+    }
 
     #[test]
     fn merge_updates_nested_objects_only_in_their_subtree() {

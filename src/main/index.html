@@ -990,11 +990,11 @@
 
         <!-- ═══ SETTINGS MODAL ════════════════════════════════════════ -->
         <div class="s-overlay" id="s-overlay" inert>
-            <div class="s-modal">
+            <div class="s-modal" role="dialog" aria-modal="true" aria-labelledby="s-settings-title">
                 <div class="s-tbar">
                     <div class="s-title">
                         <span data-ico="gear"></span>
-                        <span data-i18n="menu.settings">Settings</span>
+                        <span id="s-settings-title" data-i18n="menu.settings">Settings</span>
                     </div>
                     <button class="wmbtn close" id="s-close" type="button" data-tooltip="Close" data-tooltip-kbd="Esc" data-tooltip-dir="left" data-i18n-attr="data-tooltip:common.close, aria-label:common.closeEsc">
                         <span data-ico="x"></span>
@@ -1099,7 +1099,7 @@
                                                 <select class="sched-time-sel" id="s-alarm-sched-start-h" data-i18n-attr="aria-label:time.startHour"></select>
                                                 <span class="sched-time-sep">:</span>
                                                 <select class="sched-time-sel" id="s-alarm-sched-start-m" data-i18n-attr="aria-label:time.startMinute"></select>
-                                                <select class="sched-time-sel sched-time-ap" id="s-alarm-sched-start-ap" data-i18n-attr="aria-label:time.startPeriod" style="display:none">
+                                                <select class="sched-time-sel sched-time-ap" id="s-alarm-sched-start-ap" data-i18n-attr="aria-label:time.startPeriod" hidden>
                                                     <option value="AM">AM</option>
                                                     <option value="PM">PM</option>
                                                 </select>
@@ -1110,7 +1110,7 @@
                                                     <select class="sched-time-sel" id="s-alarm-sched-end-h" data-i18n-attr="aria-label:time.endHour"></select>
                                                     <span class="sched-time-sep">:</span>
                                                     <select class="sched-time-sel" id="s-alarm-sched-end-m" data-i18n-attr="aria-label:time.endMinute"></select>
-                                                    <select class="sched-time-sel sched-time-ap" id="s-alarm-sched-end-ap" data-i18n-attr="aria-label:time.endPeriod" style="display:none">
+                                                    <select class="sched-time-sel sched-time-ap" id="s-alarm-sched-end-ap" data-i18n-attr="aria-label:time.endPeriod" hidden>
                                                         <option value="AM">AM</option>
                                                         <option value="PM">PM</option>
                                                     </select>
@@ -1125,15 +1125,15 @@
                                 </div>
 
                                 <!-- Top of the hour row -->
-                                <div class="s-row" style="align-items: flex-start;">
-                                    <span class="s-row-ico" data-ico="bell" style="margin-top: 2px;"></span>
+                                <div class="s-row s-chime-row">
+                                    <span class="s-row-ico" data-ico="bell"></span>
                                     <div class="s-lbl">
                                         <div>
                                             <label for="s-full-en" data-i18n="settings.alarms.topOfHour">Top of the hour</label>
                                             <small class="s-suffix">(:00)</small>
                                         </div>
-                                        <div id="s-full-ctrls" style="display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
-                                            <select id="s-full-snd">
+                                        <div id="s-full-ctrls" class="s-sound-ctrls">
+                                            <select id="s-full-snd" data-i18n-attr="aria-label:settings.alarms.topOfHour">
                                                 <option value="chime-crystal" data-i18n="settings.alarms.sound.crystal">Crystal Bell</option>
                                                 <option value="chime-digital" selected data-i18n="settings.alarms.sound.digital">Soft Chime</option>
                                                 <option value="chime-neon" data-i18n="settings.alarms.sound.neon">Neon Arp</option>
@@ -1148,23 +1148,23 @@
                                                 <span data-ico="folder"></span> <span data-i18n="settings.alarms.custom">Custom…</span>
                                             </button>
                                         </div>
-                                        <div class="s-flbl" id="s-full-flbl" style="display: none">
+                                        <div class="s-flbl" id="s-full-flbl" hidden>
                                             <span id="s-full-fname"></span><button type="button" class="s-fclr" id="s-full-fclr" aria-label="Remove custom sound" data-i18n-attr="aria-label:alarms.tooltip.removeSound"><span data-ico="x"></span></button>
                                         </div>
                                     </div>
-                                    <input class="s-chime-interval" type="radio" name="s-chime-interval" id="s-full-en" />
+                                    <input class="s-chime-interval" type="checkbox" id="s-full-en" />
                                 </div>
 
                                 <!-- Half hour row -->
-                                <div class="s-row" style="align-items: flex-start;">
-                                    <span class="s-row-ico" data-ico="bell" style="margin-top: 2px;"></span>
+                                <div class="s-row s-chime-row">
+                                    <span class="s-row-ico" data-ico="bell"></span>
                                     <div class="s-lbl">
                                         <div>
                                             <label for="s-half-en" data-i18n="settings.alarms.halfHour">Half hour</label>
                                             <small class="s-suffix">(:00, :30)</small>
                                         </div>
-                                        <div id="s-half-ctrls" style="display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
-                                            <select id="s-half-snd">
+                                        <div id="s-half-ctrls" class="s-sound-ctrls">
+                                            <select id="s-half-snd" data-i18n-attr="aria-label:settings.alarms.halfHour">
                                                 <option value="chime-crystal" data-i18n="settings.alarms.sound.crystal">Crystal Bell</option>
                                                 <option value="chime-digital" data-i18n="settings.alarms.sound.digital">Soft Chime</option>
                                                 <option value="chime-neon" data-i18n="settings.alarms.sound.neon">Neon Arp</option>
@@ -1179,23 +1179,23 @@
                                                 <span data-ico="folder"></span> <span data-i18n="settings.alarms.custom">Custom…</span>
                                             </button>
                                         </div>
-                                        <div class="s-flbl" id="s-half-flbl" style="display: none">
+                                        <div class="s-flbl" id="s-half-flbl" hidden>
                                             <span id="s-half-fname"></span><button type="button" class="s-fclr" id="s-half-fclr" aria-label="Remove custom sound" data-i18n-attr="aria-label:alarms.tooltip.removeSound"><span data-ico="x"></span></button>
                                         </div>
                                     </div>
-                                    <input class="s-chime-interval" type="radio" name="s-chime-interval" id="s-half-en" />
+                                    <input class="s-chime-interval" type="checkbox" id="s-half-en" />
                                 </div>
 
                                 <!-- Quarter hour row -->
-                                <div class="s-row" style="align-items: flex-start;">
-                                    <span class="s-row-ico" data-ico="bell" style="margin-top: 2px;"></span>
+                                <div class="s-row s-chime-row">
+                                    <span class="s-row-ico" data-ico="bell"></span>
                                     <div class="s-lbl">
                                         <div>
                                             <label for="s-quart-en" data-i18n="settings.alarms.quarterHour">Quarter hour</label>
                                             <small class="s-suffix">(:00, :15, :30, :45)</small>
                                         </div>
-                                        <div id="s-quart-ctrls" style="display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
-                                            <select id="s-quart-snd">
+                                        <div id="s-quart-ctrls" class="s-sound-ctrls">
+                                            <select id="s-quart-snd" data-i18n-attr="aria-label:settings.alarms.quarterHour">
                                                 <option value="chime-crystal" data-i18n="settings.alarms.sound.crystal">Crystal Bell</option>
                                                 <option value="chime-digital" data-i18n="settings.alarms.sound.digital">Soft Chime</option>
                                                 <option value="chime-neon" data-i18n="settings.alarms.sound.neon">Neon Arp</option>
@@ -1210,11 +1210,11 @@
                                                 <span data-ico="folder"></span> <span data-i18n="settings.alarms.custom">Custom…</span>
                                             </button>
                                         </div>
-                                        <div class="s-flbl" id="s-quart-flbl" style="display: none">
+                                        <div class="s-flbl" id="s-quart-flbl" hidden>
                                             <span id="s-quart-fname"></span><button type="button" class="s-fclr" id="s-quart-fclr" aria-label="Remove custom sound" data-i18n-attr="aria-label:alarms.tooltip.removeSound"><span data-ico="x"></span></button>
                                         </div>
                                     </div>
-                                    <input class="s-chime-interval" type="radio" name="s-chime-interval" id="s-quart-en" />
+                                    <input class="s-chime-interval" type="checkbox" id="s-quart-en" />
                                 </div>
                             </div>
                         </div>
@@ -1242,7 +1242,7 @@
                                 <!-- Interval -->
                                 <div class="s-row">
                                     <span class="s-row-ico" data-ico="timer"></span>
-                                    <div class="s-lbl" data-i18n="voice.interval">Interval</div>
+                                    <label class="s-lbl" for="s-voice-interval" data-i18n="voice.interval">Interval</label>
                                     <select id="s-voice-interval" class="sched-select">
                                         <option value="15m" data-i18n="voice.interval15m">Every 15 minutes</option>
                                         <option value="30m" data-i18n="voice.interval30m">Every 30 minutes</option>
@@ -1266,7 +1266,7 @@
                                 <!-- Quiet hours toggle -->
                                 <div class="s-row">
                                     <span class="s-row-ico" data-ico="moon"></span>
-                                    <div class="s-lbl" data-i18n="voice.quietHours">Silence during this schedule</div>
+                                    <label class="s-lbl" for="s-voice-quiet-en" data-i18n="voice.quietHours">Silence during this schedule</label>
                                     <label class="s-tog">
                                         <input type="checkbox" id="s-voice-quiet-en" />
                                         <div class="s-tog-tr"><div class="s-tog-th"></div></div>
@@ -1274,7 +1274,7 @@
                                 </div>
 
                                 <!-- Quiet schedule times -->
-                                <div class="s-row" id="s-voice-quiet-row" style="display: none;">
+                                <div class="s-row" id="s-voice-quiet-row" hidden>
                                     <span class="s-row-ico" data-ico="clock"></span>
                                     <div class="s-lbl s-schedule">
                                         <span data-i18n="voice.quietTime">Silent from</span>
@@ -1283,7 +1283,7 @@
                                                 <select class="sched-time-sel" id="s-voice-quiet-start-h" data-i18n-attr="aria-label:time.startHour"></select>
                                                 <span class="sched-time-sep">:</span>
                                                 <select class="sched-time-sel" id="s-voice-quiet-start-m" data-i18n-attr="aria-label:time.startMinute"></select>
-                                                <select class="sched-time-sel sched-time-ap" id="s-voice-quiet-start-ap" data-i18n-attr="aria-label:time.startPeriod" style="display:none">
+                                                <select class="sched-time-sel sched-time-ap" id="s-voice-quiet-start-ap" data-i18n-attr="aria-label:time.startPeriod" hidden>
                                                     <option value="AM">AM</option>
                                                     <option value="PM">PM</option>
                                                 </select>
@@ -1294,7 +1294,7 @@
                                                     <select class="sched-time-sel" id="s-voice-quiet-end-h" data-i18n-attr="aria-label:time.endHour"></select>
                                                     <span class="sched-time-sep">:</span>
                                                     <select class="sched-time-sel" id="s-voice-quiet-end-m" data-i18n-attr="aria-label:time.endMinute"></select>
-                                                    <select class="sched-time-sel sched-time-ap" id="s-voice-quiet-end-ap" data-i18n-attr="aria-label:time.endPeriod" style="display:none">
+                                                    <select class="sched-time-sel sched-time-ap" id="s-voice-quiet-end-ap" data-i18n-attr="aria-label:time.endPeriod" hidden>
                                                         <option value="AM">AM</option>
                                                         <option value="PM">PM</option>
                                                     </select>
@@ -1313,7 +1313,7 @@
                         </div>
 
                         <!-- Windows Date & Time -->
-                        <div class="s-sec" style="margin-top: 22px;">
+                        <div class="s-sec">
                             <h3 class="s-sec-t" data-i18n="settings.time.sectionWindows">Windows Date &amp; Time</h3>
                             <p class="s-sec-d" data-i18n="settings.time.sectionWindowsDesc">Shows the current date and time, with a shortcut to Windows settings.</p>
                             <div class="s-row">
@@ -1334,11 +1334,11 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="check"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.general.clockAccuracy">Clock accuracy</span>
-                                    <small data-i18n="settings.general.clockAccuracyDesc">Checks the system clock against a time server and warns when it is off by more than a minute</small>
+                                    <label for="s-clock-acc" data-i18n="settings.general.clockAccuracy">Clock accuracy</label>
+                                    <small id="s-clock-acc-help" data-i18n="settings.general.clockAccuracyDesc">Checks the system clock against a time server and warns when it is off by more than a minute</small>
                                 </div>
                                 <label class="s-tog"
-                                    ><input type="checkbox" id="s-clock-acc" />
+                                    ><input type="checkbox" id="s-clock-acc" aria-describedby="s-clock-acc-help" />
                                     <div class="s-tog-tr">
                                         <div class="s-tog-th"></div></div
                                 ></label>
@@ -1362,7 +1362,7 @@
                                 <span class="s-row-ico" data-ico="refresh"></span>
                                 <div class="s-lbl">
                                     <span data-i18n="settings.general.timeSyncNow">Sync Windows clock now</span>
-                                    <small id="s-timesync-run-status" class="s-status-badge" style="display:none"></small>
+                                    <small id="s-timesync-run-status" class="s-status-badge" hidden></small>
                                 </div>
                                 <button class="s-abtn" id="s-btn-sync-time" type="button">
                                     <span data-ico="refresh"></span>
@@ -1384,11 +1384,11 @@
                             <div class="s-row" id="s-row-clock-auto-sync">
                                 <span class="s-row-ico" data-ico="refresh"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.general.timeSyncAuto">Sync automatically if drift is detected at startup</span>
-                                    <small data-i18n="settings.general.timeSyncAutoDesc">Automatically synchronizes Windows clock in the background when drift exceeds 1 minute (requires authorization)</small>
+                                    <label for="s-clock-auto-sync" data-i18n="settings.general.timeSyncAuto">Sync automatically if drift is detected at startup</label>
+                                    <small id="s-clock-auto-sync-help" data-i18n="settings.general.timeSyncAutoDesc">Automatically synchronizes Windows clock in the background when drift exceeds 1 minute (requires authorization)</small>
                                 </div>
                                 <label class="s-tog"
-                                    ><input type="checkbox" id="s-clock-auto-sync" />
+                                    ><input type="checkbox" id="s-clock-auto-sync" aria-describedby="s-clock-auto-sync-help" />
                                     <div class="s-tog-tr">
                                         <div class="s-tog-th"></div></div
                                 ></label>
@@ -1447,7 +1447,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="s-sec" style="margin-top: 22px;">
+                        <div class="s-sec">
                             <h3 class="s-sec-t" data-i18n="voice.installTitle">Install Windows voices</h3>
                             <p class="s-sec-d" data-i18n="voice.installHelp">Open Windows speech settings with Add voices. Install a voice in your preferred language, then return to CyberClock and select Refresh voices.</p>
                             <div class="s-voice-help">
@@ -1484,17 +1484,17 @@
                         </div>
 
                         <!-- Alarm voices -->
-                        <div class="s-sec" id="s-voice-alarm-blk" style="margin-top: 22px;">
+                        <div class="s-sec" id="s-voice-alarm-blk">
                             <h3 class="s-sec-t" data-i18n="voice.sectionAlarmVoices">Alarm voices</h3>
                             <p class="s-sec-d" data-i18n="voice.sectionAlarmVoicesDesc">Read alarms aloud and manage the alarm list.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="mic"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="voice.readAlarms">Read alarms aloud</span>
-                                    <small data-i18n="voice.readAlarmsDesc">One switch for every alarm; each alarm can override it from its editor</small>
+                                    <label for="s-voice-alarm-read" data-i18n="voice.readAlarms">Read alarms aloud</label>
+                                    <small id="s-voice-alarm-read-help" data-i18n="voice.readAlarmsDesc">One switch for every alarm; each alarm can override it from its editor</small>
                                 </div>
                                 <label class="s-tog" data-tooltip="Speaks the alarm when it rings, with the configured voice and volume" data-tooltip-align="right" data-i18n-attr="data-tooltip:voice.readAlarmsTip">
-                                    <input type="checkbox" id="s-voice-alarm-read" />
+                                    <input type="checkbox" id="s-voice-alarm-read" aria-describedby="s-voice-alarm-read-help" />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                 </label>
                             </div>
@@ -1545,8 +1545,8 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="user"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.general.displayName">Your name</span>
-                                    <small data-i18n="settings.general.displayNameDesc">Personalize the greeting shown in the titlebar</small>
+                                    <label for="s-display-name" data-i18n="settings.general.displayName">Your name</label>
+                                    <small id="s-display-name-help" data-i18n="settings.general.displayNameDesc">Personalize the greeting shown in the titlebar</small>
                                 </div>
                                 <input
                                     type="text"
@@ -1555,6 +1555,7 @@
                                     maxlength="32"
                                     spellcheck="false"
                                     autocomplete="off"
+                                    aria-describedby="s-display-name-help"
                                     data-i18n-attr="placeholder:settings.general.displayNamePlaceholder"
                                 />
                             </div>
@@ -1564,22 +1565,22 @@
                                     <span data-i18n="settings.general.welcomeGuide">Quick setup</span>
                                     <small data-i18n="settings.general.welcomeGuideDesc">Review language, accent tint, clock format, and launch view</small>
                                 </div>
-                                <button type="button" class="s-abtn" id="s-btn-welcome-guide" style="padding: 7px 12px; display: inline-flex; align-items: center; gap: 6px;">
+                                <button type="button" class="s-abtn s-abtn-compact" id="s-btn-welcome-guide">
                                     <span data-i18n="settings.general.showWelcomeGuide">Show quick setup</span>
                                 </button>
                             </div>
                         </div>
-                            <div class="s-sec">
+                        <div class="s-sec">
                             <h3 class="s-sec-t" data-i18n="settings.general.behavior">Behavior</h3>
                             <p class="s-sec-d" data-i18n="settings.general.behaviorDesc">Tooltips and hints shown around the interface.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="eye"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.general.tooltips">Show tooltips</span>
-                                    <small data-i18n="settings.general.tooltipsDesc">Hints that appear when hovering a control</small>
+                                    <label for="s-tooltips" data-i18n="settings.general.tooltips">Show tooltips</label>
+                                    <small id="s-tooltips-help" data-i18n="settings.general.tooltipsDesc">Hints that appear when hovering a control</small>
                                 </div>
                                 <label class="s-tog" data-tooltip="Show or hide hover hints across CyberClock" data-i18n-attr="data-tooltip:settings.general.tooltipsTip">
-                                    <input type="checkbox" id="s-tooltips" checked />
+                                    <input type="checkbox" id="s-tooltips" checked aria-describedby="s-tooltips-help" />
                                     <div class="s-tog-tr">
                                         <div class="s-tog-th"></div></div
                                 ></label>
@@ -1587,11 +1588,11 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="tag"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.general.widgetHints">On-screen button hints</span>
-                                    <small data-i18n="settings.general.widgetHintsDesc">Labels that appear on a widget when hovering its buttons</small>
+                                    <label for="s-widget-hints" data-i18n="settings.general.widgetHints">On-screen button hints</label>
+                                    <small id="s-widget-hints-help" data-i18n="settings.general.widgetHintsDesc">Labels that appear on a widget when hovering its buttons</small>
                                 </div>
                                 <label class="s-tog" data-tooltip="Show or hide the on-screen labels on widget buttons" data-i18n-attr="data-tooltip:settings.general.widgetHintsTip">
-                                    <input type="checkbox" id="s-widget-hints" checked />
+                                    <input type="checkbox" id="s-widget-hints" checked aria-describedby="s-widget-hints-help" />
                                     <div class="s-tog-tr">
                                         <div class="s-tog-th"></div></div
                                 ></label>
@@ -1599,28 +1600,28 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="power"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.general.startWithWindows">Start with Windows</span>
-                                    <small data-i18n="settings.general.launchAtLogin">Launch at login</small>
+                                    <label for="s-startup" data-i18n="settings.general.startWithWindows">Start with Windows</label>
+                                    <small id="s-startup-help" data-i18n="settings.general.launchAtLogin">Launch at login</small>
                                 </div>
                                 <label class="s-tog"
-                                    ><input type="checkbox" id="s-startup" />
+                                    ><input type="checkbox" id="s-startup" aria-describedby="s-startup-help" />
                                     <div class="s-tog-tr">
                                         <div class="s-tog-th"></div></div
                                 ></label>
                             </div>
-                            <div class="s-row" id="s-startup-mini-row" style="display: none; padding-left: 20px;">
+                            <div class="s-row s-row-indent" id="s-startup-mini-row" hidden>
                                 <span class="s-row-ico" data-ico="compact"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.general.startInMini">Start in Mini Mode</span>
-                                    <small data-i18n="settings.general.launchCompact">Launch in compact view</small>
+                                    <label for="s-startup-mini" data-i18n="settings.general.startInMini">Start in Mini Mode</label>
+                                    <small id="s-startup-mini-help" data-i18n="settings.general.launchCompact">Launch in compact view</small>
                                 </div>
                                 <label class="s-tog"
-                                    ><input type="checkbox" id="s-startup-mini" />
+                                    ><input type="checkbox" id="s-startup-mini" aria-describedby="s-startup-mini-help" />
                                     <div class="s-tog-tr">
                                         <div class="s-tog-th"></div></div
                                 ></label>
                             </div>
-                            <div class="s-row" id="s-update-notifications-row" style="display: none;">
+                            <div class="s-row" id="s-update-notifications-row" hidden>
                                 <span class="s-row-ico" data-ico="refresh" aria-hidden="true"></span>
                                 <div class="s-lbl">
                                     <span id="s-update-notifications-title" data-i18n="about.autoUpdatesTitle">Update notifications</span>
@@ -1634,10 +1635,10 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="tray"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.general.onCloseAction">On window close</span>
-                                    <small data-i18n="settings.general.onCloseActionDesc">Choose whether closing the window minimizes to tray or exits</small>
+                                    <label for="s-close-action" data-i18n="settings.general.onCloseAction">On window close</label>
+                                    <small id="s-close-action-help" data-i18n="settings.general.onCloseActionDesc">Choose whether closing the window minimizes to tray or exits</small>
                                 </div>
-                                <select id="s-close-action" class="sched-select">
+                                <select id="s-close-action" class="sched-select" aria-describedby="s-close-action-help">
                                     <option value="ask" data-i18n="settings.general.onCloseAsk">Ask every time</option>
                                     <option value="tray" data-i18n="settings.general.onCloseTray">Minimize to tray</option>
                                     <option value="mini" data-i18n="settings.general.onCloseMini">Switch to Mini Mode</option>
@@ -1647,15 +1648,15 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="keyboard"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.general.hotkey">Show / Hide Clock</span>
+                                    <label for="s-hotkey" data-i18n="settings.general.hotkey">Show / Hide Clock</label>
                                     <small id="s-hotkey-desc" data-i18n="settings.general.hotkeyDesc">Click the field and press the key combination. Clear it to disable.</small>
                                 </div>
-                                <div style="display: flex; gap: 8px; align-items: center;">
-                                    <input type="text" id="s-hotkey" class="s-inp s-hotkey-input is-empty" style="width: 150px; text-align: center;" spellcheck="false" autocomplete="off" readonly aria-keyshortcuts="Alt+Shift+C" data-i18n-attr="placeholder:settings.general.hotkeyOff" placeholder="Disabled" />
-                                    <button class="s-abtn" id="s-hotkey-clear" type="button" data-tooltip="Clear shortcut (disable)" data-i18n-attr="data-tooltip:settings.general.hotkeyClear, aria-label:settings.general.hotkeyClear" style="padding: 9px 11px;">
+                                <div class="s-hotkey-actions">
+                                    <input type="text" id="s-hotkey" class="s-inp s-hotkey-input is-empty" spellcheck="false" autocomplete="off" readonly aria-keyshortcuts="Alt+Shift+C" aria-describedby="s-hotkey-desc" data-i18n-attr="placeholder:settings.general.hotkeyOff" placeholder="Disabled" />
+                                    <button class="s-abtn s-hotkey-btn" id="s-hotkey-clear" type="button" data-tooltip="Clear shortcut (disable)" data-i18n-attr="data-tooltip:settings.general.hotkeyClear, aria-label:settings.general.hotkeyClear">
                                         <span data-ico="x"></span>
                                     </button>
-                                    <button class="s-abtn" id="s-hotkey-restore" type="button" data-tooltip="Restore default shortcut" data-i18n-attr="data-tooltip:settings.general.hotkeyRestore, aria-label:settings.general.hotkeyRestore" style="padding: 9px 11px;">
+                                    <button class="s-abtn s-hotkey-btn" id="s-hotkey-restore" type="button" data-tooltip="Restore default shortcut" data-i18n-attr="data-tooltip:settings.general.hotkeyRestore, aria-label:settings.general.hotkeyRestore">
                                         <span data-ico="rotate-ccw"></span>
                                     </button>
                                 </div>
@@ -1663,11 +1664,11 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="volume-x"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.behavior.muteAudio">Mute all sounds</span>
-                                    <small data-i18n="settings.behavior.muteAudioDesc">Silence alarms, chimes and relax audio</small>
+                                    <label for="s-audio-mute" data-i18n="settings.behavior.muteAudio">Mute all sounds</label>
+                                    <small id="s-audio-mute-help" data-i18n="settings.behavior.muteAudioDesc">Silence alarms, chimes and relax audio</small>
                                 </div>
                                 <label class="s-tog"
-                                    ><input type="checkbox" id="s-audio-mute" />
+                                    ><input type="checkbox" id="s-audio-mute" aria-describedby="s-audio-mute-help" />
                                     <div class="s-tog-tr">
                                         <div class="s-tog-th"></div></div
                                 ></label>
@@ -1675,11 +1676,11 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="gem"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.general.suiteTitle">CyberGems Suite Suggestions</span>
-                                    <small data-i18n="settings.general.suiteDesc">Show recommendations for other CyberGems apps in About and the tray menu</small>
+                                    <label for="s-show-suite" data-i18n="settings.general.suiteTitle">CyberGems Suite Suggestions</label>
+                                    <small id="s-show-suite-help" data-i18n="settings.general.suiteDesc">Show recommendations for other CyberGems apps in About and the tray menu</small>
                                 </div>
                                 <label class="s-tog"
-                                    ><input type="checkbox" id="s-show-suite" checked />
+                                    ><input type="checkbox" id="s-show-suite" checked aria-describedby="s-show-suite-help" />
                                     <div class="s-tog-tr">
                                         <div class="s-tog-th"></div></div
                                 ></label>
@@ -1688,27 +1689,27 @@
 
                         <!-- Taskbar & Desktop Widgets Section -->
                         <div class="s-sec">
-                            <h3 class="s-sec-t" data-i18n="settings.taskbarWidgets.title">Taskbar & Desktop Widgets</h3>
+                            <h3 class="s-sec-t" data-i18n="settings.taskbarWidgets.title">Taskbar &amp; Desktop Widgets</h3>
                             <p class="s-sec-d" data-i18n="settings.taskbarWidgets.desc">Show CyberClock in the taskbar and restore floating widgets.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="compact"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.taskbarWidgets.showInTaskbar">Show widgets in taskbar</span>
-                                    <small data-i18n="settings.taskbarWidgets.showInTaskbarDesc">Show individual taskbar buttons for floating timer, stopwatch and calendar (disabled keeps taskbar clean)</small>
+                                    <label for="s-widgets-taskbar" data-i18n="settings.taskbarWidgets.showInTaskbar">Show widgets in taskbar</label>
+                                    <small id="s-widgets-taskbar-help" data-i18n="settings.taskbarWidgets.showInTaskbarDesc">Show individual taskbar buttons for floating timer, stopwatch and calendar (disabled keeps taskbar clean)</small>
                                 </div>
                                 <label class="s-tog">
-                                    <input type="checkbox" id="s-widgets-taskbar" />
+                                    <input type="checkbox" id="s-widgets-taskbar" aria-describedby="s-widgets-taskbar-help" />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                 </label>
                             </div>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="refresh"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.taskbarWidgets.restoreFloatWidgets">Restore open widgets on startup</span>
-                                    <small data-i18n="settings.taskbarWidgets.restoreFloatWidgetsDesc">Automatically reopen active timers and stopwatches with their setup when launching CyberClock</small>
+                                    <label for="s-restore-float-widgets" data-i18n="settings.taskbarWidgets.restoreFloatWidgets">Restore open widgets on startup</label>
+                                    <small id="s-restore-float-widgets-help" data-i18n="settings.taskbarWidgets.restoreFloatWidgetsDesc">Automatically reopen active timers and stopwatches with their setup when launching CyberClock</small>
                                 </div>
                                 <label class="s-tog">
-                                    <input type="checkbox" id="s-restore-float-widgets" />
+                                    <input type="checkbox" id="s-restore-float-widgets" aria-describedby="s-restore-float-widgets-help" />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                 </label>
                             </div>
@@ -1718,7 +1719,7 @@
                                     <span data-i18n="settings.taskbarWidgets.centerWidgets">Center widgets on screen</span>
                                     <small data-i18n="settings.taskbarWidgets.centerWidgetsDesc">Relocate all open widgets and clocks to the center of the active monitor</small>
                                 </div>
-                                <button type="button" class="s-abtn" id="s-btn-center-widgets" style="padding: 7px 12px; display: inline-flex; align-items: center; gap: 6px;">
+                                <button type="button" class="s-abtn s-abtn-compact" id="s-btn-center-widgets">
                                     <span class="ico" data-ico="target"></span>
                                     <span data-i18n="settings.taskbarWidgets.centerNow">Center now</span>
                                 </button>
@@ -1729,7 +1730,7 @@
                                     <span data-i18n="settings.taskbarWidgets.pinTaskbar">Pin icon to taskbar</span>
                                     <small data-i18n="settings.taskbarWidgets.pinTaskbarDesc">Open Windows settings to keep the CyberClock tray icon permanently visible</small>
                                 </div>
-                                <button type="button" class="s-abtn" id="s-btn-pin-taskbar" style="padding: 7px 12px; display: inline-flex; align-items: center; gap: 6px;">
+                                <button type="button" class="s-abtn s-abtn-compact" id="s-btn-pin-taskbar">
                                     <span class="ico" data-ico="pin"></span>
                                     <span data-i18n="settings.taskbarWidgets.openSettings">Windows Settings</span>
                                 </button>
@@ -1758,6 +1759,7 @@
                         <div class="s-sec">
                             <h3 class="s-sec-t" data-i18n="settings.display.digitalFormatSection">Digital Clock Format</h3>
                             <p class="s-sec-d" data-i18n="settings.display.digitalFormatDesc">Time format and seconds for the digital clock.</p>
+                            <p class="s-sec-d s-scope-note" data-i18n="settings.scope.fullOnly">Only affects Full Mode.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="clock"></span>
                                 <div class="s-lbl" data-i18n="settings.appearance.timeFormat">Time Format</div>
@@ -1768,7 +1770,9 @@
                             </div>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="timer"></span>
-                                <div class="s-lbl" data-i18n="settings.appearance.showSeconds">Show Seconds</div>
+                                <div class="s-lbl">
+                                    <label for="s-sec" data-i18n="settings.appearance.showSeconds">Show Seconds</label>
+                                </div>
                                 <label class="s-tog">
                                     <input type="checkbox" id="s-sec" checked />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
@@ -1780,6 +1784,7 @@
                         <div class="s-sec">
                             <h3 class="s-sec-t" data-i18n="settings.appearance.analogSection">Analog Clock</h3>
                             <p class="s-sec-d" data-i18n="settings.appearance.analogDesc">Dial design for the analog clock.</p>
+                            <p class="s-sec-d s-scope-note" data-i18n="settings.scope.fullOnly">Only affects Full Mode.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="clock"></span>
                                 <div class="s-lbl" data-i18n="settings.appearance.dialDesign">Dial Style</div>
@@ -1799,16 +1804,16 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="refresh"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.appearance.dialAutoCycle">Auto-change dial style</span>
-                                    <small data-i18n="settings.appearance.dialAutoCycleDesc">Automatically rotate the clock style over time</small>
+                                    <label for="s-clock-auto-cycle" data-i18n="settings.appearance.dialAutoCycle">Auto-change dial style</label>
+                                    <small id="s-clock-auto-cycle-help" data-i18n="settings.appearance.dialAutoCycleDesc">Automatically rotate the clock style over time</small>
                                 </div>
                                 <label class="s-tog">
-                                    <input type="checkbox" id="s-clock-auto-cycle" />
+                                    <input type="checkbox" id="s-clock-auto-cycle" aria-describedby="s-clock-auto-cycle-help" />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                 </label>
                             </div>
-                            <div class="s-row s-sub-row" id="s-clock-auto-cycle-sub" style="display: none;">
-                                <div class="s-lbl" data-i18n="settings.cycle.interval">Interval</div>
+                            <div class="s-row s-sub-row" id="s-clock-auto-cycle-sub" hidden>
+                                <label class="s-lbl" for="s-clock-auto-cycle-interval" data-i18n="settings.cycle.interval">Interval</label>
                                 <select id="s-clock-auto-cycle-interval" class="sched-select">
                                     <option value="1" data-i18n="settings.cycle.1m">Every 1 min</option>
                                     <option value="5" data-i18n="settings.cycle.5m">Every 5 min</option>
@@ -1817,7 +1822,7 @@
                                     <option value="60" data-i18n="settings.cycle.1h">Every 1 hour</option>
                                     <option value="1440" data-i18n="settings.cycle.daily">Daily</option>
                                 </select>
-                                <div class="s-lbl s-indent" data-i18n="settings.cycle.mode">Order</div>
+                                <label class="s-lbl s-indent" for="s-clock-auto-cycle-mode" data-i18n="settings.cycle.mode">Order</label>
                                 <select id="s-clock-auto-cycle-mode" class="sched-select">
                                     <option value="sequential" selected data-i18n="settings.cycle.sequential">Sequential</option>
                                     <option value="random" data-i18n="settings.cycle.random">Random</option>
@@ -1826,19 +1831,19 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="tag"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.appearance.showClockBrand">Show Brand on Clock</span>
-                                    <small data-i18n="settings.appearance.showClockBrandDesc">Display customized brand name on the clock face</small>
+                                    <label for="s-clock-show-brand" data-i18n="settings.appearance.showClockBrand">Show Brand on Clock</label>
+                                    <small id="s-clock-show-brand-help" data-i18n="settings.appearance.showClockBrandDesc">Display customized brand name on the clock face</small>
                                 </div>
                                 <label class="s-tog">
-                                    <input type="checkbox" id="s-clock-show-brand" checked />
+                                    <input type="checkbox" id="s-clock-show-brand" checked aria-describedby="s-clock-show-brand-help" />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                 </label>
                             </div>
                             <div class="s-row s-brand-row" id="s-clock-brand-wrap">
                                 <span class="s-row-ico" data-ico="flag"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.appearance.clockName">Brand Text</span>
-                                    <small data-i18n="settings.appearance.clockNameDesc">Custom text shown across the middle of the dial (up to 12 chars)</small>
+                                    <label for="s-clock-name" data-i18n="settings.appearance.clockName">Brand Text</label>
+                                    <small id="s-clock-name-help" data-i18n="settings.appearance.clockNameDesc">Custom text shown across the middle of the dial (up to 12 chars)</small>
                                 </div>
                                 <div class="s-name-wrap">
                                     <input
@@ -1848,12 +1853,13 @@
                                         maxlength="16"
                                         spellcheck="false"
                                         autocomplete="off"
+                                        aria-describedby="s-clock-name-help"
                                         data-i18n-attr="placeholder:settings.appearance.clockNamePlaceholder"
                                     />
                                     <button
                                         class="s-name-restore"
                                         id="s-clock-name-restore"
-                                        style="display: none"
+                                        hidden
                                         data-tooltip="Restore default name"
                                         data-i18n-attr="data-tooltip:settings.appearance.clockNameRestoreTip, aria-label:settings.appearance.clockNameRestoreTip"
                                     >
@@ -1870,20 +1876,20 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="eye-off"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.appearance.hideClock">Hide Analog Clock</span>
-                                    <small data-i18n="settings.appearance.hideClockDesc">Calendar takes the full width</small>
+                                    <label for="s-hide-clock" data-i18n="settings.appearance.hideClock">Hide Analog Clock</label>
+                                    <small id="s-hide-clock-help" data-i18n="settings.appearance.hideClockDesc">Calendar takes the full width</small>
                                 </div>
-                                <label class="s-tog"><input type="checkbox" id="s-hide-clock" />
+                                <label class="s-tog"><input type="checkbox" id="s-hide-clock" aria-describedby="s-hide-clock-help" />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                 </label>
                             </div>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="eye-off"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.appearance.hideCalendar">Hide Calendar</span>
-                                    <small data-i18n="settings.appearance.hideCalendarDesc">Clock takes the full width</small>
+                                    <label for="s-hide-cal" data-i18n="settings.appearance.hideCalendar">Hide Calendar</label>
+                                    <small id="s-hide-cal-help" data-i18n="settings.appearance.hideCalendarDesc">Clock takes the full width</small>
                                 </div>
-                                <label class="s-tog"><input type="checkbox" id="s-hide-cal" />
+                                <label class="s-tog"><input type="checkbox" id="s-hide-cal" aria-describedby="s-hide-cal-help" />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                 </label>
                             </div>
@@ -1895,10 +1901,10 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="compact"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.display.autoRevert">Auto-revert to Mini Mode</span>
-                                    <small data-i18n="settings.display.autoRevertDesc">Automatically return to Mini Mode after a period of inactivity</small>
+                                    <label for="s-full-auto-revert" data-i18n="settings.display.autoRevert">Auto-revert to Mini Mode</label>
+                                    <small id="s-full-auto-revert-help" data-i18n="settings.display.autoRevertDesc">Automatically return to Mini Mode after a period of inactivity</small>
                                 </div>
-                                <select id="s-full-auto-revert" class="sched-select">
+                                <select id="s-full-auto-revert" class="sched-select" aria-describedby="s-full-auto-revert-help">
                                     <option value="0" data-i18n="settings.display.autoRevertNever">Never (Disabled)</option>
                                     <option value="15" data-i18n="settings.display.autoRevert15s">After 15 seconds</option>
                                     <option value="30" data-i18n="settings.display.autoRevert30s">After 30 seconds</option>
@@ -1919,16 +1925,16 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="expand"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.display.auto">Automatic monitor</span>
-                                    <small data-i18n="settings.display.autoDesc">Full mode opens on the monitor where the mouse is</small>
+                                    <label for="s-display-auto" data-i18n="settings.display.auto">Automatic monitor</label>
+                                    <small id="s-display-auto-help" data-i18n="settings.display.autoDesc">Full mode opens on the monitor where the mouse is</small>
                                 </div>
                                 <label class="s-tog"
-                                    ><input type="checkbox" id="s-display-auto" />
+                                    ><input type="checkbox" id="s-display-auto" aria-describedby="s-display-auto-help" />
                                     <div class="s-tog-tr">
                                         <div class="s-tog-th"></div></div
                                 ></label>
                             </div>
-                            <div id="s-screens" style="margin-top: 12px"></div>
+                            <div id="s-screens" class="s-screens"></div>
                         </div>
                     </div>
 
@@ -1942,6 +1948,7 @@
                         <div class="s-sec">
                             <h3 class="s-sec-t" data-i18n="settings.mini.formatSection">Clock Format</h3>
                             <p class="s-sec-d" data-i18n="settings.mini.formatDesc">Time format and seconds in Mini Mode.</p>
+                            <p class="s-sec-d s-scope-note" data-i18n="settings.scope.miniOnly">Only affects Mini Mode.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="clock"></span>
                                 <div class="s-lbl" data-i18n="settings.appearance.timeFormat">Time Format</div>
@@ -1952,7 +1959,9 @@
                             </div>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="timer"></span>
-                                <div class="s-lbl" data-i18n="settings.appearance.showSeconds">Show Seconds</div>
+                                <div class="s-lbl">
+                                    <label for="s-mini-sec" data-i18n="settings.appearance.showSeconds">Show Seconds</label>
+                                </div>
                                 <label class="s-tog">
                                     <input type="checkbox" id="s-mini-sec" checked />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
@@ -1962,11 +1971,11 @@
                         <div class="s-sec">
                             <h3 class="s-sec-t" data-i18n="settings.mini.layoutTitle">Layout</h3>
                             <p class="s-sec-d" data-i18n="settings.mini.layoutDesc">Stack or place the time and date inline.</p>
-                            <div class="s-row" style="gap: 8px; padding: 6px 0;">
-                                <button class="s-fmt" id="s-mini-layout-stacked" data-mini-layout="stacked" style="flex: 1;" data-tooltip="2 Filas (Compacto)" data-i18n-attr="data-tooltip:settings.mini.layoutStacked" data-tooltip-dir="bottom" data-tooltip-align="left">
+                            <div class="s-row s-mini-layout-row">
+                                <button class="s-fmt s-mini-layout-btn" id="s-mini-layout-stacked" data-mini-layout="stacked" data-tooltip="2 Filas (Compacto)" data-i18n-attr="data-tooltip:settings.mini.layoutStacked" data-tooltip-dir="bottom" data-tooltip-align="left">
                                     <span>⚏ </span><span data-i18n="settings.mini.layoutStackedShort">2 Filas</span>
                                 </button>
-                                <button class="s-fmt" id="s-mini-layout-inline" data-mini-layout="inline" style="flex: 1;" data-tooltip="1 Fila (Barra Larga)" data-i18n-attr="data-tooltip:settings.mini.layoutInline" data-tooltip-dir="bottom">
+                                <button class="s-fmt s-mini-layout-btn" id="s-mini-layout-inline" data-mini-layout="inline" data-tooltip="1 Fila (Barra Larga)" data-i18n-attr="data-tooltip:settings.mini.layoutInline" data-tooltip-dir="bottom">
                                     <span>▭ </span><span data-i18n="settings.mini.layoutInlineShort">1 Fila</span>
                                 </button>
                             </div>
@@ -1974,8 +1983,8 @@
                         <div class="s-sec">
                             <h3 class="s-sec-t" data-i18n="settings.mini.designMode">Design Mode</h3>
                             <p class="s-sec-d" data-i18n="settings.mini.designModeDesc">Pick a visual skin for the Mini Mode clock.</p>
-                            <div class="s-row" style="flex-wrap: wrap; gap: 8px; padding: 8px 0;">
-                                <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;">
+                            <div class="s-row s-skin-row">
+                                <div class="s-mini-skin-grid">
                                     <button class="s-fmt" data-mini-design="1" data-tooltip="1: Deep Space" data-i18n-attr="data-tooltip:settings.mini.skin.1, aria-label:settings.mini.skin.1" data-tooltip-dir="bottom">1</button>
                                     <button class="s-fmt" data-mini-design="2" data-tooltip="2: Holo Display" data-i18n-attr="data-tooltip:settings.mini.skin.2, aria-label:settings.mini.skin.2" data-tooltip-dir="bottom">2</button>
                                     <button class="s-fmt" data-mini-design="3" data-tooltip="3: Digital Matrix" data-i18n-attr="data-tooltip:settings.mini.skin.3, aria-label:settings.mini.skin.3" data-tooltip-dir="bottom">3</button>
@@ -2013,9 +2022,10 @@
                         <div class="s-sec">
                             <h3 class="s-sec-t" data-i18n="settings.mini.fontTitle">Typography</h3>
                             <p class="s-sec-d" data-i18n="settings.mini.fontDesc">Typeface and style for the Mini Mode text.</p>
-                            <div class="s-row" style="gap: 8px; padding: 6px 0; align-items: center;">
-                                <span class="mini-face-k" data-i18n="settings.mini.fontTime">Time</span>
-                                <select id="s-mini-font" class="sched-select" style="flex: 1; min-width: 0;">
+                            <p class="s-sec-d s-scope-note" data-i18n="settings.scope.miniOnly">Only affects Mini Mode.</p>
+                            <div class="s-row s-font-row">
+                                <label class="mini-face-k" id="s-mini-font-lbl" for="s-mini-font" data-i18n="settings.mini.fontTime">Time</label>
+                                <select id="s-mini-font" class="sched-select">
                                     <option value="default" data-i18n="settings.mini.fontDefault">Predeterminada</option>
                                     <option value="Orbitron">Orbitron (Cyber)</option>
                                     <option value="Share Tech Mono">Share Tech Mono (Tactical)</option>
@@ -2023,24 +2033,24 @@
                                     <option value="Space Grotesk">Space Grotesk (Modern)</option>
                                     <option value="Outfit">Outfit (Clean)</option>
                                 </select>
-                                <div style="display: flex; align-items: center; gap: 6px; margin-left: 14px;">
-                                    <span class="s-note" data-i18n="settings.mini.fontBold">Bold</span>
+                                <div class="s-font-style">
+                                    <label class="s-note" id="s-mini-font-bold-lbl" for="s-mini-font-bold" data-i18n="settings.mini.fontBold">Bold</label>
                                     <label class="s-tog">
-                                        <input type="checkbox" id="s-mini-font-bold" />
+                                        <input type="checkbox" id="s-mini-font-bold" aria-labelledby="s-mini-font-lbl s-mini-font-bold-lbl" />
                                         <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                     </label>
                                 </div>
-                                <div style="display: flex; align-items: center; gap: 6px; margin-left: 14px;">
-                                    <span class="s-note" data-i18n="settings.mini.fontItalic">Italic</span>
+                                <div class="s-font-style">
+                                    <label class="s-note" id="s-mini-font-italic-lbl" for="s-mini-font-italic" data-i18n="settings.mini.fontItalic">Italic</label>
                                     <label class="s-tog">
-                                        <input type="checkbox" id="s-mini-font-italic" />
+                                        <input type="checkbox" id="s-mini-font-italic" aria-labelledby="s-mini-font-lbl s-mini-font-italic-lbl" />
                                         <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                     </label>
                                 </div>
                             </div>
-                            <div class="s-row" style="gap: 8px; padding: 6px 0; align-items: center;">
-                                <span class="mini-face-k" data-i18n="settings.mini.fontDate">Date</span>
-                                <select id="s-mini-date-font" class="sched-select" style="flex: 1; min-width: 0;">
+                            <div class="s-row s-font-row">
+                                <label class="mini-face-k" id="s-mini-date-font-lbl" for="s-mini-date-font" data-i18n="settings.mini.fontDate">Date</label>
+                                <select id="s-mini-date-font" class="sched-select">
                                     <option value="default" data-i18n="settings.mini.fontDefault">Predeterminada</option>
                                     <option value="Orbitron">Orbitron (Cyber)</option>
                                     <option value="Share Tech Mono">Share Tech Mono (Tactical)</option>
@@ -2048,17 +2058,17 @@
                                     <option value="Space Grotesk">Space Grotesk (Modern)</option>
                                     <option value="Outfit">Outfit (Clean)</option>
                                 </select>
-                                <div style="display: flex; align-items: center; gap: 6px; margin-left: 14px;">
-                                    <span class="s-note" data-i18n="settings.mini.fontBold">Bold</span>
+                                <div class="s-font-style">
+                                    <label class="s-note" id="s-mini-date-font-bold-lbl" for="s-mini-date-font-bold" data-i18n="settings.mini.fontBold">Bold</label>
                                     <label class="s-tog">
-                                        <input type="checkbox" id="s-mini-date-font-bold" />
+                                        <input type="checkbox" id="s-mini-date-font-bold" aria-labelledby="s-mini-date-font-lbl s-mini-date-font-bold-lbl" />
                                         <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                     </label>
                                 </div>
-                                <div style="display: flex; align-items: center; gap: 6px; margin-left: 14px;">
-                                    <span class="s-note" data-i18n="settings.mini.fontItalic">Italic</span>
+                                <div class="s-font-style">
+                                    <label class="s-note" id="s-mini-date-font-italic-lbl" for="s-mini-date-font-italic" data-i18n="settings.mini.fontItalic">Italic</label>
                                     <label class="s-tog">
-                                        <input type="checkbox" id="s-mini-date-font-italic" />
+                                        <input type="checkbox" id="s-mini-date-font-italic" aria-labelledby="s-mini-date-font-lbl s-mini-date-font-italic-lbl" />
                                         <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                     </label>
                                 </div>
@@ -2066,16 +2076,16 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="refresh"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.mini.skinAutoCycle">Auto-change skin</span>
-                                    <small data-i18n="settings.mini.skinAutoCycleDesc">Automatically rotate the mini clock skin over time</small>
+                                    <label for="s-mini-auto-cycle" data-i18n="settings.mini.skinAutoCycle">Auto-change skin</label>
+                                    <small id="s-mini-auto-cycle-help" data-i18n="settings.mini.skinAutoCycleDesc">Automatically rotate the mini clock skin over time</small>
                                 </div>
                                 <label class="s-tog">
-                                    <input type="checkbox" id="s-mini-auto-cycle" />
+                                    <input type="checkbox" id="s-mini-auto-cycle" aria-describedby="s-mini-auto-cycle-help" />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                 </label>
                             </div>
-                            <div class="s-row s-sub-row" id="s-mini-auto-cycle-sub" style="display: none;">
-                                <div class="s-lbl" data-i18n="settings.cycle.interval">Interval</div>
+                            <div class="s-row s-sub-row" id="s-mini-auto-cycle-sub" hidden>
+                                <label class="s-lbl" for="s-mini-auto-cycle-interval" data-i18n="settings.cycle.interval">Interval</label>
                                 <select id="s-mini-auto-cycle-interval" class="sched-select">
                                     <option value="1" data-i18n="settings.cycle.1m">Every 1 min</option>
                                     <option value="5" data-i18n="settings.cycle.5m">Every 5 min</option>
@@ -2084,7 +2094,7 @@
                                     <option value="60" data-i18n="settings.cycle.1h">Every 1 hour</option>
                                     <option value="1440" data-i18n="settings.cycle.daily">Daily</option>
                                 </select>
-                                <div class="s-lbl s-indent" data-i18n="settings.cycle.mode">Order</div>
+                                <label class="s-lbl s-indent" for="s-mini-auto-cycle-mode" data-i18n="settings.cycle.mode">Order</label>
                                 <select id="s-mini-auto-cycle-mode" class="sched-select">
                                     <option value="sequential" selected data-i18n="settings.cycle.sequential">Sequential</option>
                                     <option value="random" data-i18n="settings.cycle.random">Random</option>
@@ -2096,8 +2106,8 @@
                             <p class="s-sec-d" data-i18n="settings.mini.transparencyDesc">Opacity of the background and the content.</p>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="copy"></span>
-                                <div class="s-lbl" data-i18n="settings.mini.bg">Background</div>
-                                <div class="s-vol-row" style="flex:1;max-width:200px;">
+                                <label class="s-lbl" for="s-minibg-op" data-i18n="settings.mini.bg">Background</label>
+                                <div class="s-vol-row s-vol-inline">
                                     <span class="s-ico-xs"><span data-ico="compact"></span></span>
                                     <input type="range" id="s-minibg-op" min="0" max="100" value="100" />
                                     <span class="s-vol-val" id="s-minibg-op-val">100%</span>
@@ -2105,8 +2115,8 @@
                             </div>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="stars"></span>
-                                <div class="s-lbl" data-i18n="settings.mini.content">Content</div>
-                                <div class="s-vol-row" style="flex:1;max-width:200px;">
+                                <label class="s-lbl" for="s-mini-op" data-i18n="settings.mini.content">Content</label>
+                                <div class="s-vol-row s-vol-inline">
                                     <span class="s-ico-xs"><span data-ico="compact"></span></span>
                                     <input type="range" id="s-mini-op" min="20" max="100" value="100" />
                                     <span class="s-vol-val" id="s-mini-op-val">100%</span>
@@ -2119,70 +2129,70 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="pin"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.mini.aot">Always on Top</span>
-                                    <small data-i18n="settings.mini.aotDesc">Float above all windows</small>
+                                    <label for="s-aot" data-i18n="settings.mini.aot">Always on Top</label>
+                                    <small id="s-aot-help" data-i18n="settings.mini.aotDesc">Float above all windows</small>
                                 </div>
-                                <label class="s-tog"><input type="checkbox" id="s-aot" />
+                                <label class="s-tog"><input type="checkbox" id="s-aot" aria-describedby="s-aot-help" />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                 </label>
                             </div>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="check"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.mini.lockPos">Lock Position</span>
-                                    <small data-i18n="settings.mini.lockDesc">Prevent dragging</small>
+                                    <label for="s-mini-lock" data-i18n="settings.mini.lockPos">Lock Position</label>
+                                    <small id="s-mini-lock-help" data-i18n="settings.mini.lockDesc">Prevent dragging</small>
                                 </div>
-                                <label class="s-tog"><input type="checkbox" id="s-mini-lock" />
+                                <label class="s-tog"><input type="checkbox" id="s-mini-lock" aria-describedby="s-mini-lock-help" />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                 </label>
                             </div>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="eye"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.mini.collapseDate">Show Date</span>
-                                    <small data-i18n="settings.mini.collapseDateDesc">Off hides the date and shortens the bar. Hover brings it back</small>
+                                    <label for="s-mini-collapse" data-i18n="settings.mini.collapseDate">Show Date</label>
+                                    <small id="s-mini-collapse-help" data-i18n="settings.mini.collapseDateDesc">Off hides the date and shortens the bar. Hover brings it back</small>
                                 </div>
-                                <label class="s-tog"><input type="checkbox" id="s-mini-collapse" checked />
+                                <label class="s-tog"><input type="checkbox" id="s-mini-collapse" checked aria-describedby="s-mini-collapse-help" />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                 </label>
                             </div>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="sun"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.mini.dayProgress">Day Progress</span>
-                                    <small data-i18n="settings.mini.dayProgressDesc">A line on the mini bar marks how much of the day has passed. Hover shows the percentage</small>
+                                    <label for="s-mini-day-progress" data-i18n="settings.mini.dayProgress">Day Progress</label>
+                                    <small id="s-mini-day-progress-help" data-i18n="settings.mini.dayProgressDesc">A line on the mini bar marks how much of the day has passed. Hover shows the percentage</small>
                                 </div>
-                                <label class="s-tog"><input type="checkbox" id="s-mini-day-progress" />
+                                <label class="s-tog"><input type="checkbox" id="s-mini-day-progress" aria-describedby="s-mini-day-progress-help" />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                 </label>
                             </div>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="click"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.mini.clickThrough">Click-through</span>
-                                    <small data-i18n="settings.mini.clickThroughDesc">Mouse clicks pass through the mini clock and floating widgets. Turn it off here or from the tray</small>
+                                    <label for="s-mini-clickthrough" data-i18n="settings.mini.clickThrough">Click-through</label>
+                                    <small id="s-mini-clickthrough-help" data-i18n="settings.mini.clickThroughDesc">Mouse clicks pass through the mini clock and floating widgets. Turn it off here or from the tray</small>
                                 </div>
-                                <label class="s-tog"><input type="checkbox" id="s-mini-clickthrough" />
+                                <label class="s-tog"><input type="checkbox" id="s-mini-clickthrough" aria-describedby="s-mini-clickthrough-help" />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                 </label>
                             </div>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="spark"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.mini.animations">Enable Animations</span>
-                                    <small data-i18n="settings.mini.animationsDesc">Allow movement and decorative effects in mini mode</small>
+                                    <label for="s-mini-anim" data-i18n="settings.mini.animations">Enable Animations</label>
+                                    <small id="s-mini-anim-help" data-i18n="settings.mini.animationsDesc">Allow movement and decorative effects in mini mode</small>
                                 </div>
-                                <label class="s-tog"><input type="checkbox" id="s-mini-anim" />
+                                <label class="s-tog"><input type="checkbox" id="s-mini-anim" aria-describedby="s-mini-anim-help" />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                 </label>
                             </div>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="sun"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.mini.autoFade">Inactivity Auto-Fade</span>
-                                    <small data-i18n="settings.mini.autoFadeDesc">Dim mini clock when idle, restore on mouse hover</small>
+                                    <label for="s-mini-auto-fade" data-i18n="settings.mini.autoFade">Inactivity Auto-Fade</label>
+                                    <small id="s-mini-auto-fade-help" data-i18n="settings.mini.autoFadeDesc">Dim mini clock when idle, restore on mouse hover</small>
                                 </div>
-                                <select id="s-mini-auto-fade" class="sched-select">
+                                <select id="s-mini-auto-fade" class="sched-select" aria-describedby="s-mini-auto-fade-help">
                                     <option value="off" data-i18n="settings.mini.autoFadeOff">Disabled</option>
                                     <option value="70_5" data-i18n="settings.mini.autoFade70_5">Dim to 70% after 5s</option>
                                     <option value="70_10" data-i18n="settings.mini.autoFade70_10">Dim to 70% after 10s</option>
@@ -2196,20 +2206,20 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="bounds"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.mini.edgeLimits">Edge Boundaries</span>
-                                    <small data-i18n="settings.mini.edgeLimitsDesc">Keep mini clock and floating widgets within screen edges</small>
+                                    <label for="s-mini-edge-limits" data-i18n="settings.mini.edgeLimits">Edge Boundaries</label>
+                                    <small id="s-mini-edge-limits-help" data-i18n="settings.mini.edgeLimitsDesc">Keep mini clock and floating widgets within screen edges</small>
                                 </div>
-                                <label class="s-tog"><input type="checkbox" id="s-mini-edge-limits" checked />
+                                <label class="s-tog"><input type="checkbox" id="s-mini-edge-limits" checked aria-describedby="s-mini-edge-limits-help" />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                 </label>
                             </div>
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="monitor"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.mini.hideOnFullscreen">Hide on Fullscreen</span>
-                                    <small data-i18n="settings.mini.hideOnFullscreenDesc">Hide mini clock and widgets on any monitor displaying a fullscreen app or video</small>
+                                    <label for="s-mini-hide-on-fullscreen" data-i18n="settings.mini.hideOnFullscreen">Hide on Fullscreen</label>
+                                    <small id="s-mini-hide-on-fullscreen-help" data-i18n="settings.mini.hideOnFullscreenDesc">Hide mini clock and widgets on any monitor displaying a fullscreen app or video</small>
                                 </div>
-                                <label class="s-tog"><input type="checkbox" id="s-mini-hide-on-fullscreen" checked />
+                                <label class="s-tog"><input type="checkbox" id="s-mini-hide-on-fullscreen" checked aria-describedby="s-mini-hide-on-fullscreen-help" />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                 </label>
                             </div>
@@ -2258,10 +2268,10 @@
                             <div class="s-row">
                                 <span class="s-row-ico" data-ico="gem"></span>
                                 <div class="s-lbl">
-                                    <span data-i18n="settings.backup.autoEnable">Enable automatic backups</span>
-                                    <small data-i18n="settings.backup.autoEnableDesc">Taken on launch and before imports or restores</small>
+                                    <label for="s-auto-backup" data-i18n="settings.backup.autoEnable">Enable automatic backups</label>
+                                    <small id="s-auto-backup-help" data-i18n="settings.backup.autoEnableDesc">Taken on launch and before imports or restores</small>
                                 </div>
-                                <label class="s-tog"><input type="checkbox" id="s-auto-backup" checked />
+                                <label class="s-tog"><input type="checkbox" id="s-auto-backup" checked aria-describedby="s-auto-backup-help" />
                                     <div class="s-tog-tr"><div class="s-tog-th"></div></div>
                                 </label>
                             </div>
@@ -2280,7 +2290,7 @@
                                     <span data-i18n="settings.backup.autoFolder">Destination folder</span>
                                     <small id="s-auto-backup-dir-label">—</small>
                                 </div>
-                                <div style="display: flex; gap: 8px;">
+                                <div class="s-backup-actions">
                                     <button class="s-abtn" id="s-auto-backup-dir-choose" type="button" data-i18n="settings.backup.autoChoose">Choose…</button>
                                     <button class="s-abtn" id="s-auto-backup-dir-reset" type="button" data-i18n="settings.backup.autoReset">Reset</button>
                                     <button class="s-abtn" id="s-auto-backup-open" type="button" data-i18n="settings.backup.autoOpen">Open</button>
@@ -2290,11 +2300,11 @@
                                 <span class="s-row-ico" data-ico="upload"></span>
                                 <div class="s-lbl">
                                     <span data-i18n="settings.backup.autoNow">Back up now</span>
-                                    <small id="s-auto-backup-status" style="color: var(--accent-a);"></small>
+                                    <small id="s-auto-backup-status" class="s-backup-status"></small>
                                 </div>
                                 <button class="s-abtn" id="s-auto-backup-now" type="button" data-i18n="settings.backup.autoNowBtn">Create</button>
                             </div>
-                            <div id="s-auto-backup-list" style="display: flex; flex-direction: column; gap: 4px;"></div>
+                            <div id="s-auto-backup-list" class="s-backup-list"></div>
                         </div>
 
                         <!-- Local Storage -->
