@@ -1,5 +1,5 @@
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use log::{error, info};
@@ -165,6 +165,9 @@ async fn timed_check(app: &AppHandle, background: bool) -> Result<CheckResult, S
         .map_err(|_| "Update check timed out".to_string())?
 }
 
+/// Upper bound for an installer package downloaded into memory.
+const MAX_UPDATE_BYTES: u64 = 256 * 1024 * 1024;
+
 #[cfg(feature = "msstore")]
 async fn perform_check(_app: &AppHandle, _background: bool) -> Result<CheckResult, String> {
     Err("Updates are handled by the Microsoft Store.".into())
@@ -176,7 +179,7 @@ async fn perform_check(app: &AppHandle, background: bool) -> Result<CheckResult,
     let _check = state.check.lock().await;
     if lock_or_recover(&state.pending)
         .as_ref()
-        .is_some_and(|p| p.status.state != Phase::Available)
+        .is_some_and(|p| p.status.state == Phase::Installing)
     {
         return Ok(CheckResult { available: true });
     }
@@ -196,6 +199,17 @@ async fn perform_check(app: &AppHandle, background: bool) -> Result<CheckResult,
             .is_some_and(|p| p.status.version == update.version)
         {
             return Ok(CheckResult { available: true });
+        }
+        // A newer release supersedes a stale pending download so an update
+        // that was queued or downloaded earlier can never mask it.
+        if let Some(previous) = pending.take() {
+            if let Some(abort) = previous.abort {
+                abort.abort();
+            }
+            info!(
+                "Updater: superseding pending {} with {}",
+                previous.status.version, update.version
+            );
         }
         let status = UpdateStatusPayload {
             state: Phase::Available,
@@ -241,6 +255,8 @@ pub async fn download_update(app: AppHandle, version: String) -> Result<(), Stri
     let update = pending.update.clone();
     let progress_app = app.clone();
     let progress_version = version.clone();
+    let abort_slot: Arc<Mutex<Option<AbortHandle>>> = Arc::new(Mutex::new(None));
+    let abort_slot_chunk = Arc::clone(&abort_slot);
     let download = tauri::async_runtime::spawn(async move {
         let mut transferred = 0_u64;
         let mut last_tick = None::<Instant>;
@@ -248,6 +264,14 @@ pub async fn download_update(app: AppHandle, version: String) -> Result<(), Stri
             .download(
                 move |chunk, total| {
                     transferred = transferred.saturating_add(chunk as u64);
+                    if transferred > MAX_UPDATE_BYTES
+                        || total.is_some_and(|total| total > MAX_UPDATE_BYTES)
+                    {
+                        if let Some(abort) = lock_or_recover(&abort_slot_chunk).clone() {
+                            abort.abort();
+                        }
+                        return;
+                    }
                     let now = Instant::now();
                     if last_tick
                         .is_some_and(|tick| now.duration_since(tick) < Duration::from_millis(120))
@@ -274,13 +298,15 @@ pub async fn download_update(app: AppHandle, version: String) -> Result<(), Stri
             .map_err(|error| error.to_string())
     });
 
+    let abort_handle = download.inner().abort_handle();
+    *lock_or_recover(&abort_slot) = Some(abort_handle.clone());
     pending.status.state = Phase::Downloading;
     pending.status.failed = false;
     pending.status.manual = true;
     pending.status.dismissed = false;
     pending.status.transferred = 0;
     pending.status.total = None;
-    pending.abort = Some(download.inner().abort_handle());
+    pending.abort = Some(abort_handle);
     emit_status(&app, Some(&pending.status));
 
     // Keep the completion task independent of the webview. Full Mode can be
@@ -290,7 +316,17 @@ pub async fn download_update(app: AppHandle, version: String) -> Result<(), Stri
         let result = download
             .await
             .map_err(|error| error.to_string())
-            .and_then(|result| result);
+            .and_then(|result| result)
+            .and_then(|bytes| {
+                if bytes.len() as u64 > MAX_UPDATE_BYTES {
+                    Err(format!(
+                        "update package is too large (limit {} bytes)",
+                        MAX_UPDATE_BYTES
+                    ))
+                } else {
+                    Ok(bytes)
+                }
+            });
         finish_download(&app, &version, result);
     });
     Ok(())

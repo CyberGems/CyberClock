@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Core permissions for every CyberClock window",
-  "windows": ["main", "mini", "menu", "tray_menu", "about", "float-*", "mini_tip", "tray_pin_tip"],
+  "description": "Window management and events for the main Full Mode window",
+  "windows": ["main"],
   "permissions": [
     "core:default",
     "core:window:allow-start-dragging",

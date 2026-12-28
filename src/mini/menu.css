@@ -75,7 +75,7 @@
     .ctx-timer-title-wrap .timer-ico {
         width: 14px;
         height: 14px;
-        color: var(--accent-a, #00d4ff);
+        color: var(--accent-a);
         flex-shrink: 0;
     }
     .ctx-timer-name-input {

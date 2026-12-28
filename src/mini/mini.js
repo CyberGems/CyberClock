@@ -264,7 +264,7 @@
         if (updatePrefsChanged) syncMiniUpdate();
         if (s.showWidgetHints === false && typeof hideActionTicker === "function") hideActionTicker();
         calNotes = s.calendarNotes || {};
-        window.CCTint.apply(s.theme || "cyan");
+        window.CCTint.apply(s.theme);
         window.CCTint.applyUiScale?.(s.uiScale);
 
         window.ccI18n.setLang(s.language || "auto");

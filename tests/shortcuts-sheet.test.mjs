@@ -5,6 +5,7 @@ import vm from 'node:vm';
 
 const read = (rel) => fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 const context = { window: {} };
+vm.runInNewContext(read('src/shared/search-text.js'), context);
 vm.runInNewContext(read('src/shared/shortcuts-sheet.js'), context);
 const sheet = context.window.CCShortcutsSheet;
 const catalogs = Object.fromEntries(

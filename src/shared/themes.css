@@ -44,7 +44,9 @@
 
   /* ── Accent seeds ──────────────────────────────────────
      Defaults = the Cyan tint. tint.js replaces these triplets
-     inline on <body>; everything below derives from them. */
+     inline on <body>; everything below derives from them.
+     These values are the result of CCTint.normalizeSeed("#5ac8dc"),
+     so the first paint before tint.js runs already matches. */
   --rgb-accent: 97, 195, 213;
   --rgb-b:      56, 159, 178;
   --rgb-c:      138, 201, 212;
@@ -76,6 +78,11 @@
      not destructive (drift warnings, weekend marks, low-time states).
      Triplet form like danger so rgba() alphas derive from the token. */
   --rgb-warn: 245, 158, 11;
+
+  /* Fixed time-of-day cues for the dashboard greeting (afternoon/evening).
+     Kept as tokens so the CSS never hardcodes a color outside the palette. */
+  --rgb-info:   56, 189, 248;
+  --rgb-indigo: 129, 140, 248;
 }
 
 /* ── Derived chromatic layer ──────────────────────────────

@@ -23,6 +23,7 @@
   /** Keep the accent hue, darkening only as far as white foreground ink requires. */
   function withReadableWhiteText(r, g, b) {
     const channels = [r, g, b];
+    let darkest = "";
     for (let step = 100; step >= 0; step--) {
       const rgb = channels.map((channel) => Math.round((channel * step) / 100));
       const linear = rgb.map((channel) => {
@@ -30,11 +31,12 @@
         return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
       });
       const luminance = linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+      darkest = `#${rgb.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
       if (1.05 / (luminance + 0.05) >= 4.5) {
-        return `#${rgb.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+        return darkest;
       }
     }
-    return "#000000";
+    return darkest;
   }
 
   function applyPrimaryFill() {
@@ -102,7 +104,7 @@
     const s = state || {};
     if (markReady) document.body.classList.add("pin-ready");
     if (window.CCTint) {
-      window.CCTint.apply(s.theme || "cyan");
+      window.CCTint.apply(s.theme);
       window.CCTint.applyUiScale?.(s.uiScale);
     }
     applyPrimaryFill();

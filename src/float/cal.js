@@ -27,18 +27,6 @@
     const btnPickerNextYear = document.getElementById("btn-picker-next-year");
     const btnMenu = document.getElementById("btn-cal-menu");
 
-    const CAL_SKINS = [
-        { id: 1, key: "float.calSkin.1", fallback: "Cyber Obsidian" },
-        { id: 2, key: "float.calSkin.2", fallback: "Holo Display" },
-        { id: 3, key: "float.calSkin.3", fallback: "Digital Matrix" },
-        { id: 4, key: "float.calSkin.4", fallback: "Glass Minimal" },
-        { id: 5, key: "float.calSkin.5", fallback: "Neon Tokyo" },
-        { id: 6, key: "float.calSkin.6", fallback: "Solar Gold" },
-        { id: 7, key: "float.calSkin.7", fallback: "Sunset Pulse" },
-        { id: 8, key: "float.calSkin.8", fallback: "Frost Crystal" },
-        { id: 9, key: "float.calSkin.9", fallback: "Quantum Violet" },
-        { id: 10, key: "float.calSkin.10", fallback: "Cyber Deck" }
-    ];
     let currentSkinId = 1;
     let isAutoRotate = false;
 
@@ -80,6 +68,8 @@
         return 1.0;
     }
 
+    let appliedSize = "";
+
     function applyZoom(zoom, persist = false) {
         if (!Number.isFinite(zoom) || zoom <= 0) return;
         const w = Math.round(BASE_CAL_W * zoom);
@@ -89,7 +79,9 @@
             shell.style.zoom = String(zoom);
         }
 
-        if (window.cc && window.cc.setWindowSize) {
+        const size = `${w}x${h}`;
+        if (size !== appliedSize && window.cc && window.cc.setWindowSize) {
+            appliedSize = size;
             window.cc.setWindowSize({ width: w, height: h, recenter: true });
         }
 
@@ -225,6 +217,9 @@
 
         // Calendar Days Grid
         if (!gridEl) return;
+        const activeCell = document.activeElement?.closest?.(".cal-day-cell");
+        const hadGridFocus = Boolean(activeCell && gridEl.contains(activeCell));
+        const focusedKey = hadGridFocus ? activeCell.dataset.date || "" : "";
         gridEl.innerHTML = "";
 
         const today = new Date();
@@ -269,6 +264,7 @@
             }
 
             cell.className = cls;
+            cell.dataset.date = key;
             cell.tabIndex = -1;
             cell.addEventListener("click", () => {
                 document.querySelectorAll(".cal-day-cell.cal-selected").forEach(c => c.classList.remove("cal-selected"));
@@ -322,6 +318,16 @@
         const dayCells = gridEl.querySelectorAll(".cal-day-cell");
         const tabbableCell = gridEl.querySelector(".cal-day-cell.cal-today") || dayCells[0];
         if (tabbableCell) tabbableCell.tabIndex = 0;
+        if (hadGridFocus) {
+            const sameDay = focusedKey
+                ? gridEl.querySelector(`.cal-day-cell[data-date="${CSS.escape(focusedKey)}"]`)
+                : null;
+            const focusCell = sameDay || tabbableCell || dayCells[0];
+            if (focusCell) {
+                focusCell.tabIndex = 0;
+                focusCell.focus({ preventScroll: true });
+            }
+        }
 
         if (shell) shell.classList.toggle("show-weeks", showWeeks);
         if (!showWeeks) return;
@@ -641,6 +647,8 @@
                 return;
             }
             closeWindow();
+        } else if (popupMenuOpen || (popoverEl && !popoverEl.hidden)) {
+            return;
         } else if (e.key === "ArrowLeft") {
             e.preventDefault();
             viewMonth--;
@@ -727,9 +735,6 @@
     }
 
     // ── Load Initial Settings ────────────────────────────────────
-    if (window.cc && window.cc.getSettings) {
-        window.cc.getSettings().then((s) => applySettings(s));
-    }
     if (window.cc && window.cc.onSettingsUpdated) {
         window.cc.onSettingsUpdated((s) => applySettings(s));
     }

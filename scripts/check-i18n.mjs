@@ -23,6 +23,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -129,23 +130,58 @@ function checkRegistryMirror() {
         problem("Registry mirror", "src/shared/languages.js is missing");
         return;
     }
-    const source = fs.readFileSync(file, "utf8");
-    const entries = [...source.matchAll(/\{\s*code:\s*"([a-z]+)",[^}]*\}/g)].map((match) => match[0]);
-    if (entries.length !== CODES.length) {
+    const require = createRequire(import.meta.url);
+    let mirror;
+    try {
+        delete require.cache[require.resolve(file)];
+        mirror = require(file);
+    } catch (error) {
+        problem("Registry mirror", `languages.js could not be loaded: ${error.message}`);
+        return;
+    }
+    if (mirror?.DEFAULT_LANGUAGE !== registry.defaultLanguage) {
         problem(
             "Registry mirror",
-            `languages.js declares ${entries.length} entries, languages.json has ${CODES.length}`
+            `languages.js DEFAULT_LANGUAGE is ${JSON.stringify(mirror?.DEFAULT_LANGUAGE)}, languages.json has ${JSON.stringify(registry.defaultLanguage)}`
         );
     }
-    for (const language of registry.languages) {
-        if (!source.includes(`"${language.intlLocale}"`)) {
-            problem("Registry mirror", `languages.js is missing intlLocale ${language.intlLocale}`);
+    const mirrorEntries = Array.isArray(mirror?.LANGUAGES) ? mirror.LANGUAGES : [];
+    if (mirrorEntries.length !== registry.languages.length) {
+        problem(
+            "Registry mirror",
+            `languages.js declares ${mirrorEntries.length} entries, languages.json has ${registry.languages.length}`
+        );
+    }
+    const fields = ["code", "nativeName", "htmlLang", "intlLocale", "nsisLanguage", "nsisLcid"];
+    const count = Math.max(mirrorEntries.length, registry.languages.length);
+    for (let index = 0; index < count; index += 1) {
+        const mirrorEntry = mirrorEntries[index];
+        const jsonEntry = registry.languages[index];
+        if (!mirrorEntry) {
+            problem("Registry mirror", `languages.js is missing entry ${index + 1} (${jsonEntry.code})`);
+            continue;
         }
-        if (!source.includes(`nsisLanguage: "${language.nsisLanguage}"`)) {
-            problem("Registry mirror", `languages.js is missing nsisLanguage ${language.nsisLanguage}`);
+        if (!jsonEntry) {
+            problem("Registry mirror", `languages.js has extra entry ${index + 1} (${mirrorEntry.code})`);
+            continue;
         }
-        if (!source.includes(`nsisLcid: ${language.nsisLcid} `) && !source.includes(`nsisLcid: ${language.nsisLcid} }`)) {
-            problem("Registry mirror", `languages.js is missing nsisLcid ${language.nsisLcid}`);
+        if (mirrorEntry.code !== jsonEntry.code) {
+            problem(
+                "Registry mirror",
+                `languages.js entry ${index + 1} is ${mirrorEntry.code}, languages.json has ${jsonEntry.code} (order mismatch)`
+            );
+        }
+        for (const field of fields) {
+            if (!Object.hasOwn(mirrorEntry, field)) {
+                problem("Registry mirror", `languages.js entry ${index + 1} (${mirrorEntry.code}) is missing ${field}`);
+                continue;
+            }
+            if (mirrorEntry[field] !== jsonEntry[field]) {
+                problem(
+                    "Registry mirror",
+                    `languages.js ${mirrorEntry.code || `entry ${index + 1}`}.${field} is ${JSON.stringify(mirrorEntry[field])}, languages.json has ${JSON.stringify(jsonEntry[field])}`
+                );
+            }
         }
     }
 }

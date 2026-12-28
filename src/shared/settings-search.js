@@ -1,9 +1,7 @@
 /* Localized settings discovery. Results reveal the original controls. */
 (function () {
     "use strict";
-    function normalize(value) {
-        return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
-    }
+    const normalize = (value) => window.CCSearchText.normalize(value);
     function search(entries, query) {
         const terms = normalize(query).split(" ").filter(Boolean);
         if (!terms.length) return [];

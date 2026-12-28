@@ -30,12 +30,16 @@
     };
 
     // Keep unlisten handles so cc.off(channel, cb) can actually detach.
-    const listenerRegistry = new Map(); // channel -> Set<unlisten>
+    const listenerRegistry = new Map(); // channel -> Map<cb, unlisten>
+
+    function rememberListener(channel, cb, unlisten) {
+        if (!listenerRegistry.has(channel)) listenerRegistry.set(channel, new Map());
+        listenerRegistry.get(channel).set(cb, unlisten);
+    }
 
     async function subscribe(channel, cb) {
         const unlisten = await listen(channel, (event) => cb(event.payload));
-        if (!listenerRegistry.has(channel)) listenerRegistry.set(channel, new Set());
-        listenerRegistry.get(channel).add(unlisten);
+        rememberListener(channel, cb, unlisten);
         return unlisten;
     }
 
@@ -48,8 +52,7 @@
             ? window.__TAURI__.window.getCurrentWebviewWindow()
             : window.__TAURI__.window.getCurrentWindow();
         const unlisten = await current.listen(channel, (event) => cb(event.payload));
-        if (!listenerRegistry.has(channel)) listenerRegistry.set(channel, new Set());
-        listenerRegistry.get(channel).add(unlisten);
+        rememberListener(channel, cb, unlisten);
         return unlisten;
     }
 
@@ -239,7 +242,7 @@
                 return browserSettings;
             }
             // Notify other windows via Tauri event emit
-            await emit("settings:updated", res);
+            await emit("settings:updated", res).catch(() => {});
             return res;
         },
         snoozeAlarm: async (alarmId, minutes) => {
@@ -257,7 +260,7 @@
         },
         resetSettings: async () => {
             const res = await invokeOrFallback("reset_settings", undefined, (browserSettings = {}));
-            await emit("settings:updated", res);
+            await emit("settings:updated", res).catch(() => {});
             return res;
         },
 
@@ -557,10 +560,18 @@
         },
 
         // ── Cleanup ───────────────────────────────────────────────
-        off: async (channel) => {
-            const set = listenerRegistry.get(channel);
-            if (!set) return;
-            for (const unlisten of set) {
+        off: async (channel, cb) => {
+            const entries = listenerRegistry.get(channel);
+            if (!entries) return;
+            if (typeof cb === "function") {
+                const unlisten = entries.get(cb);
+                if (!unlisten) return;
+                entries.delete(cb);
+                if (entries.size === 0) listenerRegistry.delete(channel);
+                try { await unlisten(); } catch (e) { /* already gone */ }
+                return;
+            }
+            for (const unlisten of entries.values()) {
                 try { await unlisten(); } catch (e) { /* already gone */ }
             }
             listenerRegistry.delete(channel);

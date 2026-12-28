@@ -56,11 +56,11 @@ pub fn measure() -> Result<Measurement, String> {
     Err(last_err)
 }
 
-fn now_unix_ms() -> i64 {
+fn now_unix_ms() -> Result<i64, String> {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis() as i64)
-        .unwrap_or(0)
+        .map_err(|e| format!("system clock is before the UNIX epoch: {}", e))
 }
 
 /// Classic SNTP client: one 48-byte request, parse t2/t3, compute the
@@ -94,14 +94,19 @@ fn sntp_offset_ms(server: &str) -> Result<i64, String> {
     let mut request = [0u8; 48];
     request[0] = 0x23; // LI = 0, VN = 4, Mode = 3 (client)
 
-    let t1 = now_unix_ms();
+    let t1 = now_unix_ms()?;
     socket.send(&request).map_err(|e| format!("send: {}", e))?;
     let mut response = [0u8; 48];
     let (n, _) = socket
         .recv_from(&mut response)
         .map_err(|e| format!("recv: {}", e))?;
-    let t4 = now_unix_ms();
+    let t4 = now_unix_ms()?;
+    let (t2, t3) = parse_sntp_response(&response, n)?;
 
+    Ok((((t2 - t1 as i128) + (t3 - t4 as i128)) / 2) as i64)
+}
+
+fn parse_sntp_response(response: &[u8; 48], n: usize) -> Result<(i128, i128), String> {
     if n < 48 {
         return Err(format!("short response ({} bytes)", n));
     }
@@ -109,9 +114,13 @@ fn sntp_offset_ms(server: &str) -> Result<i64, String> {
     if mode != 4 && mode != 5 {
         return Err(format!("unexpected mode {}", mode));
     }
-    if response[1] == 0 {
+    let stratum = response[1];
+    if stratum == 0 {
         // Kiss-of-death: server refused to serve time.
         return Err("kiss-of-death (stratum 0)".to_string());
+    }
+    if stratum > 16 {
+        return Err(format!("invalid stratum {}", stratum));
     }
 
     let t2 = ntp_timestamp_ms(&response[32..40]);
@@ -119,8 +128,10 @@ fn sntp_offset_ms(server: &str) -> Result<i64, String> {
     if t2 <= 0 || t3 <= 0 {
         return Err("server did not set its timestamps".to_string());
     }
-
-    Ok((((t2 - t1 as i128) + (t3 - t4 as i128)) / 2) as i64)
+    if t3 < t2 {
+        return Err("server transmit timestamp is earlier than receive".to_string());
+    }
+    Ok((t2, t3))
 }
 
 /// Convert an NTP 64-bit timestamp (seconds + fraction since
@@ -138,11 +149,18 @@ fn ntp_timestamp_ms(bytes: &[u8]) -> i128 {
 /// warning threshold.
 fn http_date_offset_ms(host: &str) -> Result<i64, String> {
     let server_ms = fetch_http_date_ms(host)?;
-    Ok((server_ms - now_unix_ms() as i128) as i64)
+    let local_ms = now_unix_ms()?;
+    Ok((server_ms - local_ms as i128) as i64)
 }
 
 fn fetch_http_date_ms(host: &str) -> Result<i128, String> {
-    let mut stream = TcpStream::connect((host, 80)).map_err(|e| format!("connect: {}", e))?;
+    let addr = (host, 80u16)
+        .to_socket_addrs()
+        .map_err(|e| format!("resolve: {}", e))?
+        .next()
+        .ok_or_else(|| "resolve returned no address".to_string())?;
+    let mut stream =
+        TcpStream::connect_timeout(&addr, TIMEOUT).map_err(|e| format!("connect: {}", e))?;
     stream
         .set_read_timeout(Some(TIMEOUT))
         .map_err(|e| e.to_string())?;
@@ -213,5 +231,32 @@ mod tests {
     fn http_date_parses_rfc1123() {
         let parsed = DateTime::parse_from_rfc2822("Sat, 12 Sep 2026 23:27:18 GMT").unwrap();
         assert_eq!(parsed.timestamp(), 1_789_255_638);
+    }
+
+    #[test]
+    fn sntp_response_rejects_invalid_fields() {
+        let mut response = [0u8; 48];
+        response[0] = 0x24; // mode 4 (server)
+        response[1] = 2;
+        let secs: u32 = 3_976_214_400;
+        response[32..36].copy_from_slice(&secs.to_be_bytes());
+        response[40..44].copy_from_slice(&secs.to_be_bytes());
+        assert!(parse_sntp_response(&response, 48).is_ok());
+
+        let mut short = response;
+        assert!(parse_sntp_response(&short, 47).is_err());
+
+        short = response;
+        short[1] = 17;
+        assert!(parse_sntp_response(&short, 48).is_err());
+
+        short = response;
+        short[1] = 0;
+        assert!(parse_sntp_response(&short, 48).is_err());
+
+        short = response;
+        // Transmit timestamp (t3) earlier than receive timestamp (t2).
+        short[40..44].copy_from_slice(&(secs - 1).to_be_bytes());
+        assert!(parse_sntp_response(&short, 48).is_err());
     }
 }

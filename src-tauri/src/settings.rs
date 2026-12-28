@@ -768,22 +768,45 @@ fn apply_legacy_onboarding_default(settings: &mut AppSettings, raw_json: &str) {
     }
 }
 
+fn quarantine_corrupt_settings(path: &std::path::Path) {
+    if !path.exists() {
+        return;
+    }
+    let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S");
+    let file_name = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("cyberclock-settings.json");
+    let corrupt = path.with_file_name(format!("{}.corrupt-{}", file_name, stamp));
+    match fs::rename(path, &corrupt) {
+        Ok(()) => warn!("Settings: preserved corrupt file as {:?}", corrupt),
+        Err(error) => warn!("Settings: could not quarantine {:?}: {}", path, error),
+    }
+}
+
 fn read_settings_file(path: &std::path::Path) -> (AppSettings, &'static str) {
+    let mut primary_corrupt = false;
     match fs::read_to_string(path) {
         Ok(content) => {
             if let Ok(mut s) = serde_json::from_str::<AppSettings>(&content) {
                 apply_legacy_onboarding_default(&mut s, &content);
                 normalize_custom_alarms(&mut s);
                 normalize_hourly_audio(&mut s);
+                normalize_ranges(&mut s);
                 return (s, "ok");
             }
             error!("Settings: file {:?} is corrupt; trying backup", path);
+            primary_corrupt = true;
         }
         Err(e) => {
             if e.kind() != std::io::ErrorKind::NotFound {
                 error!("Settings: cannot read {:?}: {}", path, e);
+                primary_corrupt = true;
             }
         }
+    }
+    if primary_corrupt {
+        quarantine_corrupt_settings(path);
     }
 
     // Primary file unreadable/corrupt — fall back to the backup
@@ -794,6 +817,7 @@ fn read_settings_file(path: &std::path::Path) -> (AppSettings, &'static str) {
             apply_legacy_onboarding_default(&mut s, &content);
             normalize_custom_alarms(&mut s);
             normalize_hourly_audio(&mut s);
+            normalize_ranges(&mut s);
             warn!("Settings: recovered from backup {:?}", bak);
             return (s, "backup");
         }
@@ -801,6 +825,7 @@ fn read_settings_file(path: &std::path::Path) -> (AppSettings, &'static str) {
 
     let mut defaults = AppSettings::default();
     normalize_custom_alarms(&mut defaults);
+    normalize_hourly_audio(&mut defaults);
     (defaults, "defaults")
 }
 
@@ -849,25 +874,140 @@ fn normalize_hourly_audio(settings: &mut AppSettings) {
     }
 }
 
+fn normalize_ranges(settings: &mut AppSettings) {
+    fn clamp_unit(value: &mut f64, fallback: f64) {
+        *value = if value.is_finite() {
+            value.clamp(0.0, 1.0)
+        } else {
+            fallback
+        };
+    }
+
+    fn clamp_opt_unit(value: &mut Option<f64>) {
+        if let Some(current) = value.as_mut() {
+            if !current.is_finite() {
+                *value = None;
+            } else {
+                *current = current.clamp(0.0, 1.0);
+            }
+        }
+    }
+
+    fn clamp_opt_zoom(value: &mut Option<f64>) {
+        if let Some(current) = value.as_mut() {
+            if !current.is_finite() || *current <= 0.0 {
+                *value = None;
+            } else {
+                *current = current.clamp(0.5, 3.0);
+            }
+        }
+    }
+
+    fn clamp_opt_design(value: &mut Option<u32>, max: u32) {
+        if let Some(current) = value.as_mut() {
+            *current = (*current).clamp(1, max);
+        }
+    }
+
+    fn clamp_alarm(alarm: &mut CustomAlarm) {
+        alarm.hour = alarm.hour.min(23);
+        alarm.minute = alarm.minute.min(59);
+        alarm.snooze_minutes = alarm.snooze_minutes.clamp(1, 1440);
+        alarm.sound_repeat_count = alarm.sound_repeat_count.clamp(1, 20);
+        alarm.sound_pause_secs = alarm.sound_pause_secs.min(60);
+    }
+
+    clamp_unit(&mut settings.mini_opacity, 1.0);
+    clamp_unit(&mut settings.mini_bg_opacity, 1.0);
+    clamp_opt_unit(&mut settings.float_cal_opacity);
+    clamp_opt_unit(&mut settings.float_analog_opacity);
+    clamp_opt_unit(&mut settings.float_relax_opacity);
+    clamp_opt_unit(&mut settings.float_timer_opacity);
+    clamp_opt_unit(&mut settings.float_sw_opacity);
+    clamp_opt_zoom(&mut settings.float_cal_zoom);
+    clamp_opt_zoom(&mut settings.float_analog_zoom);
+    clamp_opt_zoom(&mut settings.float_relax_zoom);
+    clamp_opt_zoom(&mut settings.float_timer_zoom);
+    clamp_opt_zoom(&mut settings.float_sw_zoom);
+    clamp_opt_design(&mut settings.float_cal_design, 10);
+    clamp_opt_design(&mut settings.float_analog_design, 10);
+    clamp_opt_design(&mut settings.float_relax_design, 10);
+    clamp_opt_design(&mut settings.timer_design, 20);
+    clamp_opt_design(&mut settings.sw_design, 20);
+    clamp_unit(&mut settings.alarm_volume, 0.75);
+    clamp_unit(&mut settings.chime_volume, 0.75);
+    clamp_unit(&mut settings.relax_volume, 0.8);
+    for volume in settings.relax_layer_volumes.values_mut() {
+        *volume = if volume.is_finite() {
+            volume.clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
+    }
+    settings.ui_scale = if settings.ui_scale.is_finite() {
+        settings.ui_scale.clamp(0.75, 1.5)
+    } else {
+        1.0
+    };
+    settings.mini_zoom = if settings.mini_zoom.is_finite() {
+        settings.mini_zoom.clamp(0.5, 3.0)
+    } else {
+        1.0
+    };
+    settings.clock_design = settings.clock_design.clamp(1, 10);
+    settings.mini_design = settings.mini_design.clamp(1, 20);
+    settings.auto_backup_keep = settings.auto_backup_keep.clamp(1, 100);
+    settings.clock_auto_cycle_interval = settings.clock_auto_cycle_interval.clamp(1, 1440);
+    settings.mini_auto_cycle_interval = settings.mini_auto_cycle_interval.clamp(1, 1440);
+    settings.full_auto_revert_secs = settings.full_auto_revert_secs.map(|secs| secs.min(3600));
+    settings.voice_announcer.volume = if settings.voice_announcer.volume.is_finite() {
+        settings.voice_announcer.volume.clamp(0.0, 1.0)
+    } else {
+        0.85
+    };
+    settings.relax_scheduler.repeat = settings.relax_scheduler.repeat.min(1440);
+    settings.relax_scheduler.duration = settings.relax_scheduler.duration.min(1440);
+    for alarm in settings
+        .custom_alarms
+        .iter_mut()
+        .chain(settings.alarm_templates.iter_mut())
+    {
+        clamp_alarm(alarm);
+    }
+}
+
 /// Atomically mutate the settings: the mutation runs while holding
 /// the exclusive lock, then the result is persisted to disk. This
 /// closes the read-modify-write race — concurrent writers queue on
 /// the lock instead of clobbering each other's patches.
+///
+/// Writers also serialize on `PERSIST_LOCK`, but the settings `RwLock`
+/// is released before the file I/O: readers and background loops keep
+/// running while a slow disk write or rename happens.
+static PERSIST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 pub fn update<F: FnOnce(&mut AppSettings) -> Result<(), String>>(
     app: &AppHandle,
     mutate: F,
 ) -> Result<(), String> {
+    let _persist_guard = PERSIST_LOCK
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     let store = app.state::<SettingsStore>();
-    let mut guard = store
-        .state
-        .write()
-        .map_err(|e| format!("settings lock poisoned: {}", e))?;
+    let snapshot = {
+        let mut guard = store
+            .state
+            .write()
+            .map_err(|e| format!("settings lock poisoned: {}", e))?;
 
-    mutate(&mut guard)?;
-    normalize_custom_alarms(&mut guard);
-    normalize_hourly_audio(&mut guard);
+        mutate(&mut guard)?;
+        normalize_custom_alarms(&mut guard);
+        normalize_hourly_audio(&mut guard);
+        normalize_ranges(&mut guard);
+        guard.clone()
+    };
 
-    let content = serde_json::to_string_pretty(&*guard).map_err(|e| {
+    let content = serde_json::to_string_pretty(&snapshot).map_err(|e| {
         error!("Settings: cannot serialize: {}", e);
         format!("settings serialize: {}", e)
     })?;
@@ -931,6 +1071,7 @@ pub fn patch_settings(app: &AppHandle, patch: serde_json::Value) -> Result<AppSe
         let mut normalized = merged;
         normalize_custom_alarms(&mut normalized);
         normalize_hourly_audio(&mut normalized);
+        normalize_ranges(&mut normalized);
         normalized
             .calendar_notes
             .retain(|_, v| !v.trim().is_empty());

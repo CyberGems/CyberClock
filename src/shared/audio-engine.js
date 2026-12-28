@@ -521,7 +521,6 @@ class AudioEngine {
 
   // ── Play from ID ──────────────────────────────────────────
   playTrack(id) {
-    this.isPlaying = true;
     if (!this._layerTrack) {
       this.currentTrack = id;
       this.resumeAmbient();
@@ -535,6 +534,7 @@ class AudioEngine {
       this._trackRequests.delete(request.layer);
       this._layerDest = request.dest;
       this._layerTrack = request.layer;
+      this.isPlaying = true;
       try {
         if (recorded) this.playFile(realFile, { id, fade: this.crossfadeTime, resume: false });
         else this._playSynth(id);
@@ -610,7 +610,8 @@ class AudioEngine {
 
   addLayer(id) {
     this._ensureCtx();
-    if (!this.isPlaying) this.resumeAmbient();
+    if (this._ambientPaused) this.resumeAmbient();
+    else if (!this.isPlaying) this.resume();
     if (this.isLayerActive(id)) return;
     // If a solo track is currently playing, promote it to a layer first
     // so blending keeps it sounding instead of crossfading it away.

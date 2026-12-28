@@ -1797,6 +1797,7 @@
         const brandText = options.brandText || "";
 
         const now = options.date || new Date();
+        const nowMs = now.getTime();
         const ms = now.getMilliseconds();
         const sec = now.getSeconds() + ms / 1000;
         const min = now.getMinutes() + sec / 60;
@@ -1818,7 +1819,7 @@
         // 2. Breathing outer rim
         if (design !== 1) {
             const rimR = design === 5 || design === 7 || design === 8 || design === 9 || design === 10 ? R * 0.94 : R * 0.985;
-            const br = 0.68 + 0.18 * (1 - Math.cos((Date.now() * 2 * Math.PI) / 3200));
+            const br = 0.68 + 0.18 * (1 - Math.cos((nowMs * 2 * Math.PI) / 3200));
             ctx.save();
             ctx.beginPath();
             ctx.arc(cx, cy, rimR, 0, Math.PI * 2);
@@ -1856,8 +1857,8 @@
 
         // 4. Dynamic Quantum Arcs (design 5)
         if (design === 5) {
-            const rot1 = ((Date.now() / 4800) % (Math.PI * 2));
-            const rot2 = -((Date.now() / 6200) % (Math.PI * 2));
+            const rot1 = ((nowMs / 4800) % (Math.PI * 2));
+            const rot2 = -((nowMs / 6200) % (Math.PI * 2));
             ctx.save();
             ctx.strokeStyle = `rgba(${c.rgb},.30)`;
             ctx.lineWidth = 1.2;
@@ -1913,7 +1914,7 @@
 
         // 6. Dynamic Reactor Core Plasma Vortex (design 8)
         if (design === 8) {
-            const plasmaRot = ((Date.now() / 4200) % (Math.PI * 2));
+            const plasmaRot = ((nowMs / 4200) % (Math.PI * 2));
             ctx.save();
             ctx.strokeStyle = `rgba(${c.rgb},.75)`;
             ctx.lineWidth = 1.6;
@@ -1925,7 +1926,7 @@
             ctx.beginPath();
             ctx.arc(cx, cy, R * 0.23, plasmaRot + Math.PI, plasmaRot + Math.PI * 1.6);
             ctx.stroke();
-            const pulse = 0.03 + 0.03 * (1 + Math.sin(Date.now() / 500));
+            const pulse = 0.03 + 0.03 * (1 + Math.sin(nowMs / 500));
             ctx.fillStyle = `rgba(${c.rgb},${pulse})`;
             ctx.beginPath();
             ctx.arc(cx, cy, R * 0.14, 0, Math.PI * 2);
@@ -1935,7 +1936,7 @@
 
         // 7. Dynamic Circuit PCB Activity Signal (design 9)
         if (design === 9) {
-            const pulseStep = Math.floor((Date.now() / 400) % 4);
+            const pulseStep = Math.floor((nowMs / 400) % 4);
             const cardAngles = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
             const a = cardAngles[pulseStep];
             const px = cx + Math.cos(a) * (R * 0.74);

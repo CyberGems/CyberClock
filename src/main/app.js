@@ -1,4 +1,7 @@
     "use strict";
+    // Sync the document language to the system locale before settings arrive;
+    // a later applySettings switches to the saved language.
+    window.ccI18n.setLang("auto");
     // ══════════════════════════════════════════════════════════════
     // STATE
     // ══════════════════════════════════════════════════════════════
@@ -110,7 +113,7 @@
             downloading: cancelling ? "cancelling" : "downloadingTitle",
             downloaded: "readyTitle",
             installing: "installing",
-        }[state]);
+        }[state] || "availableTitle");
         // The title group shows installed → latest. The installed badge is
         // hidden only when the current version truly cannot be obtained.
         const installed = appVersion || "";
@@ -203,6 +206,11 @@
                 window.ccUpdates.fetchReleaseNotes(status.version, notes).then((body) => {
                     if (updateDetails !== details) return;
                     updateDetails = { notes: body, loading: false };
+                    renderUpdateNotice();
+                }).catch((error) => {
+                    console.debug("Release notes fetch failed:", error);
+                    if (updateDetails !== details) return;
+                    updateDetails = { notes, loading: false };
                     renderUpdateNotice();
                 });
             }
@@ -370,12 +378,31 @@
     const ALARM_DAY_BITS = [1, 2, 4, 8, 16, 32, 64]; // Mon → Sun
 
     function alarmText(key, fallback, vars = {}) {
-        let text = window.ccI18n ? window.ccI18n.t(key) : fallback;
-        if (!text || text === key) text = fallback;
-        Object.entries(vars).forEach(([name, value]) => {
-            text = text.replace(`{${name}}`, String(value ?? ""));
-        });
+        let text = null;
+        if (window.ccI18n) {
+            text = window.ccI18n.t(key, vars);
+            if (!text || text === key) {
+                console.warn(`Missing i18n key: ${key}`);
+                text = null;
+            }
+        }
+        if (text == null) {
+            text = fallback || key;
+            Object.entries(vars).forEach(([name, value]) => {
+                text = text.replaceAll(`{${name}}`, String(value ?? ""));
+            });
+        }
         return text;
+    }
+
+    function saveAlarmSettings(patch) {
+        return window.cc.saveSettings(patch).catch((error) => {
+            console.error("Alarm settings save failed:", error);
+            showAlarmNotice({
+                label: alarmText("alarms.notice.title", "Alarm"),
+                message: alarmText("alarms.saveError", "Could not save alarm changes. Try again."),
+            });
+        });
     }
 
     function alarmEscape(value) {
@@ -1430,7 +1457,7 @@
         cfg.customAlarms = list;
         closeAlarmEditor();
         renderAlarmsView();
-        window.cc.saveSettings({ customAlarms: list }).catch(console.error);
+        saveAlarmSettings({ customAlarms: list });
     }
 
     function updateAlarmById(id, patch) {
@@ -1439,14 +1466,14 @@
         });
         cfg.customAlarms = list;
         renderAlarmsView();
-        window.cc.saveSettings({ customAlarms: list }).catch(console.error);
+        saveAlarmSettings({ customAlarms: list });
     }
 
     function deleteAlarmById(id) {
         const list = (Array.isArray(cfg.customAlarms) ? cfg.customAlarms : []).filter((alarm, index) => alarmIdFor(alarm, index) !== id);
         cfg.customAlarms = list;
         renderAlarmsView();
-        window.cc.saveSettings({ customAlarms: list }).catch(console.error);
+        saveAlarmSettings({ customAlarms: list });
     }
 
     function cloneLabel(label) {
@@ -1478,7 +1505,7 @@
         cfg.customAlarms = list;
         closeAlarmEditor();
         renderAlarmsView();
-        window.cc.saveSettings({ customAlarms: list }).catch(console.error);
+        saveAlarmSettings({ customAlarms: list });
         requestAnimationFrame(() => {
             const card = document.querySelector(`[data-alarm-id="${CSS.escape(copy.id)}"]`);
             if (!card) return;
@@ -1512,7 +1539,7 @@
         const capped = templates.slice(0, 24);
         cfg.alarmTemplates = capped;
         renderAlarmTemplates();
-        window.cc.saveSettings({ alarmTemplates: capped }).catch(console.error);
+        saveAlarmSettings({ alarmTemplates: capped });
         const templateStatus = document.getElementById("alarm-template-status");
         const templateStatusText = document.getElementById("alarm-template-status-text");
         if (templateStatusText) templateStatusText.textContent = alarmText("alarms.templates.saved", "Template saved");
@@ -1530,7 +1557,7 @@
             .filter((item) => item.id !== id);
         cfg.alarmTemplates = templates;
         renderAlarmTemplates();
-        window.cc.saveSettings({ alarmTemplates: templates }).catch(console.error);
+        saveAlarmSettings({ alarmTemplates: templates });
     }
 
     function renderAlarmTemplates() {
@@ -1926,7 +1953,7 @@
                         applyTint(p.id);
                         return;
                     }
-                    const previous = (cfg && cfg.theme) || "cyan";
+                    const previous = cfg && cfg.theme;
                     applyTint(p.id);
                     void saveOnboardingChoice({ theme: p.id }).then((saved) => {
                         if (!saved) applyTint(previous);
@@ -2379,7 +2406,11 @@
         const badgeNum = document.getElementById("dial-badge-num");
         const badgeEl = document.getElementById("dial-badge");
         if (badgeNum) badgeNum.textContent = `${design}/10`;
-        if (badgeEl) badgeEl.setAttribute("data-tooltip", getDialDesignName(design));
+        if (badgeEl) {
+            const designName = getDialDesignName(design);
+            badgeEl.setAttribute("data-tooltip", designName);
+            badgeEl.setAttribute("aria-label", designName);
+        }
         const ctxDialLbl = document.getElementById("ctx-dial-current-lbl");
         if (ctxDialLbl) ctxDialLbl.textContent = getDialDesignName(design);
     }
@@ -2492,7 +2523,7 @@
                 window.cc?.saveSettings?.({ customAlarms: kept }).catch(console.error);
             }
         }
-        applyTint(s.theme || "cyan");
+        applyTint(s.theme);
         // Text size tier: labels, body copy and values. Display digits
         // and layout metrics stay fixed, so nothing reflows badly.
         const scale = Number(s.uiScale) >= 0 ? Number(s.uiScale) : 1;
@@ -3335,17 +3366,7 @@
     let clockFaceKey = null;
 
     function buildClockFace(W, H, cx, cy, R, c) {
-        const design = currentClockDesign();
-        if (design === 2) return buildFaceMinimal(W, H, cx, cy, R, c);
-        if (design === 3) return buildFaceClassic(W, H, cx, cy, R, c);
-        if (design === 4) return buildFaceHud(W, H, cx, cy, R, c);
-        if (design === 5) return buildFaceQuantum(W, H, cx, cy, R, c);
-        if (design === 6) return buildFaceChrono(W, H, cx, cy, R, c);
-        if (design === 7) return buildFaceMatrix(W, H, cx, cy, R, c);
-        if (design === 8) return buildFaceReactor(W, H, cx, cy, R, c);
-        if (design === 9) return buildFaceCircuit(W, H, cx, cy, R, c);
-        if (design === 10) return buildFaceGemCrown(W, H, cx, cy, R, c);
-        return buildFaceSegments(W, H, cx, cy, R, c);
+        return window.CCAnalog.buildClockFace(W, H, cx, cy, R, c, currentClockDesign());
     }
 
     // Settings id of the analog dial design (1..10). Unknown values and
@@ -3354,1324 +3375,6 @@
     function currentClockDesign() {
         const d = parseInt(cfg.clockDesign, 10);
         return d >= 1 && d <= 10 ? d : 1;
-    }
-
-    // ── Design 3: Classic (bezel + domed glass + 12/3/6/9 numerals) ──
-    function buildFaceClassic(W, H, cx, cy, R, c) {
-        const off = document.createElement("canvas");
-        off.width = W;
-        off.height = H;
-        const ctx = off.getContext("2d");
-
-        // Face glow
-        const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.1);
-        bg.addColorStop(0, `rgba(${c.rgb},.07)`);
-        bg.addColorStop(0.65, `rgba(${c.rgb},.025)`);
-        bg.addColorStop(1, "transparent");
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 1.08, 0, Math.PI * 2);
-        ctx.fillStyle = bg;
-        ctx.fill();
-
-        // ── Recessed face shading (domed glass, lit from top) ──
-        // Single virtual light source above the dial: the upper half
-        // catches a faint lift, the lower half sinks into shadow, so the
-        // face reads as a shallow concave well under glass.
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.885, 0, Math.PI * 2);
-        ctx.clip();
-        const dome = ctx.createLinearGradient(
-            cx,
-            cy - R * 0.9,
-            cx,
-            cy + R * 0.9,
-        );
-        dome.addColorStop(0, `rgba(${c.rgb},.10)`);
-        dome.addColorStop(0.5, "rgba(0,0,0,0)");
-        dome.addColorStop(1, "rgba(0,0,0,.42)");
-        ctx.fillStyle = dome;
-        ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-        ctx.restore();
-
-        // ── Beveled bezel (raised rim, lit from top) ──
-        // Top of the band catches white light, the hue band wraps the
-        // middle, the bottom falls into shadow — the classic read of a
-        // solid ring lit from above.
-        const bezel = ctx.createLinearGradient(cx, cy - R, cx, cy + R);
-        // Highlight is carried by the accent hue itself (no white), so
-        // the crown reads as a brighter band of the same cyan instead of
-        // a desaturated metallic-grey sheen.
-        bezel.addColorStop(0, `rgba(${c.rgb},.55)`);
-        bezel.addColorStop(0.45, `rgba(${c.rgb},.12)`);
-        bezel.addColorStop(1, "rgba(0,0,0,.5)");
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.94, 0, Math.PI * 2);
-        ctx.lineWidth = R * 0.08;
-        ctx.strokeStyle = bezel;
-        ctx.stroke();
-        ctx.restore();
-
-        // ── Inner lip occlusion ring (recess shadow) ──
-        // Inverse gradient to the bezel: the top inner edge sits in the
-        // bezel's shadow, the bottom inner edge catches bounced light —
-        // this inversion is what sells the "sunken face".
-        const lip = ctx.createLinearGradient(cx, cy - R, cx, cy + R);
-        lip.addColorStop(0, "rgba(0,0,0,.5)");
-        lip.addColorStop(1, `rgba(${c.rgb},.18)`);
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.892, 0, Math.PI * 2);
-        ctx.lineWidth = R * 0.018;
-        ctx.strokeStyle = lip;
-        ctx.stroke();
-        ctx.restore();
-
-        // Minute ticks
-        for (let i = 0; i < 60; i++) {
-            if (i % 5 === 0) continue;
-            const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
-            ctx.save();
-            ctx.strokeStyle = `rgba(${c.rgb},.32)`;
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(
-                cx + Math.cos(a) * R * 0.845,
-                cy + Math.sin(a) * R * 0.845,
-            );
-            ctx.lineTo(
-                cx + Math.cos(a) * R * 0.885,
-                cy + Math.sin(a) * R * 0.885,
-            );
-            ctx.stroke();
-            ctx.restore();
-        }
-
-        // Hour markers
-        for (let i = 0; i < 12; i++) {
-            const a = (i / 12) * Math.PI * 2 - Math.PI / 2,
-                big = i % 3 === 0;
-            ctx.save();
-            ctx.strokeStyle = c.accent;
-            ctx.lineWidth = big ? 3 : 1.5;
-            ctx.shadowColor = c.accent;
-            ctx.shadowBlur = big ? 14 : 5;
-            ctx.beginPath();
-            ctx.moveTo(
-                cx + Math.cos(a) * R * (big ? 0.66 : 0.74),
-                cy + Math.sin(a) * R * (big ? 0.66 : 0.74),
-            );
-            ctx.lineTo(
-                cx + Math.cos(a) * R * 0.885,
-                cy + Math.sin(a) * R * 0.885,
-            );
-            ctx.stroke();
-            ctx.restore();
-        }
-
-        // Numbers 12/3/6/9
-        ctx.save();
-        ctx.fillStyle = c.accent;
-        ctx.shadowColor = c.accent;
-        ctx.shadowBlur = 10;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.font = `bold ${R * 0.098}px Orbitron,monospace`;
-        [
-            [0, "12"],
-            [3, "3"],
-            [6, "6"],
-            [9, "9"],
-        ].forEach(([i, lbl]) => {
-            const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-            ctx.fillText(
-                lbl,
-                cx + Math.cos(a) * R * 0.6,
-                cy + Math.sin(a) * R * 0.6,
-            );
-        });
-        ctx.restore();
-
-        return off;
-    }
-
-    // ── Design 2: Minimal (dot markers, no bezel, thin ring) ──
-    function buildFaceMinimal(W, H, cx, cy, R, c) {
-        const off = document.createElement("canvas");
-        off.width = W;
-        off.height = H;
-        const ctx = off.getContext("2d");
-
-        // Soft face glow, kept faint: the design reads by absence.
-        const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.05);
-        bg.addColorStop(0, `rgba(${c.rgb},.05)`);
-        bg.addColorStop(0.65, `rgba(${c.rgb},.02)`);
-        bg.addColorStop(1, "transparent");
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 1.02, 0, Math.PI * 2);
-        ctx.fillStyle = bg;
-        ctx.fill();
-
-        // Hairline ring instead of a bezel
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.94, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.30)`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.restore();
-
-        // Dot markers: quarters are larger and glow a little; the rest
-        // stay tiny and quiet. No numerals at all.
-        for (let i = 0; i < 12; i++) {
-            const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-            const big = i % 3 === 0;
-            const r = big ? R * 0.013 : R * 0.006;
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(
-                cx + Math.cos(a) * R * 0.86,
-                cy + Math.sin(a) * R * 0.86,
-                r,
-                0,
-                Math.PI * 2,
-            );
-            ctx.fillStyle = big ? c.accent : `rgba(${c.rgb},.45)`;
-            if (big) {
-                ctx.shadowColor = c.accent;
-                ctx.shadowBlur = 8;
-            }
-            ctx.fill();
-            ctx.restore();
-        }
-
-        return off;
-    }
-
-    // ── Design 1: Neon Segments (baton markers, flat bezel; the
-    //    60-segment progress ring is the DYNAMIC layer, see drawClock) ──
-    function buildFaceSegments(W, H, cx, cy, R, c) {
-        const off = document.createElement("canvas");
-        off.width = W;
-        off.height = H;
-        const ctx = off.getContext("2d");
-
-        // Face glow, a touch stronger: neon earns its light.
-        const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.08);
-        bg.addColorStop(0, `rgba(${c.rgb},.09)`);
-        bg.addColorStop(0.65, `rgba(${c.rgb},.03)`);
-        bg.addColorStop(1, "transparent");
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 1.04, 0, Math.PI * 2);
-        ctx.fillStyle = bg;
-        ctx.fill();
-
-        // Flat bezel: two clean concentric rings, no dome shading.
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.95, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.45)`;
-        ctx.lineWidth = 2;
-        ctx.shadowColor = c.accent;
-        ctx.shadowBlur = 6;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.80, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.16)`;
-        ctx.lineWidth = 1;
-        ctx.shadowBlur = 0;
-        ctx.stroke();
-        ctx.restore();
-
-        // Baton markers: fat quarters, slim hours, no minute ticks
-        // (the segment ring already paces the perimeter).
-        for (let i = 0; i < 12; i++) {
-            const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-            const big = i % 3 === 0;
-            const len = big ? R * 0.10 : R * 0.045;
-            const wid = big ? R * 0.018 : R * 0.009;
-            ctx.save();
-            ctx.translate(cx + Math.cos(a) * R * 0.71, cy + Math.sin(a) * R * 0.71);
-            ctx.rotate(a + Math.PI / 2);
-            ctx.strokeStyle = c.accent;
-            ctx.lineWidth = wid;
-            ctx.shadowColor = c.accent;
-            ctx.shadowBlur = big ? 12 : 4;
-            ctx.beginPath();
-            ctx.moveTo(0, -len / 2);
-            ctx.lineTo(0, len / 2);
-            ctx.stroke();
-            ctx.restore();
-        }
-
-        return off;
-    }
-
-    // ── Design 4: Cyber HUD (radial grid, degree ticks, quarter
-    //    targeting brackets) ──
-    function buildFaceHud(W, H, cx, cy, R, c) {
-        const off = document.createElement("canvas");
-        off.width = W;
-        off.height = H;
-        const ctx = off.getContext("2d");
-
-        // Face glow, cool and technical
-        const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.08);
-        bg.addColorStop(0, `rgba(${c.rgb},.08)`);
-        bg.addColorStop(0.65, `rgba(${c.rgb},.025)`);
-        bg.addColorStop(1, "transparent");
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 1.04, 0, Math.PI * 2);
-        ctx.fillStyle = bg;
-        ctx.fill();
-
-        // Fine radial grid: 24 hairlines crossing the inner face
-        ctx.save();
-        ctx.strokeStyle = `rgba(${c.rgb},.10)`;
-        ctx.lineWidth = 1;
-        for (let i = 0; i < 24; i++) {
-            const a = (i / 24) * Math.PI * 2;
-            ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(a) * R * 0.12, cy + Math.sin(a) * R * 0.12);
-            ctx.lineTo(cx + Math.cos(a) * R * 0.84, cy + Math.sin(a) * R * 0.84);
-            ctx.stroke();
-        }
-        // Two faint concentric grid circles
-        [0.34, 0.58].forEach((f) => {
-            ctx.beginPath();
-            ctx.arc(cx, cy, R * f, 0, Math.PI * 2);
-            ctx.stroke();
-        });
-        ctx.restore();
-
-        // Degree ticks on the outer ring: 60 minor + 12 major
-        ctx.save();
-        for (let i = 0; i < 60; i++) {
-            const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
-            const big = i % 5 === 0;
-            ctx.strokeStyle = big ? `rgba(${c.rgb},.55)` : `rgba(${c.rgb},.25)`;
-            ctx.lineWidth = big ? 2 : 1;
-            ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(a) * R * 0.885, cy + Math.sin(a) * R * 0.885);
-            ctx.lineTo(cx + Math.cos(a) * R * 0.95, cy + Math.sin(a) * R * 0.95);
-            ctx.stroke();
-        }
-        ctx.restore();
-
-        // Targeting brackets at the quarters: open corner marks that
-        // frame the dial like a visor readout.
-        ctx.save();
-        ctx.strokeStyle = c.accent;
-        ctx.lineWidth = 2;
-        ctx.shadowColor = c.accent;
-        ctx.shadowBlur = 8;
-        for (let i = 0; i < 4; i++) {
-            const a = (i / 4) * Math.PI * 2 - Math.PI / 2;
-            const bx = cx + Math.cos(a) * R * 0.98;
-            const by = cy + Math.sin(a) * R * 0.98;
-            // Bracket tangent direction and its normal
-            const t = a + Math.PI / 2;
-            const arm = R * 0.07;
-            const inw = R * 0.035;
-            ctx.beginPath();
-            ctx.moveTo(bx + Math.cos(t) * arm, by + Math.sin(t) * arm);
-            ctx.lineTo(bx + Math.cos(t) * R * 0.02, by + Math.sin(t) * R * 0.02);
-            ctx.lineTo(bx - Math.cos(a) * inw + Math.cos(t) * R * 0.02, by - Math.sin(a) * inw + Math.sin(t) * R * 0.02);
-            ctx.lineTo(bx - Math.cos(a) * inw, by - Math.sin(a) * inw);
-            ctx.stroke();
-        }
-        ctx.restore();
-
-        return off;
-    }
-
-    // ── Design 5: Quantum Orbit (concentric particle rings, diamond
-    //    reticle cardinal nodes, planetary orbital markers) ──
-    function buildFaceQuantum(W, H, cx, cy, R, c) {
-        const off = document.createElement("canvas");
-        off.width = W;
-        off.height = H;
-        const ctx = off.getContext("2d");
-
-        // Quantum core nebula glow
-        const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.06);
-        bg.addColorStop(0, `rgba(${c.rgb},.12)`);
-        bg.addColorStop(0.45, `rgba(${c.rgb},.04)`);
-        bg.addColorStop(0.85, `rgba(${c.rgb},.01)`);
-        bg.addColorStop(1, "transparent");
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 1.04, 0, Math.PI * 2);
-        ctx.fillStyle = bg;
-        ctx.fill();
-
-        // Quantum containment boundary ring with technical hash marks
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.94, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.38)`;
-        ctx.lineWidth = 1.5;
-        ctx.shadowColor = c.accent;
-        ctx.shadowBlur = 6;
-        ctx.stroke();
-
-        // 36 Quantum containment ticks
-        for (let i = 0; i < 36; i++) {
-            const a = (i / 36) * Math.PI * 2;
-            const isMajor = i % 9 === 0;
-            const r0 = isMajor ? R * 0.895 : R * 0.92;
-            ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
-            ctx.lineTo(cx + Math.cos(a) * R * 0.94, cy + Math.sin(a) * R * 0.94);
-            ctx.strokeStyle = isMajor ? c.accent : `rgba(${c.rgb},.28)`;
-            ctx.lineWidth = isMajor ? 2 : 1;
-            ctx.stroke();
-        }
-        ctx.restore();
-
-        // Concentric broken orbital ring arcs
-        ctx.save();
-        // Outer orbit track (dashed)
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.82, 0, Math.PI * 2);
-        ctx.setLineDash([14, 8]);
-        ctx.strokeStyle = `rgba(${c.rgb},.20)`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Middle orbit track (fine dotted)
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.60, 0, Math.PI * 2);
-        ctx.setLineDash([4, 6]);
-        ctx.strokeStyle = `rgba(${c.rgb},.16)`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Inner particle accelerator ring with 24 fine radial hash lines
-        ctx.setLineDash([]);
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.28, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.28)`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        for (let i = 0; i < 24; i++) {
-            const a = (i / 24) * Math.PI * 2;
-            ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(a) * R * 0.26, cy + Math.sin(a) * R * 0.26);
-            ctx.lineTo(cx + Math.cos(a) * R * 0.28, cy + Math.sin(a) * R * 0.28);
-            ctx.strokeStyle = `rgba(${c.rgb},.24)`;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-        }
-        ctx.restore();
-
-        // 12 Orbital Hour Nodes (4 Cardinal Diamond Reticles + 8 Planetary Nodes)
-        for (let i = 0; i < 12; i++) {
-            const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-            const isCardinal = i % 3 === 0;
-            const nx = cx + Math.cos(a) * R * 0.82;
-            const ny = cy + Math.sin(a) * R * 0.82;
-
-            ctx.save();
-            if (isCardinal) {
-                // Diamond Reticle Node at 12, 3, 6, 9
-                const dSize = R * 0.045;
-                ctx.translate(nx, ny);
-                ctx.rotate(a + Math.PI / 2);
-
-                // Crosshair whiskers
-                ctx.beginPath();
-                ctx.moveTo(0, -dSize * 1.6);
-                ctx.lineTo(0, dSize * 1.6);
-                ctx.moveTo(-dSize * 1.2, 0);
-                ctx.lineTo(dSize * 1.2, 0);
-                ctx.strokeStyle = `rgba(${c.rgb},.40)`;
-                ctx.lineWidth = 1;
-                ctx.stroke();
-
-                // Diamond geometry
-                ctx.beginPath();
-                ctx.moveTo(0, -dSize);
-                ctx.lineTo(dSize * 0.7, 0);
-                ctx.lineTo(0, dSize);
-                ctx.lineTo(-dSize * 0.7, 0);
-                ctx.closePath();
-                ctx.strokeStyle = c.accent;
-                ctx.lineWidth = 2;
-                ctx.fillStyle = `rgba(${c.rgb},.22)`;
-                ctx.shadowColor = c.accent;
-                ctx.shadowBlur = 12;
-                ctx.fill();
-                ctx.stroke();
-
-                // Glowing core pin
-                ctx.beginPath();
-                ctx.arc(0, 0, R * 0.012, 0, Math.PI * 2);
-                ctx.fillStyle = "#ffffff";
-                ctx.shadowBlur = 8;
-                ctx.fill();
-            } else {
-                // Planetary orbital nodes at 1, 2, 4, 5, 7, 8, 10, 11
-                ctx.beginPath();
-                ctx.arc(nx, ny, R * 0.018, 0, Math.PI * 2);
-                ctx.strokeStyle = `rgba(${c.rgb},.45)`;
-                ctx.lineWidth = 1.2;
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.arc(nx, ny, R * 0.008, 0, Math.PI * 2);
-                ctx.fillStyle = c.accent;
-                ctx.shadowColor = c.accent;
-                ctx.shadowBlur = 6;
-                ctx.fill();
-            }
-            ctx.restore();
-        }
-
-        return off;
-    }
-
-    // ── Design 6: Cyber Chrono (dual tactical subdials, tachymeter scale,
-    //    faceted batons, telemetry instrumentation) ──
-    function buildFaceChrono(W, H, cx, cy, R, c) {
-        const off = document.createElement("canvas");
-        off.width = W;
-        off.height = H;
-        const ctx = off.getContext("2d");
-
-        // Precision matte face background
-        const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.08);
-        bg.addColorStop(0, `rgba(${c.rgb},.08)`);
-        bg.addColorStop(0.7, `rgba(${c.rgb},.02)`);
-        bg.addColorStop(1, "transparent");
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 1.04, 0, Math.PI * 2);
-        ctx.fillStyle = bg;
-        ctx.fill();
-
-        // Outer Tachymeter / Telemetry Scale Bezel
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.95, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.32)`;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.88, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.20)`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // 120 Telemetry ticks
-        for (let i = 0; i < 120; i++) {
-            const a = (i / 120) * Math.PI * 2 - Math.PI / 2;
-            const isMajor = i % 10 === 0;
-            const isSemi = i % 5 === 0;
-            const len = isMajor ? R * 0.065 : isSemi ? R * 0.045 : R * 0.025;
-            ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(a) * (R * 0.945 - len), cy + Math.sin(a) * (R * 0.945 - len));
-            ctx.lineTo(cx + Math.cos(a) * R * 0.945, cy + Math.sin(a) * R * 0.945);
-            ctx.strokeStyle = isMajor ? c.accent : isSemi ? `rgba(${c.rgb},.50)` : `rgba(${c.rgb},.22)`;
-            ctx.lineWidth = isMajor ? 1.8 : 1;
-            ctx.stroke();
-        }
-
-        // Mini telemetry markings at key angles
-        const telemarks = [
-            { a: 0, t: "60" },
-            { a: 1, t: "400" },
-            { a: 2, t: "300" },
-            { a: 3, t: "240" },
-            { a: 4, t: "180" },
-            { a: 5, t: "140" },
-            { a: 6, t: "120" },
-            { a: 7, t: "100" },
-            { a: 8, t: "85" },
-            { a: 9, t: "75" },
-            { a: 10, t: "68" },
-            { a: 11, t: "64" },
-        ];
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.font = `600 ${R * 0.034}px "JetBrains Mono",monospace`;
-        ctx.fillStyle = `rgba(${c.rgb},.55)`;
-        telemarks.forEach((m) => {
-            const a = (m.a / 12) * Math.PI * 2 - Math.PI / 2;
-            const tx = cx + Math.cos(a) * R * 0.915;
-            const ty = cy + Math.sin(a) * R * 0.915;
-            ctx.fillText(m.t, tx, ty);
-        });
-        ctx.restore();
-
-        // ── Subdial 1 (Left / 9 o'clock: 24-Hour Cycle) ──
-        const subR = R * 0.20;
-        const sub1X = cx - R * 0.38, sub1Y = cy;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(sub1X, sub1Y, subR, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${c.rgb},.04)`;
-        ctx.fill();
-        ctx.strokeStyle = `rgba(${c.rgb},.35)`;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-
-        // Subdial 1 ticks & labels (24, 6, 12, 18)
-        for (let i = 0; i < 24; i++) {
-            const a = (i / 24) * Math.PI * 2 - Math.PI / 2;
-            const isMaj = i % 6 === 0;
-            ctx.beginPath();
-            ctx.moveTo(sub1X + Math.cos(a) * (subR - (isMaj ? subR * 0.22 : subR * 0.12)), sub1Y + Math.sin(a) * (subR - (isMaj ? subR * 0.22 : subR * 0.12)));
-            ctx.lineTo(sub1X + Math.cos(a) * subR, sub1Y + Math.sin(a) * subR);
-            ctx.strokeStyle = isMaj ? c.accent : `rgba(${c.rgb},.25)`;
-            ctx.lineWidth = isMaj ? 1.5 : 0.8;
-            ctx.stroke();
-        }
-        ctx.font = `700 ${R * 0.038}px "JetBrains Mono",monospace`;
-        ctx.fillStyle = c.accent;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("24", sub1X, sub1Y - subR * 0.55);
-        ctx.fillText("12", sub1X, sub1Y + subR * 0.55);
-        ctx.fillText("6", sub1X + subR * 0.55, sub1Y);
-        ctx.fillText("18", sub1X - subR * 0.55, sub1Y);
-        ctx.restore();
-
-        // ── Subdial 2 (Right / 3 o'clock: 60-Second Telemetry) ──
-        const sub2X = cx + R * 0.38, sub2Y = cy;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(sub2X, sub2Y, subR, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${c.rgb},.04)`;
-        ctx.fill();
-        ctx.strokeStyle = `rgba(${c.rgb},.35)`;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-
-        // Subdial 2 ticks & labels (60, 15, 30, 45)
-        for (let i = 0; i < 60; i++) {
-            if (i % 5 !== 0 && i % 2 !== 0) continue;
-            const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
-            const isMaj = i % 15 === 0;
-            ctx.beginPath();
-            ctx.moveTo(sub2X + Math.cos(a) * (subR - (isMaj ? subR * 0.22 : subR * 0.12)), sub2Y + Math.sin(a) * (subR - (isMaj ? subR * 0.22 : subR * 0.12)));
-            ctx.lineTo(sub2X + Math.cos(a) * subR, sub2Y + Math.sin(a) * subR);
-            ctx.strokeStyle = isMaj ? c.handSec : `rgba(${c.rgb},.25)`;
-            ctx.lineWidth = isMaj ? 1.5 : 0.8;
-            ctx.stroke();
-        }
-        ctx.font = `700 ${R * 0.038}px "JetBrains Mono",monospace`;
-        ctx.fillStyle = `rgba(${c.rgb},.80)`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("60", sub2X, sub2Y - subR * 0.55);
-        ctx.fillText("30", sub2X, sub2Y + subR * 0.55);
-        ctx.fillText("15", sub2X + subR * 0.55, sub2Y);
-        ctx.fillText("45", sub2X - subR * 0.55, sub2Y);
-        ctx.restore();
-
-        // ── Faceted Chronograph Hour Batons ──
-        for (let i = 0; i < 12; i++) {
-            // Skip 3 and 9 indices to leave room for subdials
-            if (i === 3 || i === 9) continue;
-            const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-            const is12 = i === 0;
-            const is6 = i === 6;
-            const bLen = is12 ? R * 0.11 : is6 ? R * 0.09 : R * 0.075;
-            const bWid = is12 ? R * 0.024 : R * 0.016;
-
-            ctx.save();
-            ctx.translate(cx + Math.cos(a) * (R * 0.865 - bLen / 2), cy + Math.sin(a) * (R * 0.865 - bLen / 2));
-            ctx.rotate(a + Math.PI / 2);
-
-            // Faceted index body
-            ctx.strokeStyle = c.accent;
-            ctx.lineWidth = bWid;
-            ctx.lineCap = "butt";
-            ctx.shadowColor = c.accent;
-            ctx.shadowBlur = is12 ? 10 : 5;
-            ctx.beginPath();
-            ctx.moveTo(0, -bLen / 2);
-            ctx.lineTo(0, bLen / 2);
-            ctx.stroke();
-
-            // Luminous tip block
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(-bWid * 0.4, bLen / 2 - R * 0.018, bWid * 0.8, R * 0.018);
-            ctx.restore();
-        }
-
-        return off;
-    }
-
-    // ── Design 7: Hex Matrix (cybernetic honeycomb lattice, 12-sided bezel,
-    //    chevron vector hour glyphs, illuminated neural vertices) ──
-    function buildFaceMatrix(W, H, cx, cy, R, c) {
-        const off = document.createElement("canvas");
-        off.width = W;
-        off.height = H;
-        const ctx = off.getContext("2d");
-
-        // Background glow
-        const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.05);
-        bg.addColorStop(0, `rgba(${c.rgb},.10)`);
-        bg.addColorStop(0.5, `rgba(${c.rgb},.03)`);
-        bg.addColorStop(1, "transparent");
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 1.02, 0, Math.PI * 2);
-        ctx.fillStyle = bg;
-        ctx.fill();
-
-        // 12-Sided Faceted Hex Bezel
-        ctx.save();
-        ctx.beginPath();
-        for (let i = 0; i < 12; i++) {
-            const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-            const px = cx + Math.cos(a) * R * 0.94;
-            const py = cy + Math.sin(a) * R * 0.94;
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.strokeStyle = `rgba(${c.rgb},.42)`;
-        ctx.lineWidth = 2;
-        ctx.shadowColor = c.accent;
-        ctx.shadowBlur = 8;
-        ctx.stroke();
-
-        // Inner polygon frame
-        ctx.beginPath();
-        for (let i = 0; i < 12; i++) {
-            const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-            const px = cx + Math.cos(a) * R * 0.87;
-            const py = cy + Math.sin(a) * R * 0.87;
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.strokeStyle = `rgba(${c.rgb},.18)`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.restore();
-
-        // Hexagonal Honeycomb Matrix (clipped to R * 0.85 circle)
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.85, 0, Math.PI * 2);
-        ctx.clip();
-
-        const hexR = R * 0.12;
-        const hexW = Math.sqrt(3) * hexR;
-        const hexH = 1.5 * hexR;
-        const cols = Math.ceil((R * 2) / hexW) + 2;
-        const rows = Math.ceil((R * 2) / hexH) + 2;
-
-        ctx.strokeStyle = `rgba(${c.rgb},.08)`;
-        ctx.lineWidth = 1;
-        for (let row = -rows; row <= rows; row++) {
-            for (let col = -cols; col <= cols; col++) {
-                const hx = cx + col * hexW + (row % 2 !== 0 ? hexW / 2 : 0);
-                const hy = cy + row * hexH;
-                const dist = Math.hypot(hx - cx, hy - cy);
-                if (dist > R * 0.86) continue;
-
-                ctx.beginPath();
-                for (let k = 0; k < 6; k++) {
-                    const ang = (k / 6) * Math.PI * 2 + Math.PI / 6;
-                    const vx = hx + Math.cos(ang) * hexR * 0.92;
-                    const vy = hy + Math.sin(ang) * hexR * 0.92;
-                    if (k === 0) ctx.moveTo(vx, vy);
-                    else ctx.lineTo(vx, vy);
-                }
-                ctx.closePath();
-                ctx.stroke();
-            }
-        }
-        ctx.restore();
-
-        // 12 Chevron Vector Hour Glyphs
-        for (let i = 0; i < 12; i++) {
-            const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-            const isCardinal = i % 3 === 0;
-            const gx = cx + Math.cos(a) * R * 0.76;
-            const gy = cy + Math.sin(a) * R * 0.76;
-
-            ctx.save();
-            ctx.translate(gx, gy);
-            ctx.rotate(a + Math.PI / 2);
-
-            ctx.strokeStyle = c.accent;
-            ctx.lineWidth = isCardinal ? 2.5 : 1.6;
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-            ctx.shadowColor = c.accent;
-            ctx.shadowBlur = isCardinal ? 12 : 5;
-
-            const cw = isCardinal ? R * 0.045 : R * 0.03;
-            const ch = isCardinal ? R * 0.025 : R * 0.016;
-
-            // Outer chevron
-            ctx.beginPath();
-            ctx.moveTo(-cw, -ch);
-            ctx.lineTo(0, ch);
-            ctx.lineTo(cw, -ch);
-            ctx.stroke();
-
-            // Double chevron for cardinals
-            if (isCardinal) {
-                ctx.beginPath();
-                ctx.moveTo(-cw * 0.75, -ch - R * 0.02);
-                ctx.lineTo(0, ch - R * 0.02);
-                ctx.lineTo(cw * 0.75, -ch - R * 0.02);
-                ctx.stroke();
-            }
-
-            // Circuit trace extending outward to the bezel
-            ctx.beginPath();
-            ctx.moveTo(0, ch + R * 0.01);
-            ctx.lineTo(0, ch + R * 0.08);
-            ctx.strokeStyle = `rgba(${c.rgb},.30)`;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-
-            ctx.restore();
-        }
-
-        return off;
-    }
-
-    // ── Design 8: Reactor Core (Fusion Tokamak / Arc Reactor plasma core,
-    //    magnetic containment rings, 12 radial injector coils, thermal slots) ──
-    function buildFaceReactor(W, H, cx, cy, R, c) {
-        const off = document.createElement("canvas");
-        off.width = W;
-        off.height = H;
-        const ctx = off.getContext("2d");
-
-        // Near-black stage. A milky radial wash read as cloud and
-        // sat on top of the plasma lines.
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.98, 0, Math.PI * 2);
-        ctx.fillStyle = "#07090d";
-        ctx.fill();
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.94, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.50)`;
-        ctx.lineWidth = 3;
-        ctx.shadowColor = c.accent;
-        ctx.shadowBlur = 10;
-        ctx.stroke();
-
-        ctx.shadowBlur = 0;
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.88, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.22)`;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-
-        for (let i = 0; i < 60; i++) {
-            const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
-            const isHour = i % 5 === 0;
-            const r1 = isHour ? R * 0.885 : R * 0.90;
-            const r2 = R * 0.935;
-            const x1 = cx + Math.cos(a) * r1;
-            const y1 = cy + Math.sin(a) * r1;
-            const x2 = cx + Math.cos(a) * r2;
-            const y2 = cy + Math.sin(a) * r2;
-
-            ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
-            ctx.strokeStyle = isHour ? c.accent : `rgba(${c.rgb},.32)`;
-            ctx.lineWidth = isHour ? 2.2 : 1;
-            ctx.stroke();
-        }
-
-        const cardAngles = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
-        for (let k = 0; k < 4; k++) {
-            const ca = cardAngles[k];
-            ctx.save();
-            ctx.translate(cx + Math.cos(ca) * (R * 0.94), cy + Math.sin(ca) * (R * 0.94));
-            ctx.rotate(ca + Math.PI / 2);
-            ctx.beginPath();
-            const bw = R * 0.034, bh = R * 0.040;
-            ctx.rect(-bw, -bh / 2, bw * 2, bh);
-            ctx.fillStyle = "#12151e";
-            ctx.fill();
-            ctx.strokeStyle = c.accent;
-            ctx.lineWidth = 1.6;
-            ctx.shadowBlur = 6;
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(0, 0, R * 0.010, 0, Math.PI * 2);
-            ctx.fillStyle = c.accent;
-            ctx.fill();
-            ctx.restore();
-        }
-
-        // Small nodes on an open orbit. The old coils read as solar
-        // panels and ran into the wordmark. These stay outside it.
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.68, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.14)`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        for (let i = 0; i < 12; i++) {
-            const hNum = i === 0 ? 12 : i;
-            const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-            const cosA = Math.cos(a), sinA = Math.sin(a);
-            const mx = cx + cosA * R * 0.68;
-            const my = cy + sinA * R * 0.68;
-            const cardinal = i % 3 === 0;
-
-            ctx.save();
-            ctx.translate(mx, my);
-            ctx.rotate(a + Math.PI / 2);
-            ctx.shadowColor = c.accent;
-            ctx.shadowBlur = cardinal ? 8 : 4;
-            if (cardinal) {
-                const d = R * 0.028;
-                ctx.beginPath();
-                ctx.moveTo(0, -d);
-                ctx.lineTo(d * 0.72, 0);
-                ctx.lineTo(0, d);
-                ctx.lineTo(-d * 0.72, 0);
-                ctx.closePath();
-                ctx.strokeStyle = c.accent;
-                ctx.lineWidth = 1.4;
-                ctx.fillStyle = `rgba(${c.rgb},.16)`;
-                ctx.fill();
-                ctx.stroke();
-            } else {
-                ctx.beginPath();
-                ctx.arc(0, 0, R * 0.016, 0, Math.PI * 2);
-                ctx.strokeStyle = `rgba(${c.rgb},.55)`;
-                ctx.lineWidth = 1.2;
-                ctx.stroke();
-            }
-            ctx.beginPath();
-            ctx.arc(0, 0, cardinal ? R * 0.006 : R * 0.005, 0, Math.PI * 2);
-            ctx.fillStyle = cardinal ? "#ffffff" : c.accent;
-            ctx.fill();
-            ctx.restore();
-
-            const numR = R * 0.80;
-            const nx = cx + cosA * numR;
-            const ny = cy + sinA * numR;
-            ctx.font = `bold ${Math.round(R * 0.082)}px Orbitron, monospace`;
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillStyle = c.accent;
-            ctx.shadowColor = c.accent;
-            ctx.shadowBlur = 6;
-            ctx.fillText(hNum < 10 ? `0${hNum}` : `${hNum}`, nx, ny);
-        }
-
-        const coreR = R * 0.28;
-        ctx.beginPath();
-        ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(12, 16, 24, 0.92)";
-        ctx.fill();
-        ctx.strokeStyle = c.accent;
-        ctx.lineWidth = 1.8;
-        ctx.shadowBlur = 10;
-        ctx.stroke();
-
-        ctx.shadowBlur = 0;
-        ctx.beginPath();
-        ctx.arc(cx, cy, coreR * 0.70, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.16)`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, coreR * 0.40, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.10)`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        ctx.restore();
-        return off;
-    }
-
-    // ── Design 9: Circuit PCB (Silicon microprocessor, 45-degree bus traces,
-    //    SMD solder pads, micro-vias, ground plane matrix) ──
-    function buildFaceCircuit(W, H, cx, cy, R, c) {
-        const off = document.createElement("canvas");
-        off.width = W;
-        off.height = H;
-        const ctx = off.getContext("2d");
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.98, 0, Math.PI * 2);
-        ctx.fillStyle = "#0c1017";
-        ctx.fill();
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.93, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.35)`;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.88, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.16)`;
-        ctx.lineWidth = 1.0;
-        ctx.stroke();
-
-        for (let i = 0; i < 60; i++) {
-            const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
-            const isHour = i % 5 === 0;
-            const r1 = isHour ? R * 0.895 : R * 0.905;
-            const r2 = R * 0.93;
-            ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
-            ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
-            ctx.strokeStyle = isHour ? c.accent : `rgba(${c.rgb},.28)`;
-            ctx.lineWidth = isHour ? 1.6 : 1;
-            ctx.stroke();
-        }
-
-        const chipSz = R * 0.22;
-        ctx.save();
-        ctx.translate(cx, cy);
-
-        ctx.beginPath();
-        ctx.rect(-chipSz, -chipSz, chipSz * 2, chipSz * 2);
-        ctx.fillStyle = "#141822";
-        ctx.fill();
-        ctx.strokeStyle = `rgba(${c.rgb},.60)`;
-        ctx.lineWidth = 1.8;
-        ctx.shadowColor = c.accent;
-        ctx.shadowBlur = 8;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(-chipSz + R * 0.030, -chipSz + R * 0.030, R * 0.012, 0, Math.PI * 2);
-        ctx.fillStyle = c.accent;
-        ctx.fill();
-
-        const pins = 4;
-        const pinSpan = (chipSz * 1.35) / (pins - 1);
-        ctx.lineWidth = 1.2;
-        ctx.strokeStyle = `rgba(${c.rgb},.45)`;
-        for (let p = 0; p < pins; p++) {
-            const offset = -chipSz * 0.8 + p * pinSpan;
-            ctx.beginPath(); ctx.moveTo(offset, -chipSz); ctx.lineTo(offset, -chipSz - R * 0.035); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(offset, chipSz); ctx.lineTo(offset, chipSz + R * 0.035); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(-chipSz, offset); ctx.lineTo(-chipSz - R * 0.035, offset); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(chipSz, offset); ctx.lineTo(chipSz + R * 0.035, offset); ctx.stroke();
-        }
-
-        ctx.font = `bold ${Math.round(R * 0.034)}px "Space Grotesk", monospace`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = c.accent;
-        ctx.shadowBlur = 0;
-        ctx.fillText("CPU-64", 0, -chipSz * 0.64);
-        ctx.font = `600 ${Math.round(R * 0.026)}px "Space Grotesk", monospace`;
-        ctx.fillStyle = `rgba(${c.rgb},.65)`;
-        ctx.fillText("CLK", 0, chipSz * 0.64);
-
-        ctx.restore();
-
-        for (let i = 0; i < 12; i++) {
-            const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-            const cosA = Math.cos(a), sinA = Math.sin(a);
-            const isCardinal = i % 3 === 0;
-
-            // Straight runs in the outer band, clear of the wordmark.
-            const rStart = R * 0.62;
-            const rEnd = R * 0.74;
-            const x0 = cx + cosA * rStart;
-            const y0 = cy + sinA * rStart;
-            const x2 = cx + cosA * rEnd;
-            const y2 = cy + sinA * rEnd;
-
-            ctx.beginPath();
-            ctx.moveTo(x0, y0);
-            ctx.lineTo(x2, y2);
-            ctx.strokeStyle = `rgba(${c.rgb},.40)`;
-            ctx.lineWidth = isCardinal ? 1.5 : 1.1;
-            ctx.stroke();
-
-            const padR = R * 0.68;
-            ctx.save();
-            ctx.translate(cx + cosA * padR, cy + sinA * padR);
-            ctx.rotate(a + Math.PI / 2);
-            const pw = R * 0.020;
-            const ph = R * 0.009;
-            ctx.beginPath();
-            ctx.rect(-pw, -ph, pw * 2, ph * 2);
-            ctx.fillStyle = "#1a1e28";
-            ctx.fill();
-            ctx.strokeStyle = `rgba(${c.rgb},.45)`;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-            ctx.restore();
-
-            ctx.beginPath();
-            ctx.arc(x2, y2, isCardinal ? R * 0.013 : R * 0.008, 0, Math.PI * 2);
-            ctx.strokeStyle = `rgba(${c.rgb},.55)`;
-            ctx.lineWidth = 1.1;
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(x2, y2, isCardinal ? R * 0.004 : R * 0.0025, 0, Math.PI * 2);
-            ctx.fillStyle = c.accent;
-            ctx.fill();
-
-            const numR = R * 0.80;
-            const hNum = i === 0 ? 12 : i;
-            const nx = cx + cosA * numR;
-            const ny = cy + sinA * numR;
-            const txt = hNum < 10 ? `[0${hNum}]` : `[${hNum}]`;
-            ctx.font = `bold ${Math.round(R * 0.062)}px "Space Grotesk", monospace`;
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillStyle = c.accent;
-            ctx.shadowColor = c.accent;
-            ctx.shadowBlur = 5;
-            ctx.fillText(txt, nx, ny);
-        }
-
-        ctx.restore();
-        return off;
-    }
-
-    // ── Design 10: Gem Crown (accent-tinted facets and a fine bezel) ──
-    function buildFaceGemCrown(W, H, cx, cy, R, c) {
-        const off = document.createElement("canvas");
-        off.width = W;
-        off.height = H;
-        const ctx = off.getContext("2d");
-
-        const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.06);
-        bg.addColorStop(0,    `rgba(${c.rgb},.08)`);
-        bg.addColorStop(0.35, `rgba(${c.rgb},.04)`);
-        bg.addColorStop(0.55, `rgba(${c.rgb},.025)`);
-        bg.addColorStop(0.75, `rgba(${c.rgb},.01)`);
-        bg.addColorStop(1,    "transparent");
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 1.04, 0, Math.PI * 2);
-        ctx.fillStyle = bg;
-        ctx.fill();
-
-        // ── Outer bezel: fine accent rings ──
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.95, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.35)`;
-        ctx.lineWidth = 2;
-        ctx.shadowColor = c.accent;
-        ctx.shadowBlur = 6;
-        ctx.stroke();
-
-        // Inner bezel ring
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.895, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.18)`;
-        ctx.lineWidth = 1;
-        ctx.shadowBlur = 0;
-        ctx.stroke();
-        ctx.restore();
-
-        // ── Subtle inset bezel band ──
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.9225, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.10)`;
-        ctx.lineWidth = R * 0.035;
-        ctx.stroke();
-        ctx.restore();
-
-        // ── Minute dots ──
-        for (let i = 0; i < 60; i++) {
-            if (i % 5 === 0) continue;
-            const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(
-                cx + Math.cos(a) * R * 0.86,
-                cy + Math.sin(a) * R * 0.86,
-                R * 0.0055, 0, Math.PI * 2
-            );
-            ctx.fillStyle = `rgba(${c.rgb},.45)`;
-            ctx.fill();
-            ctx.restore();
-        }
-
-        // ── Concentric setting rings ──
-        ctx.save();
-        ctx.setLineDash([10, 8]);
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.70, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.14)`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.setLineDash([4, 6]);
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.38, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${c.rgb},.12)`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
-
-        // ── 12 Faceted Gem Hour Markers (Bespoke CyberGems Diamond Cut) ──
-        for (let i = 0; i < 12; i++) {
-            const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-            const isCardinal = i % 3 === 0;
-            const is12 = i === 0;
-            const gx = cx + Math.cos(a) * R * 0.82;
-            const gy = cy + Math.sin(a) * R * (is12 ? 0.77 : 0.82);
-            const color = c.accent;
-
-            ctx.save();
-            ctx.translate(gx, gy);
-            ctx.rotate(a + Math.PI / 2);
-
-            if (is12) {
-                // ── Position 12: Master CyberGems Official Logo Emblem ──
-                // Exact official vector silhouette of CyberGems (C & G glyphs)
-                // from the brand design system in the active accent.
-                const CG_LOGO_SVG =
-                    "M4.18,5.02L4.18,4.09C4.18,3.92 4.06,3.79 3.91,3.79L3.55,3.79C3.4,3.79 3.28,3.92 3.28,4.09L3.28,4.7C3.28,4.96 3.29,5.25 3.11,5.2C3.04,5.18 2.55,4.46 2.46,4.34C2.34,4.2 1.33,2.99 1.3,2.9C1.24,2.74 1.39,2.62 1.45,2.55L2.38,1.39C2.43,1.33 2.55,1.17 2.64,1.14C2.68,1.12 2.85,1.12 3.01,1.12C3.26,1.12 3.31,1.12 3.31,1.41C3.31,1.83 3.32,2.33 3.3,2.39L3.31,2.39C3.31,2.45 3.3,2.5 3.3,2.54C3.31,2.7 3.43,2.84 3.57,2.84L3.9,2.84C4.04,2.84 4.17,2.71 4.17,2.54L4.17,2.28C4.18,1.85 4.19,1.08 4.17,0.59L4.17,0.39C4.17,0.29 4.16,0.21 4.14,0.15C4.13,0.14 4.13,0.13 4.13,0.13C4.09,0.07 4.04,0.03 3.96,0.01C3.88,-0 3.33,0.01 3.03,0.01C2.78,-0 2.45,-0.01 2.29,0.02C2.09,0.06 1.89,0.36 1.76,0.52C1.69,0.62 1.61,0.72 1.53,0.81L0.13,2.55C-0.17,2.91 0.08,3.03 0.48,3.53C0.79,3.91 1.1,4.28 1.42,4.67C1.57,4.86 1.73,5.04 1.89,5.23C2.04,5.43 2.2,5.61 2.36,5.81C2.82,6.35 3.31,6.97 3.78,7.51C3.84,7.58 3.94,7.75 4.08,7.69C4.2,7.64 4.17,7.41 4.17,7.24C4.18,6.5 4.18,5.76 4.18,5.02ZM4.85,0.02C4.68,0.05 4.63,0.18 4.63,0.39L4.63,7.22C4.63,7.4 4.59,7.67 4.75,7.7C4.87,7.73 4.96,7.59 5.08,7.46C5.17,7.35 5.25,7.25 5.34,7.14C5.39,7.08 5.43,7.04 5.48,6.98L6.67,5.55C6.76,5.43 6.85,5.35 6.94,5.23L7.2,4.91C7.4,4.64 8.7,3.17 8.73,3.06C8.82,2.81 8.54,2.85 8.39,2.85L6.8,2.85L6.45,2.85C6.27,2.85 6.17,2.93 6.15,3.12C6.14,3.25 6.14,3.53 6.17,3.62C6.29,3.91 6.51,3.72 6.62,3.82C6.68,3.87 6.66,3.97 6.62,4.03C6.58,4.08 6.53,4.13 6.49,4.18L5.69,5.15C5.64,5.21 5.54,5.23 5.52,5.13C5.5,5.08 5.51,1.84 5.51,1.42C5.51,1.12 5.56,1.12 5.81,1.12C5.99,1.12 6.16,1.09 6.28,1.21C6.44,1.38 6.93,2.06 7.07,2.16C7.14,2.21 7.26,2.22 7.37,2.22C7.58,2.22 7.8,2.23 8,2.23C8.22,2.22 8.36,2.16 8.14,1.87C8.05,1.75 7.97,1.66 7.87,1.54C7.78,1.44 7.7,1.31 7.62,1.21L6.83,0.24C6.61,-0.07 6.42,0.01 5.94,0.01C5.77,0.01 4.94,-0 4.85,0.02Z";
-
-                if (typeof Path2D !== "undefined") {
-                    const cgPath = new Path2D(CG_LOGO_SVG);
-                    const targetH = R * 0.15;
-                    const s = targetH / 7.82;
-                    ctx.scale(s, s);
-                    ctx.translate(-4.325, -3.84);
-
-                    // Solid ink and a fine edge keep the small glyphs distinct.
-                    ctx.shadowBlur = 0;
-                    ctx.fillStyle = c.accent;
-                    ctx.fill(cgPath);
-                    ctx.strokeStyle = `rgba(${c.rgb},.85)`;
-                    ctx.lineWidth = 0.10;
-                    ctx.stroke(cgPath);
-                }
-            } else {
-                // ── Positions 1..11: 3D Faceted Brilliant Cut Diamonds ──
-                const gSize = isCardinal ? R * 0.046 : R * 0.034;
-                const wT = gSize * 0.58;   // table half-width
-                const wG = gSize * 1.05;   // girdle half-width
-                const hT = gSize * 0.80;   // top level (-hT)
-                const hG = gSize * 0.20;   // girdle level (-hG)
-                const hP = gSize * 1.18;   // culet point (+hP)
-                const tH = -hG * 0.35;     // inner facet center
-
-                // 1. Outer diamond silhouette with glow
-                ctx.shadowColor = color;
-                ctx.shadowBlur = isCardinal ? 6 : 3;
-
-                // Left facet plane (light reflection side)
-                ctx.beginPath();
-                ctx.moveTo(-wT, -hT);
-                ctx.lineTo(0, -hT);
-                ctx.lineTo(0, tH);
-                ctx.lineTo(-wT * 0.6, tH);
-                ctx.lineTo(-wG, -hG);
-                ctx.closePath();
-                ctx.fillStyle = `rgba(${c.rgb},0.45)`;
-                ctx.fill();
-
-                // Right facet plane (body shade)
-                ctx.beginPath();
-                ctx.moveTo(0, -hT);
-                ctx.lineTo(wT, -hT);
-                ctx.lineTo(wG, -hG);
-                ctx.lineTo(wT * 0.6, tH);
-                ctx.lineTo(0, tH);
-                ctx.closePath();
-                ctx.fillStyle = `rgba(${c.rgb},0.28)`;
-                ctx.fill();
-
-                // Left lower pavilion facet
-                ctx.beginPath();
-                ctx.moveTo(-wG, -hG);
-                ctx.lineTo(0, tH);
-                ctx.lineTo(0, hP);
-                ctx.closePath();
-                ctx.fillStyle = `rgba(${c.rgb},0.38)`;
-                ctx.fill();
-
-                // Right lower pavilion facet
-                ctx.beginPath();
-                ctx.moveTo(wG, -hG);
-                ctx.lineTo(0, tH);
-                ctx.lineTo(0, hP);
-                ctx.closePath();
-                ctx.fillStyle = `rgba(${c.rgb},0.22)`;
-                ctx.fill();
-
-                // Table facet (crown brilliant kite)
-                ctx.beginPath();
-                ctx.moveTo(0, -hT * 0.96);
-                ctx.lineTo(wT * 0.55, tH);
-                ctx.lineTo(0, hG * 0.5);
-                ctx.lineTo(-wT * 0.55, tH);
-                ctx.closePath();
-                ctx.fillStyle = "rgba(255,255,255,0.40)";
-                ctx.fill();
-
-                // Outer silhouette stroke
-                ctx.beginPath();
-                ctx.moveTo(-wT, -hT);
-                ctx.lineTo(wT, -hT);
-                ctx.lineTo(wG, -hG);
-                ctx.lineTo(0, hP);
-                ctx.lineTo(-wG, -hG);
-                ctx.closePath();
-                ctx.strokeStyle = color;
-                ctx.lineWidth = isCardinal ? 1.6 : 1.2;
-                ctx.stroke();
-
-                // Fine internal facet lines
-                ctx.beginPath();
-                ctx.moveTo(-wT, -hT); ctx.lineTo(0, tH);
-                ctx.moveTo(wT, -hT);  ctx.lineTo(0, tH);
-                ctx.moveTo(-wG, -hG); ctx.lineTo(0, tH);
-                ctx.moveTo(wG, -hG);  ctx.lineTo(0, tH);
-                ctx.moveTo(0, hP);    ctx.lineTo(0, tH);
-                ctx.strokeStyle = "rgba(255,255,255,0.35)";
-                ctx.lineWidth = 0.8;
-                ctx.shadowBlur = 0;
-                ctx.stroke();
-
-                // 4-Prong micro-chaton claws at the 4 key corners
-                ctx.fillStyle = "rgba(255,255,255,0.90)";
-                const pR = gSize * 0.08;
-                const prongs = [
-                    [-wT, -hT],
-                    [wT, -hT],
-                    [-wG, -hG],
-                    [wG, -hG]
-                ];
-                for (let p = 0; p < 4; p++) {
-                    ctx.beginPath();
-                    ctx.arc(prongs[p][0], prongs[p][1], pR, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                // Central brilliance white spark
-                ctx.beginPath();
-                ctx.arc(0, tH * 0.8, gSize * 0.16, 0, Math.PI * 2);
-                ctx.fillStyle = "rgba(255,255,255,0.85)";
-                ctx.shadowColor = color;
-                ctx.shadowBlur = isCardinal ? 4 : 2;
-                ctx.fill();
-            }
-
-            ctx.restore();
-        }
-
-        return off;
     }
 
     function drawClock(ts, force) {
@@ -6306,6 +5009,23 @@
     // Reflects whether a duration is armed: START glows & invites the
     // click when there's something to run, stays dim & quiet otherwise.
     let tHintTimer = null;
+    let tFlashTimer = null;
+
+    // Start/Pause/Resume button: icon plus a localized label span, so a
+    // later language switch updates it through the catalog like any label.
+    function setTransportButton(btn, icon, key) {
+        if (!btn) return;
+        btn.innerHTML = `<span data-ico="${icon}"></span> <span data-i18n="${key}">${alarmEscape(window.ccI18n.t(key))}</span>`;
+        if (window.ccIcons) window.ccIcons.replaceIcons(btn);
+    }
+
+    function clearTimerFlash() {
+        if (tFlashTimer) {
+            clearInterval(tFlashTimer);
+            tFlashTimer = null;
+        }
+        document.querySelectorAll(".t-seg").forEach((s) => (s.style.opacity = "1"));
+    }
     function tRefreshReady() {
         if (tRunning) return; // running/paused state owns the button
         const ready = tAcc > 0 || tGetInputSecs() > 0;
@@ -6355,12 +5075,7 @@
             tAcc = Math.max(0, tAcc - (Date.now() - tLastTick) / 1000);
             clearInterval(tInterval);
             tRefreshIdle();
-        document.getElementById("t-start").innerHTML =
-            '<span data-ico="play"></span> RESUME';
-        window.ccIcons &&
-            window.ccIcons.replaceIcons(
-                document.getElementById("t-start"),
-            );
+            setTransportButton(document.getElementById("t-start"), "play", "timer.resume");
             document.getElementById("t-c1").classList.remove("blink");
             document.getElementById("t-c2").classList.remove("blink");
             tRefreshReady(); // RESUME stays armed & inviting
@@ -6373,18 +5088,14 @@
                 tNudge();
                 return;
             }
+            clearTimerFlash();
             tRunning = true;
             tLastTick = Date.now();
             tRefreshIdle();
             document
                 .getElementById("t-start")
                 .classList.remove("dormant", "ready");
-            document.getElementById("t-start").innerHTML =
-                '<span data-ico="pause"></span> PAUSE';
-            window.ccIcons &&
-                window.ccIcons.replaceIcons(
-                    document.getElementById("t-start"),
-                );
+            setTransportButton(document.getElementById("t-start"), "pause", "timer.pause");
             document.getElementById("t-reset").disabled = false;
             document.getElementById("t-c1").classList.add("blink");
             document.getElementById("t-c2").classList.add("blink");
@@ -6407,17 +5118,13 @@
 
     function tReset() {
         clearInterval(tInterval);
+        clearTimerFlash();
         tRunning = false;
         tAcc = 0;
         tTotal = 0;
         tSetDisplay(0);
         document.getElementById("t-prog").style.width = "0%";
-        document.getElementById("t-start").innerHTML =
-            '<span data-ico="play"></span> START';
-        window.ccIcons &&
-            window.ccIcons.replaceIcons(
-                document.getElementById("t-start"),
-            );
+        setTransportButton(document.getElementById("t-start"), "play", "timer.start");
         document.getElementById("t-reset").disabled = true;
         document.getElementById("t-c1").classList.remove("blink");
         document.getElementById("t-c2").classList.remove("blink");
@@ -6431,14 +5138,10 @@
     }
 
     function tOnComplete() {
+        clearTimerFlash();
         tSetDisplay(0);
         document.getElementById("t-prog").style.width = "100%";
-        document.getElementById("t-start").innerHTML =
-            '<span data-ico="play"></span> START';
-        window.ccIcons &&
-            window.ccIcons.replaceIcons(
-                document.getElementById("t-start"),
-            );
+        setTransportButton(document.getElementById("t-start"), "play", "timer.start");
         document.getElementById("t-c1").classList.remove("blink");
         document.getElementById("t-c2").classList.remove("blink");
         window.audioEngine.chime(
@@ -6446,7 +5149,7 @@
             cfg.alarmVolume || 0.75,
         );
         let fl = 0;
-        const fi = setInterval(() => {
+        tFlashTimer = setInterval(() => {
             const segs = document.querySelectorAll(".t-seg");
             segs.forEach(
                 (s) =>
@@ -6454,7 +5157,8 @@
                         s.style.opacity === "0.15" ? "1" : "0.15"),
             );
             if (++fl >= 6) {
-                clearInterval(fi);
+                clearInterval(tFlashTimer);
+                tFlashTimer = null;
                 segs.forEach((s) => (s.style.opacity = "1"));
             }
         }, 200);
@@ -6575,12 +5279,7 @@
             swPaused = swElapsed;
             cancelAnimationFrame(swRaf);
             swRefreshIdle();
-            document.getElementById("sw-start").innerHTML =
-                '<span data-ico="play"></span> RESUME';
-            window.ccIcons &&
-                window.ccIcons.replaceIcons(
-                    document.getElementById("sw-start"),
-                );
+            setTransportButton(document.getElementById("sw-start"), "play", "timer.resume");
             document.getElementById("sw-reset").disabled = false;
             document.getElementById("sw-lap").disabled = true;
             document.getElementById("run-dot").classList.remove("on");
@@ -6588,12 +5287,7 @@
             swRunning = true;
             swStart = performance.now();
             swRefreshIdle();
-            document.getElementById("sw-start").innerHTML =
-                '<span data-ico="pause"></span> PAUSE';
-            window.ccIcons &&
-                window.ccIcons.replaceIcons(
-                    document.getElementById("sw-start"),
-                );
+            setTransportButton(document.getElementById("sw-start"), "pause", "timer.pause");
             document.getElementById("sw-reset").disabled = true;
             document.getElementById("sw-lap").disabled = false;
             document.getElementById("run-dot").classList.add("on");
@@ -6610,12 +5304,7 @@
         lastLapTotal = 0;
         swUpdate();
         swRenderLaps();
-        document.getElementById("sw-start").innerHTML =
-            '<span data-ico="play"></span> START';
-        window.ccIcons &&
-            window.ccIcons.replaceIcons(
-                document.getElementById("sw-start"),
-            );
+        setTransportButton(document.getElementById("sw-start"), "play", "timer.start");
         document.getElementById("sw-reset").disabled = true;
         document.getElementById("sw-lap").disabled = true;
         document.getElementById("sw-clear").disabled = true;
@@ -7963,9 +6652,6 @@
         }
     });
 
-    const btnSettings = document.getElementById("btn-settings");
-    if (btnSettings)
-        btnSettings.addEventListener("click", () => openSettings());
     const tbarSettings = document.getElementById("tbar-btn-settings");
     if (tbarSettings)
         tbarSettings.addEventListener("click", () => openSettings());
@@ -8033,11 +6719,14 @@
     });
 
     // Space toggles play/pause while the Relax view is active. Skips
-    // editable controls so typing (e.g. clock name) never triggers it.
+    // editable controls and interactive widgets so typing or activating a
+    // control never triggers it.
     document.addEventListener("keydown", (e) => {
         if (e.key !== " " || curView !== "relax") return;
-        const tag = (document.activeElement && document.activeElement.tagName) || "";
-        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || tag === "BUTTON") return;
+        const target = e.target?.closest?.(
+            "input, select, textarea, [contenteditable], button, a, [role='button'], [role='switch']",
+        );
+        if (target) return;
         e.preventDefault();
         rTogglePlay();
     });
@@ -8672,23 +7361,53 @@
             + " · " + window.ccI18n.t("settings.general.clockLastCheck") + ": " + when;
     }
 
+    let timeSyncStatusTimer = null;
+    function showTimeSyncStatus(key, className, autoHide = true) {
+        const statusEl = document.getElementById("s-timesync-run-status");
+        if (!statusEl) return;
+        clearTimeout(timeSyncStatusTimer);
+        timeSyncStatusTimer = null;
+        statusEl.hidden = false;
+        statusEl.className = "s-status-badge " + className;
+        statusEl.textContent = window.ccI18n.t(key);
+        if (autoHide) {
+            timeSyncStatusTimer = setTimeout(() => {
+                statusEl.hidden = true;
+                timeSyncStatusTimer = null;
+            }, 4000);
+        }
+    }
+
     let clockDriftBannerDismissed = false;
+
+    function showClockSyncError(key) {
+        const desc = document.getElementById("clock-drift-banner-desc");
+        if (desc) desc.textContent = window.ccI18n.t(key);
+        const statusEl = document.getElementById("s-clock-status");
+        if (statusEl) statusEl.textContent = window.ccI18n.t(key);
+    }
 
     function updateClockDriftBanner(s) {
         const banner = document.getElementById("clock-drift-banner");
         if (!banner) return;
         const drift = s ? s.clockDriftMs : null;
-        if (drift != null && Math.abs(drift) > 60000 && !clockDriftBannerDismissed) {
-            const desc = document.getElementById("clock-drift-banner-desc");
-            if (desc) {
-                desc.textContent = window.ccI18n.t("banner.clockDriftMsg", {
-                    drift: formatDriftString(drift)
-                });
-            }
-            banner.hidden = false;
-        } else {
+        if (drift == null || Math.abs(drift) <= 60000) {
+            // A new drift episode may re-open the banner after it was dismissed.
+            clockDriftBannerDismissed = false;
             banner.hidden = true;
+            return;
         }
+        if (clockDriftBannerDismissed) {
+            banner.hidden = true;
+            return;
+        }
+        const desc = document.getElementById("clock-drift-banner-desc");
+        if (desc) {
+            desc.textContent = window.ccI18n.t("banner.clockDriftMsg", {
+                drift: formatDriftString(drift)
+            });
+        }
+        banner.hidden = false;
     }
 
     const btnDriftDismiss = document.getElementById("btn-drift-dismiss");
@@ -8712,9 +7431,12 @@
                     cfg.clockCheckedAt = res.checked_at;
                     renderClockAccuracy(cfg);
                     updateClockDriftBanner(cfg);
+                } else {
+                    showClockSyncError("settings.general.timeSyncError");
                 }
             } catch (e) {
                 console.error("Time sync failed:", e);
+                showClockSyncError("settings.general.timeSyncError");
             } finally {
                 btnDriftSync.disabled = false;
                 btnDriftSync.classList.remove("is-syncing");
@@ -8852,6 +7574,8 @@
     // cancels. Bare keys are ignored so typing is never hijacked.
     const sHotkey = document.getElementById("s-hotkey");
     const sHotkeyDesc = document.getElementById("s-hotkey-desc");
+    // Alt+Shift+C is a global toggle hotkey: two modifiers are reserved for
+    // system-wide shortcuts, so this chord is the documented suite exception.
     const DEFAULT_HOTKEY = "Alt+Shift+C";
     const HOTKEY_MODIFIER_KEYS = ["Control", "Shift", "Alt", "Meta"];
 
@@ -8956,10 +7680,14 @@
                 // Success and unreachable both arrive via the
                 // clock:accuracy event; a null result (bridge fallback)
                 // still gets the unreachable text.
-                if (!res) {
+                if (!res || res.drift_ms == null) {
                     const el = document.getElementById("s-clock-status");
                     if (el) el.textContent = window.ccI18n.t("settings.general.clockUnreachable");
                 }
+            } catch (e) {
+                console.error("Clock accuracy check failed:", e);
+                const el = document.getElementById("s-clock-status");
+                if (el) el.textContent = window.ccI18n.t("settings.general.clockUnreachable");
             } finally {
                 sBtnClockCheck.disabled = false;
                 if (lbl && prev != null) lbl.textContent = prev;
@@ -9043,12 +7771,7 @@
     if (sBtnSyncTime) {
         sBtnSyncTime.addEventListener("click", async () => {
             sBtnSyncTime.disabled = true;
-            const statusEl = document.getElementById("s-timesync-run-status");
-            if (statusEl) {
-                statusEl.hidden = false;
-                statusEl.className = "s-status-badge warning";
-                statusEl.textContent = window.ccI18n.t("settings.general.timeSyncing");
-            }
+            showTimeSyncStatus("settings.general.timeSyncing", "warning", false);
             try {
                 const res = await window.cc.syncSystemClock();
                 if (res && res.drift_ms != null) {
@@ -9056,18 +7779,13 @@
                     cfg.clockCheckedAt = res.checked_at;
                     renderClockAccuracy(cfg);
                     updateClockDriftBanner(cfg);
-                    if (statusEl) {
-                        statusEl.className = "s-status-badge active";
-                        statusEl.textContent = window.ccI18n.t("settings.general.timeSyncSuccess");
-                        setTimeout(() => { statusEl.hidden = true; }, 4000);
-                    }
+                    showTimeSyncStatus("settings.general.timeSyncSuccess", "active");
+                } else {
+                    showTimeSyncStatus("settings.general.timeSyncError", "warning");
                 }
             } catch (e) {
-                if (statusEl) {
-                    statusEl.className = "s-status-badge warning";
-                    statusEl.textContent = window.ccI18n.t("settings.general.timeSyncError");
-                    setTimeout(() => { statusEl.hidden = true; }, 4000);
-                }
+                console.error("Time sync failed:", e);
+                showTimeSyncStatus("settings.general.timeSyncError", "warning");
             } finally {
                 sBtnSyncTime.disabled = false;
             }
@@ -9679,13 +8397,6 @@
     // system caption drag would re-enable the native double-click
     // maximize/restore toggle, which let the window end up bigger
     // than the monitor on multi-DPI setups.
-    const btnAot = document.getElementById("btn-aot");
-    if (btnAot) {
-        btnAot.addEventListener("click", async () => {
-            const on = await window.cc.toggleAlwaysOnTop();
-            btnAot.classList.toggle("on", on);
-        });
-    }
     // ── First-Close Confirmation Modal & Close Action ─────────
     const firstCloseOverlay = document.getElementById("first-close-overlay");
     const firstCloseModal = document.querySelector(".first-close-modal");
@@ -10315,6 +9026,11 @@
         if (e.target.closest?.(":is(select:open)")) return;
         if (shortcutsModalIsOpen()) return;
         if (firstCloseOverlay && !firstCloseOverlay.hidden) {
+            const interactive = e.target?.closest?.(
+                "input, button, select, textarea, a, [contenteditable], [role='button'], [role='link'], [role='switch'], [role='checkbox']",
+            );
+            const inModal = e.target === document.body
+                || (firstCloseModal && firstCloseModal.contains(e.target));
             if (e.key === "Escape") {
                 e.preventDefault();
                 e.stopPropagation();
@@ -10324,14 +9040,12 @@
                 e.stopPropagation();
                 handleFirstCloseChoice("tray");
             } else if (e.key === "m" || e.key === "M" || e.code === "KeyM") {
-                const tag = (e.target && e.target.tagName) || "";
-                if (tag === "INPUT" || tag === "BUTTON") return;
+                if (interactive || !inModal) return;
                 e.preventDefault();
                 e.stopPropagation();
                 handleFirstCloseChoice("mini");
             } else if (e.key === " " || e.code === "Space") {
-                const tag = (e.target && e.target.tagName) || "";
-                if (tag === "INPUT" || tag === "BUTTON") return;
+                if (interactive || !inModal) return;
                 e.preventDefault();
                 e.stopPropagation();
                 handleFirstCloseChoice("quit");
@@ -11346,4 +10060,7 @@
         const activeAlarm = await window.cc.getActiveAlarm();
         if (!receivedAlarm && activeAlarm) showAlarmNotice(activeAlarm);
     }).catch(console.error);
+
+    // Localize the scheduler status even if settings never arrive.
+    updateSchedStatus(cfg.relaxScheduler || {});
 

@@ -90,8 +90,11 @@
         }
 
         // 3. Fallback: the Spanish block would duplicate the notes, so strip it
-        // and keep the English body that precedes it.
-        return markdown.replace(/<details>[\s\S]*?<summary>[\s\S]*?(?:español|spanish)[\s\S]*?<\/summary>[\s\S]*?<\/details>/gi, "");
+        // and keep the English body that precedes it. Both suite layouts are
+        // handled: a <details> summary block and a localized heading section.
+        return markdown
+            .replace(/<details>[\s\S]*?<summary>[\s\S]*?(?:español|spanish)[\s\S]*?<\/summary>[\s\S]*?<\/details>/gi, "")
+            .replace(/#{2,4}\s*[^\n]*(?:español|spanish|cambios|novedades)[^\n]*\r?\n[\s\S]*?(?=(?:#{2,4}\s)|$)/gi, "");
     }
 
     /**

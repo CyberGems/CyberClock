@@ -1698,7 +1698,7 @@
     // Close context menu on outside click
     document.addEventListener("click", (e) => {
         if (isDraggingMenu || Date.now() - lastDragEndTime < 500) return;
-        if (!e.target.closest(".ctx-menu, input, button, label, span, select, option")) {
+        if (!e.target.closest(".ctx-menu, input, select, textarea")) {
             if (window.cc && window.cc.closeMenuPopup) {
                 window.cc.closeMenuPopup();
             }

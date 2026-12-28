@@ -85,6 +85,19 @@ test('parseChangelogHighlights falls back to paragraphs when no bullets exist', 
   assert.deepEqual(peek, ['Just a paragraph.', 'Another one.']);
 });
 
+test('English fallback strips a Spanish heading section as well as a details block', () => {
+  const body = `### New features
+- English highlight
+
+### 🇪🇸 Español
+- Novedad en español
+
+### Another English section
+- Kept bullet`;
+  const peek = parseChangelogHighlights(body);
+  assert.deepEqual(peek, ['English highlight', 'Kept bullet']);
+});
+
 test('parseChangelogHighlights dedupes and keeps the tail of the list', () => {
   const peek = parseChangelogHighlights('- One\n- One\n- Two\n- Three\n- Four\n- Five');
   assert.deepEqual(peek, ['One', 'Two', 'Three', 'Four', 'Five']);

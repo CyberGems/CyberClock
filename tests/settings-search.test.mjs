@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const context = { window: {} };
+vm.runInNewContext(fs.readFileSync(new URL('../src/shared/search-text.js', import.meta.url), 'utf8'), context);
 vm.runInNewContext(fs.readFileSync(new URL('../src/shared/settings-search.js', import.meta.url), 'utf8'), context);
 const { normalize, search } = context.window.CCSettingsSearch;
 const options = [
