@@ -13,7 +13,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
  * with a portable-mode throwaway profile, seeds the settings file before each
  * launch, asserts the promised content in the running app before every
  * screenshot and publishes lossless WebP with --webp <dir> at the logged
- * dimensions (main 1480x860, mini 980x560, tray-menu 1060x680).
+ * dimensions (main and settings 1480x860, mini 980x560, tray-menu 1060x680).
  */
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -27,6 +27,7 @@ const LANGS = ['en', 'es']
 /** Published gallery dimensions; the mini pair composites three real bars. */
 export const PUBLISH = {
   main: { width: 1480, height: 860 },
+  settings: { width: 1480, height: 860 },
   mini: { width: 980, height: 560 },
   'tray-menu': { width: 1060, height: 680 },
 }
@@ -294,6 +295,81 @@ async function captureMain(lang, outDir, manifest, webpOut) {
   manifest.push({ file: `main-${lang}.png`, lang, view: 'main', bytes: stat.size })
   console.log(`Captured main-${lang}.png (${Math.round(stat.size / 1024)} KB)`)
   if (webpOut) await exportWebsiteWebp(fs.readFileSync(png), webpOut, 'main', lang)
+
+  // Settings drawer on its General tab, right-docked over the Full Mode clock.
+  await session.evaluate(`document.getElementById('tbar-btn-settings')?.click()`)
+  await waitForDocument(
+    session,
+    `document.getElementById('s-overlay')?.classList.contains('open') === true && document.getElementById('stab-general')?.classList.contains('on') === true`,
+    'the Settings drawer on the General tab',
+  )
+  // The app keeps Full Mode locked to the monitor work area, so pin the
+  // published viewport instead of trusting the machine's work-area size.
+  await session.send('Emulation.setDeviceMetricsOverride', {
+    width: PUBLISH.settings.width,
+    height: PUBLISH.settings.height,
+    deviceScaleFactor: 1,
+    mobile: false,
+  })
+  await new Promise((r) => setTimeout(r, 600))
+  const settingsCopy = JSON.parse(
+    fs.readFileSync(path.join(root, 'src', 'shared', 'locales', `${lang}.json`), 'utf8'),
+  )
+  await assertScene(
+    session,
+    (general, generalDesc, langTitle, tintTitle, searchPlaceholder, title, width, height) => {
+      const overlay = document.getElementById('s-overlay')
+      const modal = overlay?.querySelector('.s-modal')
+      const tab = document.getElementById('s-tab-general')
+      const panel = document.getElementById('stab-general')
+      const heading = panel?.querySelector('.s-page-t')?.textContent?.trim()
+      const desc = panel?.querySelector('.s-tab-intro .s-sec-d')?.textContent?.trim()
+      const sections = panel ? [...panel.querySelectorAll('.s-sec-t')].map((el) => el.textContent.trim()) : []
+      const tabs = overlay ? overlay.querySelectorAll('.s-nav-btn').length : 0
+      const swatches = document.querySelectorAll('#tint-grid .tint-swatch').length
+      const search = document.getElementById('s-search-input')
+      if (window.innerWidth !== width || window.innerHeight !== height) return { ok: false, why: `the viewport is ${window.innerWidth}x${window.innerHeight}, expected ${width}x${height}` }
+      if (!overlay?.classList.contains('open') || !modal) return { ok: false, why: 'the Settings drawer is not open' }
+      const rect = modal.getBoundingClientRect()
+      if (rect.left < -0.5 || rect.right > width + 0.5 || rect.top < -0.5 || rect.bottom > height + 0.5) return { ok: false, why: 'the Settings drawer exceeds the viewport' }
+      if (tab?.getAttribute('aria-selected') !== 'true' || !panel?.classList.contains('on')) return { ok: false, why: 'the General tab is not active' }
+      if (document.getElementById('s-settings-title')?.textContent?.trim() !== title) return { ok: false, why: 'the Settings title does not match the language' }
+      if (heading !== general) return { ok: false, why: `the General heading is "${heading}", expected "${general}"` }
+      if (desc !== generalDesc) return { ok: false, why: 'the General description does not match the language' }
+      if (!sections.includes(langTitle) || !sections.includes(tintTitle)) return { ok: false, why: 'the General sections do not match the language' }
+      if (tabs !== 7) return { ok: false, why: `the drawer shows ${tabs} tabs instead of 7` }
+      if (swatches !== 10) return { ok: false, why: `the tint grid shows ${swatches} swatches instead of 10` }
+      if (search?.placeholder !== searchPlaceholder) return { ok: false, why: 'the search placeholder does not match the language' }
+      return { ok: true }
+    },
+    'settings scene',
+    [
+      settingsCopy['settings.tab.general'],
+      settingsCopy['settings.tab.generalDesc'],
+      settingsCopy['settings.langTitle'],
+      settingsCopy['settings.appearance.themeTitle'],
+      settingsCopy['settings.search.label'],
+      settingsCopy['menu.settings'],
+      PUBLISH.settings.width,
+      PUBLISH.settings.height,
+    ],
+  )
+  const settingsPng = path.join(outDir, `settings-${lang}.png`)
+  const settingsBuffer = await captureWindow(session, settingsPng)
+  const settingsMeta = await (await import('sharp')).default(settingsBuffer).metadata()
+  if (settingsMeta.width !== PUBLISH.settings.width || settingsMeta.height !== PUBLISH.settings.height) {
+    throw new Error(`Capture assertion failed: settings-${lang}.png is ${settingsMeta.width}x${settingsMeta.height}, expected ${PUBLISH.settings.width}x${PUBLISH.settings.height}.`)
+  }
+  await flattenOverCanvas(settingsBuffer, settingsPng)
+  const settingsStat = fs.statSync(settingsPng)
+  manifest.push({ file: `settings-${lang}.png`, lang, view: 'settings', bytes: settingsStat.size })
+  console.log(`Captured settings-${lang}.png (${Math.round(settingsStat.size / 1024)} KB)`)
+  if (webpOut) await exportWebsiteWebp(fs.readFileSync(settingsPng), webpOut, 'settings', lang)
+  await session.send('Emulation.clearDeviceMetricsOverride')
+  await new Promise((r) => setTimeout(r, 250))
+  await session.evaluate(`document.getElementById('s-close')?.click()`)
+  await waitForDocument(session, `!document.getElementById('s-overlay')?.classList.contains('open')`, 'the Settings drawer to close')
+  await new Promise((r) => setTimeout(r, 350))
 
   // Keyboard shortcuts sheet, opened through its real Ctrl+/ handler. Verify
   // localized copy and groups before saving the wiki illustration.
