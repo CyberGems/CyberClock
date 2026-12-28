@@ -1050,8 +1050,7 @@ fn read_backup_file(path: &Path) -> Result<BackupContents, String> {
     use std::io::Read as _;
     let mut magic = [0u8; 4];
     let magic_len = file.read(&mut magic).map_err(|e| format!("read: {}", e))?;
-    let is_zip = magic_len == 4
-        && (magic == *b"PK\x03\x04" || magic == *b"PK\x05\x06");
+    let is_zip = magic_len == 4 && (magic == *b"PK\x03\x04" || magic == *b"PK\x05\x06");
     // Rewind so the same handle can be parsed from the beginning.
     use std::io::Seek as _;
     file.rewind().map_err(|e| format!("read: {}", e))?;
@@ -1688,11 +1687,14 @@ fn spawn_float_window_with_slot(
         // Saved labels come from a settings file and can be edited by a
         // restored backup: only one label per supported kind is accepted.
         let prefix = format!("float-{}-", kind);
-        let suffix = lbl.strip_prefix(&prefix).filter(|rest| {
-            !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit())
-        });
+        let suffix = lbl
+            .strip_prefix(&prefix)
+            .filter(|rest| !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()));
         let Some(suffix) = suffix else {
-            warn!("spawn_float: rejecting invalid label {:?} for kind {}", lbl, kind);
+            warn!(
+                "spawn_float: rejecting invalid label {:?} for kind {}",
+                lbl, kind
+            );
             return None;
         };
         if app.get_webview_window(lbl).is_some() {
@@ -4541,8 +4543,7 @@ fn get_time_sync_task_status() -> bool {
 /// PowerShell `-EncodedCommand` expects the command in UTF-16LE, base64.
 #[cfg(target_os = "windows")]
 fn encode_powershell_command(script: &str) -> String {
-    const TABLE: &[u8; 64] =
-        b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let bytes: Vec<u8> = script
         .encode_utf16()
         .flat_map(|unit| unit.to_le_bytes())
@@ -5940,7 +5941,10 @@ fn select_display(app: AppHandle, window: WebviewWindow, id: u32) -> bool {
         settings.preferred_display_id = Some(id);
         Ok(())
     }) {
-        warn!("select_display: could not persist display {}: {}", id, error);
+        warn!(
+            "select_display: could not persist display {}: {}",
+            id, error
+        );
         return false;
     }
     let settings = load_settings(&app);
