@@ -8002,6 +8002,125 @@ mod backup_file_tests {
 
         let _ = fs::remove_dir_all(&dir);
     }
+
+    #[test]
+    fn plain_json_backup_over_the_settings_limit_is_rejected() {
+        let dir = temp_dir("json-limit");
+        let file = dir.join("huge.json");
+        fs::write(&file, vec![b' '; (MAX_BACKUP_JSON_BYTES + 1) as usize]).unwrap();
+
+        let error = read_backup_file(&file)
+            .err()
+            .expect("oversized JSON backup should be rejected");
+        assert!(error.contains("too large"), "unexpected error: {error}");
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn zip_backup_over_the_entry_limit_is_rejected() {
+        let dir = temp_dir("zip-entry-limit");
+        let archive = dir.join("many-entries.zip");
+        let mut zip = zip::ZipWriter::new(fs::File::create(&archive).unwrap());
+        let options = zip::write::SimpleFileOptions::default();
+        {
+            use std::io::Write as _;
+            zip.start_file(BACKUP_JSON_ENTRY, options).unwrap();
+            zip.write_all(b"{}").unwrap();
+        }
+        for index in 0..MAX_BACKUP_ENTRIES {
+            zip.start_file(format!("extra-{}.txt", index), options)
+                .unwrap();
+        }
+        zip.finish().unwrap();
+
+        let error = read_backup_file(&archive)
+            .err()
+            .expect("archive with too many entries should be rejected");
+        assert!(
+            error.contains("too many entries"),
+            "unexpected error: {error}"
+        );
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn zip_backup_over_the_json_limit_is_rejected() {
+        let dir = temp_dir("zip-json-limit");
+        let archive = dir.join("huge-json.zip");
+        let payload = " ".repeat((MAX_BACKUP_JSON_BYTES + 1) as usize);
+        write_backup_zip(&archive, &payload, &dir, &[]).unwrap();
+
+        let error = read_backup_file(&archive)
+            .err()
+            .expect("zip with an oversized settings entry should be rejected");
+        assert!(
+            error.contains("backup settings are too large"),
+            "unexpected error: {error}"
+        );
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn zip_backup_over_the_sound_count_limit_is_rejected() {
+        let dir = temp_dir("zip-sound-count");
+        let archive = dir.join("too-many-sounds.zip");
+        let mut zip = zip::ZipWriter::new(fs::File::create(&archive).unwrap());
+        let options = zip::write::SimpleFileOptions::default();
+        {
+            use std::io::Write as _;
+            zip.start_file(BACKUP_JSON_ENTRY, options).unwrap();
+            zip.write_all(b"{}").unwrap();
+            for index in 0..=MAX_BACKUP_SOUNDS {
+                zip.start_file(
+                    format!("{}sound-{}.mp3", BACKUP_SOUNDS_ENTRY, index),
+                    options,
+                )
+                .unwrap();
+                zip.write_all(b"x").unwrap();
+            }
+        }
+        zip.finish().unwrap();
+
+        let error = read_backup_file(&archive)
+            .err()
+            .expect("archive with too many sounds should be rejected");
+        assert!(
+            error.contains("too many sounds"),
+            "unexpected error: {error}"
+        );
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn zip_backup_over_the_sound_size_limit_is_rejected() {
+        let dir = temp_dir("zip-sound-size");
+        let archive = dir.join("huge-sound.zip");
+        let mut zip = zip::ZipWriter::new(fs::File::create(&archive).unwrap());
+        let options = zip::write::SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Deflated)
+            .compression_level(Some(1));
+        {
+            use std::io::Write as _;
+            zip.start_file(BACKUP_JSON_ENTRY, options).unwrap();
+            zip.write_all(b"{}").unwrap();
+            zip.start_file(format!("{}huge.wav", BACKUP_SOUNDS_ENTRY), options)
+                .unwrap();
+            zip.write_all(&vec![0u8; (MAX_BACKUP_SOUND_BYTES + 1) as usize])
+                .unwrap();
+        }
+        zip.finish().unwrap();
+
+        let error = read_backup_file(&archive)
+            .err()
+            .expect("archive with an oversized sound should be rejected");
+        assert!(error.contains("too large"), "unexpected error: {error}");
+
+        let _ = fs::remove_dir_all(&dir);
+    }
 }
 
 #[cfg(test)]

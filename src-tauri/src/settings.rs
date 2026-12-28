@@ -1145,6 +1145,142 @@ mod tests {
     }
 
     #[test]
+    fn normalize_ranges_clamps_out_of_range_values() {
+        let alarm = CustomAlarm {
+            hour: 99,
+            minute: 99,
+            snooze_minutes: 0,
+            sound_repeat_count: 99,
+            sound_pause_secs: 999,
+            ..Default::default()
+        };
+        let mut settings = AppSettings {
+            mini_opacity: 5.0,
+            mini_bg_opacity: -2.0,
+            float_cal_opacity: Some(2.5),
+            float_analog_opacity: Some(f64::NAN),
+            float_cal_zoom: Some(99.0),
+            float_analog_zoom: Some(0.0),
+            float_timer_zoom: Some(0.2),
+            float_cal_design: Some(0),
+            float_analog_design: Some(42),
+            timer_design: Some(99),
+            sw_design: Some(0),
+            alarm_volume: 9.0,
+            chime_volume: f64::NAN,
+            relax_volume: -0.1,
+            relax_layer_volumes: std::collections::HashMap::from([
+                ("loud".to_string(), 2.5),
+                ("broken".to_string(), f64::NAN),
+            ]),
+            ui_scale: 5.0,
+            mini_zoom: 0.1,
+            clock_design: 99,
+            mini_design: 0,
+            auto_backup_keep: 1000,
+            clock_auto_cycle_interval: 0,
+            mini_auto_cycle_interval: 5000,
+            full_auto_revert_secs: Some(9999),
+            voice_announcer: VoiceAnnouncerSettings {
+                volume: 2.5,
+                ..Default::default()
+            },
+            relax_scheduler: RelaxSchedulerSettings {
+                repeat: 9999,
+                duration: 9999,
+                ..Default::default()
+            },
+            custom_alarms: vec![alarm.clone()],
+            alarm_templates: vec![CustomAlarm {
+                snooze_minutes: 5000,
+                sound_repeat_count: 0,
+                ..alarm
+            }],
+            ..Default::default()
+        };
+
+        normalize_ranges(&mut settings);
+
+        assert_eq!(settings.mini_opacity, 1.0);
+        assert_eq!(settings.mini_bg_opacity, 0.0);
+        assert_eq!(settings.float_cal_opacity, Some(1.0));
+        assert_eq!(settings.float_analog_opacity, None);
+        assert_eq!(settings.float_cal_zoom, Some(3.0));
+        assert_eq!(settings.float_analog_zoom, None);
+        assert_eq!(settings.float_timer_zoom, Some(0.5));
+        assert_eq!(settings.float_cal_design, Some(1));
+        assert_eq!(settings.float_analog_design, Some(10));
+        assert_eq!(settings.timer_design, Some(20));
+        assert_eq!(settings.sw_design, Some(1));
+        assert_eq!(settings.alarm_volume, 1.0);
+        assert_eq!(settings.chime_volume, 0.75);
+        assert_eq!(settings.relax_volume, 0.0);
+        assert_eq!(settings.relax_layer_volumes["loud"], 1.0);
+        assert_eq!(settings.relax_layer_volumes["broken"], 1.0);
+        assert_eq!(settings.ui_scale, 1.5);
+        assert_eq!(settings.mini_zoom, 0.5);
+        assert_eq!(settings.clock_design, 10);
+        assert_eq!(settings.mini_design, 1);
+        assert_eq!(settings.auto_backup_keep, 100);
+        assert_eq!(settings.clock_auto_cycle_interval, 1);
+        assert_eq!(settings.mini_auto_cycle_interval, 1440);
+        assert_eq!(settings.full_auto_revert_secs, Some(3600));
+        assert_eq!(settings.voice_announcer.volume, 1.0);
+        assert_eq!(settings.relax_scheduler.repeat, 1440);
+        assert_eq!(settings.relax_scheduler.duration, 1440);
+
+        let alarm = &settings.custom_alarms[0];
+        assert_eq!(alarm.hour, 23);
+        assert_eq!(alarm.minute, 59);
+        assert_eq!(alarm.snooze_minutes, 1);
+        assert_eq!(alarm.sound_repeat_count, 20);
+        assert_eq!(alarm.sound_pause_secs, 60);
+
+        let template = &settings.alarm_templates[0];
+        assert_eq!(template.hour, 23);
+        assert_eq!(template.minute, 59);
+        assert_eq!(template.snooze_minutes, 1440);
+        assert_eq!(template.sound_repeat_count, 1);
+        assert_eq!(template.sound_pause_secs, 60);
+    }
+
+    #[test]
+    fn normalize_ranges_keeps_valid_values_unchanged() {
+        let mut settings = AppSettings {
+            mini_opacity: 0.4,
+            float_cal_zoom: Some(1.25),
+            timer_design: Some(7),
+            clock_design: 3,
+            auto_backup_keep: 5,
+            ui_scale: 0.9,
+            custom_alarms: vec![CustomAlarm {
+                hour: 7,
+                minute: 5,
+                snooze_minutes: 10,
+                sound_repeat_count: 3,
+                sound_pause_secs: 4,
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+
+        normalize_ranges(&mut settings);
+
+        assert_eq!(settings.mini_opacity, 0.4);
+        assert_eq!(settings.float_cal_zoom, Some(1.25));
+        assert_eq!(settings.timer_design, Some(7));
+        assert_eq!(settings.clock_design, 3);
+        assert_eq!(settings.auto_backup_keep, 5);
+        assert_eq!(settings.ui_scale, 0.9);
+        let alarm = &settings.custom_alarms[0];
+        assert_eq!(alarm.hour, 7);
+        assert_eq!(alarm.minute, 5);
+        assert_eq!(alarm.snooze_minutes, 10);
+        assert_eq!(alarm.sound_repeat_count, 3);
+        assert_eq!(alarm.sound_pause_secs, 4);
+    }
+
+    #[test]
     fn merge_updates_nested_objects_only_in_their_subtree() {
         let mut base = serde_json::json!({
             "alarmHalfHour": { "enabled": false, "sound": "chime-digital", "customPath": null },
