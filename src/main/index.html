@@ -173,13 +173,14 @@
                 <!-- VIEW CONTAINER -->
                 <div class="vc" id="vc">
                     <!-- HOME -->
+                    <!-- The active initial view deliberately carries no inert attribute. -->
                     <div class="view active" id="view-home">
                         <!-- Discrete side handle: collapse/expand the analog clock -->
-                        <button class="clock-grip" id="clock-grip" type="button" data-tooltip="Hide analog clock" data-tooltip-dir="right" aria-label="Hide analog clock">
+                        <button class="clock-grip" id="clock-grip" type="button" data-tooltip="Hide analog clock" data-tooltip-dir="right" aria-label="Hide analog clock" data-i18n-attr="data-tooltip:tooltip.hideClock, aria-label:tooltip.hideClock">
                             <span data-ico="back"></span>
                         </button>
                         <!-- Discrete side handle: collapse/expand the calendar dashboard -->
-                        <button class="cal-grip" id="cal-grip" type="button" data-tooltip="Hide calendar" data-tooltip-dir="left" aria-label="Hide calendar">
+                        <button class="cal-grip" id="cal-grip" type="button" data-tooltip="Hide calendar" data-tooltip-dir="left" aria-label="Hide calendar" data-i18n-attr="data-tooltip:tooltip.hideCalendar, aria-label:tooltip.hideCalendar">
                             <span data-ico="next"></span>
                         </button>
                         <div class="clock-panel">
@@ -193,10 +194,12 @@
                                             <rect x="11.5" y="11" width="8" height="6.5" rx="1.5" fill="currentColor" fill-opacity="0.35" />
                                         </svg>
                                     </button>
+                                    <!-- The ids keep their historical direction: dial-prev points up and advances to the next style. -->
                                     <button class="dial-cyc-btn" id="dial-prev" type="button" aria-label="Next clock style" data-tooltip="Next clock style" data-i18n-attr="data-tooltip:clock.nextStyle, aria-label:clock.nextStyle" data-tooltip-dir="left">
                                         <svg class="cc-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M18 15l-6-6-6 6"/></svg>
                                     </button>
-                                    <button type="button" class="dial-cyc-badge" id="dial-badge" data-tooltip="Classic" data-tooltip-dir="left" data-i18n-attr="aria-label:clock.nextStyle">
+                                    <!-- The badge label is updated from app.js with the current design name. -->
+                                    <button type="button" class="dial-cyc-badge" id="dial-badge" data-tooltip="Classic" data-tooltip-dir="left">
                                         <span class="dial-cyc-num" id="dial-badge-num">1/10</span>
                                     </button>
                                     <button class="dial-cyc-btn" id="dial-next" type="button" aria-label="Previous clock style" data-tooltip="Previous clock style" data-i18n-attr="data-tooltip:clock.prevStyle, aria-label:clock.prevStyle" data-tooltip-dir="left">
@@ -1409,7 +1412,6 @@
                                 <span class="s-row-ico" data-ico="user"></span>
                                 <label class="s-lbl" for="s-voice-select" data-i18n="voice.voice">Voice</label>
                                 <select id="s-voice-select">
-                                    <button type="button"><selectedcontent></selectedcontent></button>
                                     <option value="auto" data-i18n="voice.auto">System Default</option>
                                     <option value="female" data-i18n="voice.female">Female Voice</option>
                                     <option value="male" data-i18n="voice.male">Male Voice</option>
@@ -2486,6 +2488,7 @@
                     id="update-notice-close"
                     type="button"
                     aria-label="Dismiss"
+                    data-i18n-attr="aria-label:banner.dismiss"
                 >
                     <span data-ico="x"></span>
                 </button>
@@ -2696,7 +2699,7 @@
                                 </optgroup>
                             </select>
                         </div>
-                        <button class="alarm-notice-btn" id="alarm-notice-snooze" type="button"><span id="alarm-notice-snooze-label">Snooze</span></button>
+                        <button class="alarm-notice-btn" id="alarm-notice-snooze" type="button"><span id="alarm-notice-snooze-label" data-i18n="alarms.notice.snooze">Snooze</span></button>
                     </div>
                     <button class="alarm-notice-dismiss" id="alarm-notice-dismiss" type="button" data-tooltip="Dismiss alarm" data-i18n-attr="aria-label:alarms.notice.dismiss">
                         <span class="alarm-notice-dismiss-x" data-ico="x"></span>
@@ -2914,9 +2917,11 @@
         <script src="../shared/text-context-menu.js"></script>
         <script src="../shared/relax-mixes.js"></script>
         <script src="../shared/settings-feedback.js"></script>
+        <script src="../shared/search-text.js"></script>
         <script src="../shared/settings-search.js"></script>
         <script src="../shared/shortcuts-sheet.js"></script>
         <script src="../shared/mini-zoom.js"></script>
+        <script src="../shared/analog-engine.js"></script>
         <script src="app.js"></script>
     </body>
 </html>

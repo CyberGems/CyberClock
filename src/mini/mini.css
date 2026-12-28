@@ -2177,6 +2177,14 @@
         color: #1c2e44;
         text-shadow: none;
     }
+    .mini-tip-date,
+    .mini-tip-note {
+        font-family: inherit;
+        line-height: inherit;
+        background: none;
+        border: 0;
+        text-align: left;
+    }
     .mini-tip-date {
         font-size: 11.5px;
         font-weight: 600;

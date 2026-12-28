@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "auxiliary-windows",
+  "description": "Title and events for dialogs, the tray menu and tips",
+  "windows": ["about", "mini_tip", "tray_pin_tip", "tray_menu"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-set-title",
+    "core:event:default"
+  ]
+}

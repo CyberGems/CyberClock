@@ -148,4 +148,10 @@
         weekdayLong,
         monthDayCapitalized
     };
+
+    // Clear cached formatters whenever the language changes so the cache
+    // stays bounded to the active locale.
+    if (root.ccI18n && root.ccI18n.onChange) {
+        root.ccI18n.onChange(() => reset());
+    }
 })(typeof globalThis !== "undefined" ? globalThis : this);

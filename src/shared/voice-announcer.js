@@ -133,6 +133,12 @@
     let liveUtterance = null;
     let lastAnnounceOccurrence = null;
 
+    // Drop any utterance still queued in WebView2 before speaking a newer
+    // request, so a superseded sentence never plays after the new one.
+    function cancelQueuedSpeech() {
+        try { window.speechSynthesis?.cancel(); } catch (_) {}
+    }
+
     // Speaks any sentence through the same pipe as the time announcement:
     // native synthesizer first (WebView2 duplicates utterances that carry
     // a voice), web speech only as last resort. Sharing announceGen with
@@ -146,6 +152,7 @@
         const lang = (cfg && cfg.language) || 'auto';
         const voice = getBestVoice(lang, va.voiceGender || 'auto', va.voiceName);
         const gen = ++announceGen;
+        cancelQueuedSpeech();
 
         const doSpeak = () => {
             if (gen !== announceGen) return;
@@ -157,6 +164,7 @@
                 const utter = new SpeechSynthesisUtterance(text);
                 if (voice && voice.lang) utter.lang = voice.lang;
                 liveUtterance = utter;
+                cancelQueuedSpeech();
                 try { synth.speak(utter); } catch (_) {}
             };
             if (window.cc && window.cc.speakAnnouncement) {
@@ -220,6 +228,7 @@
             lastAnnounceOccurrence = occurrence;
         }
         const gen = ++announceGen;
+        cancelQueuedSpeech();
 
         const doSpeak = () => {
             if (gen !== announceGen) return;
@@ -234,6 +243,7 @@
                 const utter = new SpeechSynthesisUtterance(text);
                 if (voice && voice.lang) utter.lang = voice.lang;
                 liveUtterance = utter;
+                cancelQueuedSpeech();
                 try { synth.speak(utter); } catch (_) {}
             };
             if (window.cc && window.cc.speakAnnouncement) {

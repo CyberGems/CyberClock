@@ -100,7 +100,6 @@
             labelKey: "shortcuts.groupWidgets",
             entries: [
                 { id: "floatTimerToggle", labelKey: "shortcuts.itemFloatTimerToggle", chords: ["Space"] },
-                { id: "floatTimerReset", labelKey: "shortcuts.itemFloatTimerReset", chords: ["R"] },
                 { id: "widgetClose", labelKey: "shortcuts.itemWidgetClose", chords: ["Esc"] },
                 { id: "analogDesign", labelKey: "shortcuts.itemAnalogDesign", chords: ["←", "→", "↑", "↓"] },
                 { id: "floatCalendarNav", labelKey: "shortcuts.itemFloatCalendarNav", chords: ["←", "→", "↑", "↓"] },
@@ -125,12 +124,7 @@
 
     /** Accent- and case-insensitive text used for search matching. */
     function normalize(value) {
-        return String(value || "")
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase()
-            .replace(/\s+/g, " ")
-            .trim();
+        return root.CCSearchText.normalize(value);
     }
 
     /** Canonical hotkey ("Alt+Shift+KeyC") to its display form ("Alt+Shift+C"). */

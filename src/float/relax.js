@@ -53,15 +53,33 @@
     function requestRelaxMixChange(change) {
         return new Promise((resolve, reject) => {
             const id = crypto.randomUUID();
-            const finish = (callback, value) => {
-                if (pendingMixRequest?.id !== id) return;
+            let timeout = null;
+            let settled = false;
+            const resolveNow = (result) => {
+                if (settled) return;
+                settled = true;
                 clearTimeout(timeout);
-                pendingMixRequest = null;
-                callback(value);
+                if (pendingMixRequest?.id === id) pendingMixRequest = null;
+                resolve(result);
             };
-            const timeout = setTimeout(() => finish(reject, Error("Relax mix request timed out")), 10000);
-            pendingMixRequest = { id, resolve: result => finish(resolve, result) };
-            window.cc.sendRelaxControl({ type: "edit-mix", change, id }).catch(error => finish(reject, error));
+            const rejectNow = (error) => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timeout);
+                if (pendingMixRequest?.id === id) pendingMixRequest = null;
+                reject(error);
+            };
+            if (pendingMixRequest) {
+                const previous = pendingMixRequest;
+                pendingMixRequest = null;
+                previous.rejectNow(new Error("Relax mix request superseded"));
+            }
+            timeout = setTimeout(
+                () => rejectNow(Error("Relax mix request timed out")),
+                10000,
+            );
+            pendingMixRequest = { id, resolve: resolveNow, rejectNow };
+            window.cc.sendRelaxControl({ type: "edit-mix", change, id }).catch(rejectNow);
         });
     }
 
@@ -256,7 +274,16 @@
         }
     }
 
+    let frameRaf = null;
+
+    function startFrameLoop() {
+        if (frameRaf !== null || document.hidden) return;
+        frameRaf = requestAnimationFrame(frame);
+    }
+
     function frame(now) {
+        frameRaf = null;
+        if (document.hidden) return;
         const active = playback.playing && !playback.paused && !cfg.audioMuted;
         const sinceRequest = now - lastSpectrumRequest;
         // Pull frames only while the widget is drawing. Limit the request
@@ -266,7 +293,7 @@
             spectrumRequestPending = true;
             sendControl("spectrum");
         }
-        if (!spectrum.hidden) drawSpectrum(now, active);
+        if (!spectrum.hidden && (active || playback.playing)) drawSpectrum(now, active);
         const wallTime = Date.now();
         const elapsed = playback.startedAt
             ? (playback.pausedAt ?? wallTime) - playback.startedAt
@@ -274,8 +301,12 @@
         const display = fmt(elapsed);
         if (elapsedEl.textContent !== display) elapsedEl.textContent = display;
         updateAutoStop(wallTime);
-        requestAnimationFrame(frame);
+        frameRaf = requestAnimationFrame(frame);
     }
+
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) startFrameLoop();
+    });
 
     function drawSpectrum(now, active) {
         if (!spectrum) return;
@@ -548,30 +579,34 @@
         document.body.classList.remove("is-dragging");
     });
 
+    function isPopoverOpen(el) {
+        return Boolean(el && (el.matches?.(":popover-open") || el.open === true));
+    }
+
     window.addEventListener("keydown", (e) => {
         if (e.code === "Space" && !e.repeat && e.target === document.body) {
             e.preventDefault();
             sendControl("toggle");
         } else if (e.key === "Escape") {
-            if (volumeOptions.matches(":popover-open")) {
+            if (isPopoverOpen(volumeOptions)) {
                 e.preventDefault();
                 volumeOptions.hidePopover();
                 volumeTrigger.focus();
                 return;
             }
-            if (autoStopOptions.matches(":popover-open")) {
+            if (isPopoverOpen(autoStopOptions)) {
                 e.preventDefault();
                 autoStopOptions.hidePopover();
                 autoStopEl.focus();
                 return;
             }
+            // Same guard as dragging: a locked widget cannot be closed by
+            // an accidental Escape key.
+            if (cfg.relaxPositionLocked === true) return;
             if (window.cc && window.cc.closeWindow) window.cc.closeWindow();
         }
     });
 
-    if (window.cc && window.cc.getSettings) {
-        window.cc.getSettings().then((s) => applySettings(s));
-    }
     if (window.cc && window.cc.onSettingsUpdated) {
         window.cc.onSettingsUpdated((s) => applySettings(s));
     }
@@ -611,5 +646,5 @@
     const trackObserver = new ResizeObserver(updateMarquee);
     trackObserver.observe(trackEl);
     trackObserver.observe(trackLabel);
-    requestAnimationFrame(frame);
+    startFrameLoop();
 })();

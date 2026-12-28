@@ -16,6 +16,7 @@
     // Offscreen Face Cache
     let cachedFaceCanvas = null;
     let cachedFaceKey = null;
+    let appliedSize = "";
 
     const shell = document.getElementById("analog-shell");
     const canvas = document.getElementById("analog-canvas");
@@ -28,11 +29,16 @@
     const btnPrev = document.getElementById("btn-dial-prev");
     const btnNext = document.getElementById("btn-dial-next");
 
-    // Initialize Canvas Resolution
-    function initCanvasResolution() {
+    // Canvas backing resolution follows the active zoom and DPI, so a resize
+    // or DPI change never snaps the face back to the 100% size.
+    function canvasResolution(zoom = currentZoom()) {
         const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
-        const cssSize = 266;
-        const targetRes = Math.round(cssSize * dpr);
+        return Math.round(BASE_CANVAS_SZ * zoom * dpr);
+    }
+
+    function initCanvasResolution() {
+        if (!canvas) return;
+        const targetRes = canvasResolution();
         if (canvas.width !== targetRes || canvas.height !== targetRes) {
             canvas.width = targetRes;
             canvas.height = targetRes;
@@ -82,15 +88,18 @@
             shell.style.width = canvasSz + "px";
             shell.style.height = canvasSz + "px";
         }
+        const targetRes = canvasResolution(zoom);
         if (canvas) {
-            canvas.width = canvasSz;
-            canvas.height = canvasSz;
+            canvas.width = targetRes;
+            canvas.height = targetRes;
         }
 
         invalidateFaceCache();
         renderFrame();
 
-        if (window.cc && window.cc.setWindowSize) {
+        const size = `${winSz}x${winSz}`;
+        if (size !== appliedSize && window.cc && window.cc.setWindowSize) {
+            appliedSize = size;
             window.cc.setWindowSize({ width: winSz, height: winSz, recenter: true, zoom: zoom });
         }
 
@@ -340,6 +349,8 @@
                 return;
             }
             closeWindow();
+        } else if (popupMenuOpen) {
+            return;
         } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
             e.preventDefault();
             const prev = currentDesign <= 1 ? 10 : currentDesign - 1;
@@ -405,9 +416,6 @@
     // ── Initialization & Settings ────────────────────────────────
     initCanvasResolution();
 
-    if (window.cc && window.cc.getSettings) {
-        window.cc.getSettings().then((s) => applySettings(s));
-    }
     if (window.cc && window.cc.onSettingsUpdated) {
         window.cc.onSettingsUpdated((s) => applySettings(s));
     }

@@ -21,24 +21,32 @@
         window.ccI18n ? window.ccI18n.t(key) : fallback || key;
 
     const starButton = document.getElementById("ab-link-star");
+    let starState = "idle";
+
+    function renderStarLabel() {
+        if (!starButton) return;
+        const key = `github.${starState}`;
+        starButton.dataset.i18nAttr = `data-tooltip:${key}, aria-label:${key}`;
+        starButton.setAttribute("data-tooltip", T(key));
+        starButton.setAttribute("aria-label", T(key));
+    }
+
     if (starButton) {
         starButton.addEventListener("click", async () => {
             starButton.disabled = true;
-            const setLabel = (key) => {
-                starButton.dataset.i18nAttr = `data-tooltip:${key}, aria-label:${key}`;
-                starButton.dataset.tooltip = T(key);
-                starButton.setAttribute("aria-label", T(key));
-            };
-            setLabel("github.busy");
+            starState = "busy";
+            renderStarLabel();
             starButton.setAttribute("aria-busy", "true");
             try {
                 const result = await window.cc.starRepository();
-                setLabel(`github.${result}`);
+                starState = result;
+                renderStarLabel();
                 if (result === "starred") starButton.querySelector("svg").style.fill = "currentColor";
                 else starButton.disabled = false;
             } catch (error) {
                 console.error("GitHub star failed", error);
-                setLabel("github.error");
+                starState = "error";
+                renderStarLabel();
                 starButton.disabled = false;
             } finally {
                 starButton.setAttribute("aria-busy", "false");
@@ -79,13 +87,14 @@
     // ── Theme / language / suite showcase ──
     function applySettings(s) {
         currentSettings = s || {};
-        window.CCTint.apply(s.theme || "cyan");
+        window.CCTint.apply(s.theme);
         window.CCTint.applyUiScale?.(s.uiScale);
         if (window.ccI18n) {
             window.ccI18n.setLang(s.language || "auto");
             window.ccI18n.apply(document);
             window.cc.setWindowTitle?.("windowTitle.about");
         }
+        renderStarLabel();
         const showSuite = s.showSuiteRecommendations !== false;
         const suiteLabel = document.getElementById("ab-suite-label");
         const suiteCard = document.getElementById("ab-suite-card");

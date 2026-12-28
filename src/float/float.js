@@ -438,7 +438,7 @@
     function applySettings(s) {
         cfg = s || {};
         if (cfg.showWidgetHints === false) hideActionTicker();
-        window.CCTint.apply(cfg.theme || "cyan");
+        window.CCTint.apply(cfg.theme);
         window.CCTint.applyUiScale?.(cfg.uiScale);
         window.ccI18n.setLang(cfg.language || "auto");
         window.cc.setWindowTitle(KIND === "sw" ? "float.stopwatchTitle" : "float.timerTitle");
@@ -705,8 +705,6 @@
         if (e.code === "Space" && !e.repeat && e.target === document.body) {
             e.preventDefault();
             if (KIND === "sw") swToggle(); else tToggle();
-        } else if (e.key === "r" || e.key === "R") {
-            if (KIND === "sw") swReset(); else tReset();
         } else if (e.key === "Escape") {
             // Escape must never destroy a timer/stopwatch with state in it:
             // closing the window erases both the run and its storage. An

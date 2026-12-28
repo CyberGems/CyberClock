@@ -87,7 +87,8 @@ fn match_voice(engine: &Tts, wanted: &str) -> Option<Voice> {
 /// Queue one sentence. Returns false when WinRT never came up, so the
 /// page can fall back without selecting a WebView2 voice.
 pub fn enqueue(text: String, voice_name: String, volume: f32) -> bool {
-    let text = text.trim().to_string();
+    const MAX_SPEECH_CHARS: usize = 2000;
+    let text: String = text.trim().chars().take(MAX_SPEECH_CHARS).collect();
     if text.is_empty() {
         return false;
     }

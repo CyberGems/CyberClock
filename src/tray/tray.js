@@ -47,7 +47,7 @@
     }
 
     function applyTheme(theme) {
-        window.CCTint.apply(theme || "cyan");
+        window.CCTint.apply(theme);
     }
 
     function renderState(state) {
@@ -788,6 +788,10 @@
 
     // Keyboard navigation and Escape dismissal
     window.addEventListener("keydown", (e) => {
+        if (e.repeat) return;
+        // The menu window stays alive while hidden; do not move focus to
+        // invisible rows before the next prepareTrayMenu shows the card.
+        if (stageEl && stageEl.classList.contains("is-offscreen")) return;
         const openPanel = getFlyoutPanel(activeFlyout);
         const activeEl = document.activeElement;
         const inFlyout = Boolean(openPanel && activeEl && openPanel.contains(activeEl));

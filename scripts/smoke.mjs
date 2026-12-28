@@ -248,14 +248,11 @@ if (APP === 'CyberClock') {
       assert.ok(properties[token], `${preset.id} did not set ${token}`);
     }
   }
-  const graySilver = tint.getBrandPalette('silver', 'gray');
-  for (const hex of Object.values(graySilver)) {
-    assert.equal(hex.slice(1, 3), hex.slice(3, 5), `gray.silver must stay monochrome: ${hex}`);
-    assert.equal(hex.slice(3, 5), hex.slice(5, 7), `gray.silver must stay monochrome: ${hex}`);
-  }
-  const lightSilver = tint.getBrandPalette('silver', 'light');
-  assert.equal(lightSilver.mid, '#9aa3b2');
-  assert.equal(lightSilver.bright, '#4b5563');
+  // CyberClock ships one structural palette today; gray/light brand buckets
+  // return with those themes. The active palette lookup stays pinned.
+  const silverPalette = tint.getBrandPalette('silver');
+  assert.equal(silverPalette.mid, '#87919e');
+  assert.equal(silverPalette.bright, '#bcc5d1');
   for (const page of ['src/main/index.html', 'src/about/index.html', 'src/tray/menu.html']) {
     const markup = fs.readFileSync(page, 'utf8');
     assert.ok(!markup.includes('assets/images/icon.png'), `${page} still references fixed icon.png`);
@@ -1085,7 +1082,7 @@ smokeTurn5Semantics();
  * Turn 6: keyboard access in the mini tip and float calendar, single cancel
  * per dialog, and --ui-scale reaching the secondary windows.
  *
- * Pins: makeKeyboardActivatable wiring on the tip's clickable rows, the
+ * Pins: real button wiring on the tip's clickable rows, the
  * calendar grid roving tabindex with its nav lookup and the now-styled
  * .cal-selected state, the removed duplicate cancel/close ids, the shared
  * applyUiScale helper reaching every secondary window (with ui_scale in the
@@ -1103,8 +1100,11 @@ function smokeTurn6FocusDuplicatesScale() {
   const trayJs = read('src/tray/tray.js');
   const libRs = read('src-tauri/src/lib.rs');
 
-  const activatable = tipJs.split('makeKeyboardActivatable(document.createElement("div"))').length - 1;
-  if (activatable !== 4) problems.push(`src/mini/tip.js: expected 4 keyboard-activatable rows, found ${activatable}`);
+  const activatable = tipJs.split('= makeButton("').length - 1;
+  if (activatable !== 4) problems.push(`src/mini/tip.js: expected 4 real button rows, found ${activatable}`);
+  if (!tipJs.includes('const button = document.createElement("button");')) {
+    problems.push('src/mini/tip.js: makeButton must create a real button element');
+  }
   for (const snippet of ['CAL_GRID_NAV', 'tabbableCell.tabIndex = 0', 'cells[next].focus()']) {
     if (!calJs.includes(snippet)) problems.push(`src/float/cal.js: missing "${snippet}"`);
   }

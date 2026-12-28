@@ -690,10 +690,14 @@ fn get_active_window(app: AppHandle) -> String {
 /// Say one sentence with the Windows voice. WebView2 is not used:
 /// selecting a voice there makes Windows read the sentence twice.
 #[tauri::command]
-fn speak_announcement(text: String, voice_name: String, volume: f64) -> bool {
+async fn speak_announcement(text: String, voice_name: String, volume: f64) -> bool {
     #[cfg(windows)]
     {
-        speech::enqueue(text, voice_name, volume as f32)
+        tauri::async_runtime::spawn_blocking(move || {
+            speech::enqueue(text, voice_name, volume as f32)
+        })
+        .await
+        .unwrap_or(false)
     }
     #[cfg(not(windows))]
     {
@@ -1002,43 +1006,113 @@ fn write_backup_zip(
     Ok(())
 }
 
-/// Sound file name paired with its raw bytes.
-type BackupSound = (String, Vec<u8>);
+/// Hard caps for backup imports: a shared backup must never be able to
+/// exhaust memory or disk (zip bomb / oversized JSON / sound entry).
+const MAX_BACKUP_FILE_BYTES: u64 = 256 * 1024 * 1024;
+const MAX_BACKUP_JSON_BYTES: u64 = 4 * 1024 * 1024;
+const MAX_BACKUP_SOUND_BYTES: u64 = 50 * 1024 * 1024;
+const MAX_BACKUP_SOUNDS: usize = 64;
+const MAX_BACKUP_ENTRIES: usize = 512;
 
-/// Settings JSON and the sounds carried by the same backup file.
-type BackupContents = (String, Vec<BackupSound>);
+/// Sound file name paired with the temporary file holding its bytes.
+type BackupSound = (String, PathBuf);
+
+struct BackupContents {
+    json: String,
+    sounds: Vec<BackupSound>,
+    temp_dir: Option<PathBuf>,
+}
+
+impl Drop for BackupContents {
+    fn drop(&mut self) {
+        if let Some(dir) = self.temp_dir.take() {
+            let _ = fs::remove_dir_all(dir);
+        }
+    }
+}
 
 /// Read the settings JSON out of a backup file, with or without a ZIP.
 ///
-/// Older exports are plain JSON and must keep importing. `sounds` comes back
-/// with the raw bytes of every `alarm-sounds/*` entry so the caller can place
-/// them, which keeps this function free of side effects.
+/// Older exports are plain JSON and must keep importing. Sound entries are
+/// streamed to a per-import temporary directory with hard size/count limits,
+/// so a hostile archive cannot buffer the whole content in memory. The
+/// temporary directory is removed when this value is dropped.
 fn read_backup_file(path: &Path) -> Result<BackupContents, String> {
-    let bytes = fs::read(path).map_err(|e| format!("read: {}", e))?;
-    let is_zip = bytes.starts_with(b"PK\x03\x04") || bytes.starts_with(b"PK\x05\x06");
+    let metadata = fs::metadata(path).map_err(|e| format!("read: {}", e))?;
+    if metadata.len() > MAX_BACKUP_FILE_BYTES {
+        return Err(format!(
+            "backup is too large ({} bytes, limit {})",
+            metadata.len(),
+            MAX_BACKUP_FILE_BYTES
+        ));
+    }
+    let mut file = fs::File::open(path).map_err(|e| format!("read: {}", e))?;
+    use std::io::Read as _;
+    let mut magic = [0u8; 4];
+    let magic_len = file.read(&mut magic).map_err(|e| format!("read: {}", e))?;
+    let is_zip = magic_len == 4 && (magic == *b"PK\x03\x04" || magic == *b"PK\x05\x06");
+    // Rewind so the same handle can be parsed from the beginning.
+    use std::io::Seek as _;
+    file.rewind().map_err(|e| format!("read: {}", e))?;
 
     if !is_zip {
+        let mut bytes = Vec::new();
+        file.take(MAX_BACKUP_JSON_BYTES + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|e| format!("read: {}", e))?;
+        if bytes.len() as u64 > MAX_BACKUP_JSON_BYTES {
+            return Err("backup settings are too large".to_string());
+        }
         let text = String::from_utf8(bytes).map_err(|e| format!("read: {}", e))?;
-        return Ok((text, Vec::new()));
+        return Ok(BackupContents {
+            json: text,
+            sounds: Vec::new(),
+            temp_dir: None,
+        });
     }
 
-    let reader = std::io::Cursor::new(bytes);
+    let reader = std::io::BufReader::new(file);
     let mut archive = zip::ZipArchive::new(reader).map_err(|e| format!("invalid backup: {}", e))?;
+    if archive.len() > MAX_BACKUP_ENTRIES {
+        return Err(format!(
+            "backup has too many entries ({} entries, limit {})",
+            archive.len(),
+            MAX_BACKUP_ENTRIES
+        ));
+    }
 
-    let mut json = String::new();
-    {
-        use std::io::Read as _;
-        let mut entry = archive
+    let json = {
+        let entry = archive
             .by_name(BACKUP_JSON_ENTRY)
             .map_err(|_| format!("the zip has no {}", BACKUP_JSON_ENTRY))?;
+        let mut bytes = Vec::new();
         entry
-            .read_to_string(&mut json)
+            .take(MAX_BACKUP_JSON_BYTES + 1)
+            .read_to_end(&mut bytes)
             .map_err(|e| format!("read settings from zip: {}", e))?;
-    }
+        if bytes.len() as u64 > MAX_BACKUP_JSON_BYTES {
+            return Err("backup settings are too large".to_string());
+        }
+        String::from_utf8(bytes).map_err(|e| format!("read settings from zip: {}", e))?
+    };
 
-    let mut sounds: Vec<BackupSound> = Vec::new();
+    let temp_dir = std::env::temp_dir().join(format!(
+        "cyberclock-backup-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0)
+    ));
+    fs::create_dir_all(&temp_dir).map_err(|e| format!("create temp dir: {}", e))?;
+    let mut contents = BackupContents {
+        json,
+        sounds: Vec::new(),
+        temp_dir: Some(temp_dir.clone()),
+    };
+
     for index in 0..archive.len() {
-        let mut entry = archive
+        let entry = archive
             .by_index(index)
             .map_err(|e| format!("zip entry {}: {}", index, e))?;
         // `name()` is fallible: an entry with a name that is not valid UTF-8
@@ -1052,15 +1126,39 @@ fn read_backup_file(path: &Path) -> Result<BackupContents, String> {
         let Some(file_name) = Path::new(&name).file_name().and_then(|n| n.to_str()) else {
             continue;
         };
-        let mut buffer = Vec::new();
-        use std::io::Read as _;
-        entry
-            .read_to_end(&mut buffer)
+        if file_name.is_empty() || file_name == "." || file_name == ".." {
+            continue;
+        }
+        if contents.sounds.len() >= MAX_BACKUP_SOUNDS {
+            return Err(format!(
+                "backup has too many sounds (limit {})",
+                MAX_BACKUP_SOUNDS
+            ));
+        }
+        if entry.size() > MAX_BACKUP_SOUND_BYTES {
+            return Err(format!(
+                "backup sound {} is too large ({} bytes, limit {})",
+                file_name,
+                entry.size(),
+                MAX_BACKUP_SOUND_BYTES
+            ));
+        }
+        let temp_sound = temp_dir.join(format!("sound-{}.bin", contents.sounds.len()));
+        let mut output =
+            fs::File::create(&temp_sound).map_err(|e| format!("create temp sound: {}", e))?;
+        let mut limited = entry.take(MAX_BACKUP_SOUND_BYTES + 1);
+        let copied = std::io::copy(&mut limited, &mut output)
             .map_err(|e| format!("read {} from zip: {}", name, e))?;
-        sounds.push((file_name.to_string(), buffer));
+        if copied > MAX_BACKUP_SOUND_BYTES {
+            return Err(format!(
+                "backup sound {} is too large (limit {} bytes)",
+                file_name, MAX_BACKUP_SOUND_BYTES
+            ));
+        }
+        contents.sounds.push((file_name.to_string(), temp_sound));
     }
 
-    Ok((json, sounds))
+    Ok(contents)
 }
 
 /// Export all current settings and their custom sounds.
@@ -1073,7 +1171,7 @@ async fn export_backup(app: AppHandle, window: WebviewWindow) -> Result<bool, St
     let settings = load_settings(&app);
     let json = serde_json::to_string_pretty(&settings).map_err(|e| format!("serialize: {}", e))?;
 
-    let (tx, rx) = std::sync::mpsc::channel();
+    let (tx, rx) = tokio::sync::oneshot::channel();
 
     let now = chrono::Local::now();
     let default_name = format!("cyberclock-backup-{}.zip", now.format("%Y%m%d-%H%M%S"));
@@ -1088,7 +1186,7 @@ async fn export_backup(app: AppHandle, window: WebviewWindow) -> Result<bool, St
             let _ = tx.send(path);
         });
 
-    let picked = rx.recv().map_err(|_| "dialog cancelled".to_string())?;
+    let picked = rx.await.map_err(|_| "dialog cancelled".to_string())?;
     let Some(file_path) = picked else {
         return Ok(false); // user cancelled
     };
@@ -1122,7 +1220,7 @@ async fn import_backup(
     app: AppHandle,
     window: WebviewWindow,
 ) -> Result<Option<AppSettings>, String> {
-    let (tx, rx) = std::sync::mpsc::channel();
+    let (tx, rx) = tokio::sync::oneshot::channel();
 
     window
         .dialog()
@@ -1132,7 +1230,7 @@ async fn import_backup(
             let _ = tx.send(path);
         });
 
-    let picked = rx.recv().map_err(|_| "dialog cancelled".to_string())?;
+    let picked = rx.await.map_err(|_| "dialog cancelled".to_string())?;
     let Some(file_path) = picked else {
         return Ok(None); // user cancelled
     };
@@ -1141,16 +1239,16 @@ async fn import_backup(
         .ok_or_else(|| "invalid path".to_string())?
         .to_path_buf();
 
-    let (content, sounds) = read_backup_file(&path)?;
+    let backup = read_backup_file(&path)?;
     let mut imported: AppSettings =
-        serde_json::from_str(&content).map_err(|e| format!("invalid backup: {}", e))?;
+        serde_json::from_str(&backup.json).map_err(|e| format!("invalid backup: {}", e))?;
 
     // Put the sounds back before the settings land, so an alarm restored now
     // already has its file. A failure here is reported but must not block the
     // settings: losing the audio is better than refusing the whole import.
-    if !sounds.is_empty() {
+    if !backup.sounds.is_empty() {
         let dir = storage_dir(&app).join("alarm-sounds");
-        if let Err(error) = restore_backup_sounds(&dir, &sounds) {
+        if let Err(error) = restore_backup_sounds(&dir, &backup.sounds) {
             warn!("Backup: sounds not restored: {}", error);
         }
         // The stored path is absolute and came from another machine: repoint it
@@ -1173,18 +1271,18 @@ async fn import_backup(
 /// The stored `customPath` is absolute, so it cannot survive a machine change.
 /// The imported settings keep pointing at the old path unless it is rewritten,
 /// which is why every alarm is repointed at the copy this function just wrote.
-fn restore_backup_sounds(dir: &Path, sounds: &[(String, Vec<u8>)]) -> Result<usize, String> {
+fn restore_backup_sounds(dir: &Path, sounds: &[(String, PathBuf)]) -> Result<usize, String> {
     fs::create_dir_all(dir).map_err(|e| format!("create {}: {}", dir.display(), e))?;
     let mut written = 0usize;
-    for (name, bytes) in sounds {
+    for (name, source) in sounds {
         // The name comes from the archive, so keep it to a plain file name.
         let safe = Path::new(name)
             .file_name()
             .and_then(|n| n.to_str())
-            .filter(|n| !n.is_empty())
+            .filter(|n| !n.is_empty() && *n != "." && *n != "..")
             .ok_or_else(|| format!("unsafe sound name in backup: {}", name))?;
         let target = dir.join(safe);
-        fs::write(&target, bytes).map_err(|e| format!("write {}: {}", target.display(), e))?;
+        fs::copy(source, &target).map_err(|e| format!("write {}: {}", target.display(), e))?;
         written += 1;
     }
     info!(
@@ -1398,15 +1496,15 @@ async fn restore_auto_backup(app: AppHandle, name: String) -> Result<AppSettings
     }
     let path = auto_backup_dir(&app).join(&name);
 
-    let (content, sounds) = read_backup_file(&path)?;
+    let backup = read_backup_file(&path)?;
     let mut imported: AppSettings =
-        serde_json::from_str(&content).map_err(|e| format!("invalid backup: {}", e))?;
+        serde_json::from_str(&backup.json).map_err(|e| format!("invalid backup: {}", e))?;
 
     // Same order as the manual import: files on disk first, then repoint the
     // alarms at them.
-    if !sounds.is_empty() {
+    if !backup.sounds.is_empty() {
         let dir = storage_dir(&app).join("alarm-sounds");
-        if let Err(error) = restore_backup_sounds(&dir, &sounds) {
+        if let Err(error) = restore_backup_sounds(&dir, &backup.sounds) {
             warn!("Auto backup: sounds not restored: {}", error);
         }
         relink_restored_sounds(&app, &mut imported);
@@ -1425,11 +1523,11 @@ async fn restore_auto_backup(app: AppHandle, name: String) -> Result<AppSettings
 /// Pick a custom destination folder for the automatic backups.
 #[tauri::command]
 async fn pick_auto_backup_dir(window: WebviewWindow) -> Result<Option<String>, String> {
-    let (tx, rx) = std::sync::mpsc::channel();
+    let (tx, rx) = tokio::sync::oneshot::channel();
     window.dialog().file().pick_folder(move |path| {
         let _ = tx.send(path);
     });
-    let picked = rx.recv().map_err(|_| "dialog cancelled".to_string())?;
+    let picked = rx.await.map_err(|_| "dialog cancelled".to_string())?;
     Ok(picked.and_then(|p| p.as_path().map(|p| p.to_string_lossy().to_string())))
 }
 
@@ -1567,7 +1665,11 @@ fn spawn_float_window_with_slot(
         "cal" | "calendar" => "cal",
         "analog" => "analog",
         "relax" => "relax",
-        _ => "sw",
+        "sw" => "sw",
+        other => {
+            warn!("spawn_float: unknown kind {:?}", other);
+            return None;
+        }
     };
     if kind == "relax" && app.get_webview_window(RELAX_WIDGET_LABEL).is_some() {
         return None;
@@ -1582,14 +1684,23 @@ fn spawn_float_window_with_slot(
     let (seq, label) = if kind == "relax" {
         (1, RELAX_WIDGET_LABEL.to_string())
     } else if let Some(lbl) = target_label {
+        // Saved labels come from a settings file and can be edited by a
+        // restored backup: only one label per supported kind is accepted.
+        let prefix = format!("float-{}-", kind);
+        let suffix = lbl
+            .strip_prefix(&prefix)
+            .filter(|rest| !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()));
+        let Some(suffix) = suffix else {
+            warn!(
+                "spawn_float: rejecting invalid label {:?} for kind {}",
+                lbl, kind
+            );
+            return None;
+        };
         if app.get_webview_window(lbl).is_some() {
             return None;
         }
-        let parsed_seq = lbl
-            .split('-')
-            .next_back()
-            .and_then(|s| s.parse::<u32>().ok())
-            .unwrap_or(1);
+        let parsed_seq = suffix.parse::<u32>().unwrap_or(1);
         (parsed_seq, lbl.to_string())
     } else {
         // Find the first available slot 1, 2, 3...
@@ -2597,8 +2708,16 @@ fn release_auxiliary_window_later(app: &AppHandle, label: &'static str, generati
     });
 }
 
+fn open_window_allowed(name: &str) -> bool {
+    matches!(name, "about" | "main" | "mini") || name.starts_with("float-")
+}
+
 #[tauri::command]
 async fn open_window(app: AppHandle, name: String) -> bool {
+    if !open_window_allowed(&name) {
+        warn!("open_window: rejected label {:?}", name);
+        return false;
+    }
     // The About dialog is repositioned onto the invoking monitor on every
     // show; plain show() would leave it at its stale (primary) position.
     if name == "about" {
@@ -2694,8 +2813,16 @@ fn take_about_update_check() -> bool {
     ABOUT_UPDATE_CHECK.swap(false, Ordering::AcqRel)
 }
 
+fn hide_window_allowed(name: &str) -> bool {
+    matches!(name, "about" | "main" | "mini") || name.starts_with("float-")
+}
+
 #[tauri::command]
 fn hide_window(app: AppHandle, name: String) -> bool {
+    if !hide_window_allowed(&name) {
+        warn!("hide_window: rejected label {:?}", name);
+        return false;
+    }
     if let Some(window) = app.get_webview_window(&name) {
         if name == "about" {
             let _ = window.close();
@@ -4209,10 +4336,16 @@ fn run_clock_check(app: &AppHandle, notify_allowed: bool) -> ClockAccuracy {
 /// 6 hours while auto-check is enabled.
 fn clock_accuracy_loop(app: AppHandle) {
     for _ in 0..10 {
+        if !load_settings(&app).clock_accuracy_enabled {
+            break;
+        }
         std::thread::sleep(std::time::Duration::from_secs(30));
+        let s = load_settings(&app);
+        if !s.clock_accuracy_enabled {
+            break;
+        }
         let check = run_clock_check(&app, true);
         if let Some(drift) = check.drift_ms {
-            let s = load_settings(&app);
             if s.clock_auto_sync
                 && drift.abs() > CLOCK_DRIFT_NOTIFY_MS
                 && is_time_sync_task_registered()
@@ -4312,16 +4445,13 @@ fn system_ui_language() -> String {
 /// seconds) and returns the persisted status.
 #[tauri::command]
 async fn check_clock_accuracy(app: AppHandle) -> ClockAccuracy {
-    let (tx, rx) = std::sync::mpsc::channel();
-    let app_for_thread = app.clone();
-    std::thread::spawn(move || {
-        let _ = tx.send(run_clock_check(&app_for_thread, true));
-    });
-    rx.recv().unwrap_or_else(|_| ClockAccuracy {
-        drift_ms: None,
-        checked_at: None,
-        source: Some("unreachable".to_string()),
-    })
+    tauri::async_runtime::spawn_blocking(move || run_clock_check(&app, true))
+        .await
+        .unwrap_or_else(|_| ClockAccuracy {
+            drift_ms: None,
+            checked_at: None,
+            source: Some("unreachable".to_string()),
+        })
 }
 
 const TIME_SYNC_TASK_NAME: &str = "CyberClockTimeSync";
@@ -4410,16 +4540,43 @@ fn get_time_sync_task_status() -> bool {
     is_time_sync_task_registered()
 }
 
+/// PowerShell `-EncodedCommand` expects the command in UTF-16LE, base64.
+#[cfg(target_os = "windows")]
+fn encode_powershell_command(script: &str) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let bytes: Vec<u8> = script
+        .encode_utf16()
+        .flat_map(|unit| unit.to_le_bytes())
+        .collect();
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let b0 = chunk[0] as u32;
+        let b1 = chunk.get(1).copied().unwrap_or(0) as u32;
+        let b2 = chunk.get(2).copied().unwrap_or(0) as u32;
+        let n = (b0 << 16) | (b1 << 8) | b2;
+        out.push(TABLE[((n >> 18) & 0x3f) as usize] as char);
+        out.push(TABLE[((n >> 12) & 0x3f) as usize] as char);
+        out.push(if chunk.len() > 1 {
+            TABLE[((n >> 6) & 0x3f) as usize] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            TABLE[(n & 0x3f) as usize] as char
+        } else {
+            '='
+        });
+    }
+    out
+}
+
 #[tauri::command]
 async fn setup_time_sync_task() -> Result<bool, String> {
-    let (tx, rx) = std::sync::mpsc::channel();
-    std::thread::spawn(move || {
+    tauri::async_runtime::spawn_blocking(|| {
         #[cfg(target_os = "windows")]
         {
             use std::os::windows::process::CommandExt;
             use std::process::Command;
-            let temp_dir = std::env::temp_dir();
-            let ps1_path = temp_dir.join("cc_setup_time_sync.ps1");
             let ps_script = format!(
                 r#"$tn = '{0}'
 $cmd = 'cmd.exe /c net start w32time & w32tm /resync /force'
@@ -4437,10 +4594,12 @@ try {{
 "#,
                 TIME_SYNC_TASK_NAME
             );
-            let _ = std::fs::write(&ps1_path, ps_script);
+            // Passed inline through -EncodedCommand: no predictable temp file
+            // is ever written to disk before the elevated launch.
+            let encoded = encode_powershell_command(&ps_script);
             let launcher = format!(
-                "Start-Process powershell.exe -ArgumentList '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"{}\"' -Verb RunAs -WindowStyle Hidden -Wait",
-                ps1_path.to_string_lossy()
+                "Start-Process powershell.exe -ArgumentList '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand {}' -Verb RunAs -WindowStyle Hidden -Wait",
+                encoded
             );
             let _ = Command::new("powershell.exe")
                 .args([
@@ -4453,24 +4612,22 @@ try {{
                 ])
                 .creation_flags(0x0800_0000)
                 .status();
-            let _ = std::fs::remove_file(&ps1_path);
 
             std::thread::sleep(std::time::Duration::from_millis(500));
-            let _ = tx.send(Ok(is_time_sync_task_registered()));
+            Ok(is_time_sync_task_registered())
         }
         #[cfg(not(target_os = "windows"))]
         {
-            let _ = tx.send(Err("Unsupported operating system".to_string()));
+            Err("Unsupported operating system".to_string())
         }
-    });
-    rx.recv()
-        .unwrap_or_else(|_| Err("task setup thread crashed".to_string()))
+    })
+    .await
+    .unwrap_or_else(|_| Err("task setup thread crashed".to_string()))
 }
 
 #[tauri::command]
 async fn remove_time_sync_task() -> Result<bool, String> {
-    let (tx, rx) = std::sync::mpsc::channel();
-    std::thread::spawn(move || {
+    tauri::async_runtime::spawn_blocking(|| {
         #[cfg(target_os = "windows")]
         {
             use std::os::windows::process::CommandExt;
@@ -4491,25 +4648,21 @@ async fn remove_time_sync_task() -> Result<bool, String> {
                 .creation_flags(0x0800_0000)
                 .output();
 
-            let _ = tx.send(Ok(!is_time_sync_task_registered()));
+            Ok(!is_time_sync_task_registered())
         }
         #[cfg(not(target_os = "windows"))]
         {
-            let _ = tx.send(Err("Unsupported operating system".to_string()));
+            Err("Unsupported operating system".to_string())
         }
-    });
-    rx.recv()
-        .unwrap_or_else(|_| Err("task removal thread crashed".to_string()))
+    })
+    .await
+    .unwrap_or_else(|_| Err("task removal thread crashed".to_string()))
 }
 
 #[tauri::command]
 async fn sync_system_clock(app: AppHandle) -> Result<ClockAccuracy, String> {
-    let (tx, rx) = std::sync::mpsc::channel();
-    let app_for_thread = app.clone();
-    std::thread::spawn(move || {
-        let _ = tx.send(sync_system_clock_internal(&app_for_thread));
-    });
-    rx.recv()
+    tauri::async_runtime::spawn_blocking(move || sync_system_clock_internal(&app))
+        .await
         .unwrap_or_else(|_| Err("sync thread crashed".to_string()))
 }
 
@@ -4876,9 +5029,12 @@ fn register_app_hotkey(app: &AppHandle) {
 /// Replace the global hotkey. Empty input unregisters it. On failure
 /// (invalid combination or taken by another app) the previous hotkey
 /// stays registered and an error is returned.
+static HOTKEY_LOCK: Mutex<()> = Mutex::new(());
+
 #[tauri::command]
 fn set_hotkey(app: AppHandle, hotkey: String) -> Result<String, String> {
     use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+    let _hotkey_guard = lock_or_recover(&HOTKEY_LOCK);
     let Some(normalized) = normalize_hotkey(&hotkey) else {
         return Err("invalid-hotkey".to_string());
     };
@@ -5773,28 +5929,40 @@ fn get_screens(window: WebviewWindow, app: AppHandle) -> Vec<MonitorInfo> {
 
 #[tauri::command]
 fn select_display(app: AppHandle, window: WebviewWindow, id: u32) -> bool {
-    let mut settings = load_settings(&app);
-    settings.preferred_display_id = Some(id);
-    let _ = persist(&app, &settings);
+    let Ok(monitors) = window.available_monitors() else {
+        return false;
+    };
+    let Some(monitor) = monitors.get(id as usize) else {
+        warn!("select_display: rejected stale display id {}", id);
+        return false;
+    };
+
+    if let Err(error) = update_settings(&app, |settings| {
+        settings.preferred_display_id = Some(id);
+        Ok(())
+    }) {
+        warn!(
+            "select_display: could not persist display {}: {}",
+            id, error
+        );
+        return false;
+    }
+    let settings = load_settings(&app);
 
     // Move main window to selected display
     if let Some(main) = app.get_webview_window("main") {
-        if let Ok(monitors) = window.available_monitors() {
-            if let Some(monitor) = monitors.get(id as usize) {
-                // Full mode fills the WORK AREA of the chosen display:
-                // taskbars are respected on every edge.
-                let work_area = monitor.work_area();
-                let size = work_area.size;
-                let position = work_area.position;
-                let _ = main.set_position(tauri::Position::Physical(tauri::PhysicalPosition::new(
-                    position.x, position.y,
-                )));
-                let _ = main.set_size(tauri::Size::Physical(tauri::PhysicalSize::new(
-                    size.width,
-                    size.height,
-                )));
-            }
-        }
+        // Full mode fills the WORK AREA of the chosen display:
+        // taskbars are respected on every edge.
+        let work_area = monitor.work_area();
+        let size = work_area.size;
+        let position = work_area.position;
+        let _ = main.set_position(tauri::Position::Physical(tauri::PhysicalPosition::new(
+            position.x, position.y,
+        )));
+        let _ = main.set_size(tauri::Size::Physical(tauri::PhysicalSize::new(
+            size.width,
+            size.height,
+        )));
     }
 
     // Broadcast update
@@ -5828,6 +5996,7 @@ fn reset_mini_position(app: AppHandle) {
 //  2. The sound keeps working after the user deletes or moves
 //     the original file.
 const AUDIO_EXTENSIONS: &[&str] = &["mp3", "wav", "ogg", "m4a", "flac", "aac"];
+const MAX_ALARM_SOUND_BYTES: u64 = 50 * 1024 * 1024;
 
 fn alarm_sounds_dir(app: &AppHandle) -> Option<std::path::PathBuf> {
     let dir = storage_dir(app).join("alarm-sounds");
@@ -5844,6 +6013,17 @@ fn import_alarm_sound(app: &AppHandle, src: &Path) -> Result<String, String> {
         .unwrap_or_default();
     if !AUDIO_EXTENSIONS.contains(&ext.as_str()) {
         return Err(format!("unsupported audio format: {}", ext));
+    }
+    let metadata = fs::metadata(src).map_err(|e| format!("cannot read sound file: {}", e))?;
+    if !metadata.is_file() {
+        return Err("sound path is not a file".to_string());
+    }
+    if metadata.len() > MAX_ALARM_SOUND_BYTES {
+        return Err(format!(
+            "sound file is too large ({} bytes, limit {})",
+            metadata.len(),
+            MAX_ALARM_SOUND_BYTES
+        ));
     }
 
     // Deterministic name per source file: re-importing the same
@@ -5886,7 +6066,7 @@ async fn open_file_dialog(
             .collect();
     }
     let filter_refs: Vec<&str> = filters.iter().map(String::as_str).collect();
-    let (tx, rx) = std::sync::mpsc::channel();
+    let (tx, rx) = tokio::sync::oneshot::channel();
     window
         .dialog()
         .file()
@@ -5895,7 +6075,7 @@ async fn open_file_dialog(
             let _ = tx.send(file_path);
         });
 
-    let picked = rx.recv().ok().flatten()?;
+    let picked = rx.await.ok().flatten()?;
     let path = picked.as_path()?.to_path_buf();
 
     match import_alarm_sound(&app, &path) {
@@ -7352,7 +7532,9 @@ pub fn run() {
                 info!("debug: WebView2 test browser arguments {:?}", value);
             }
             // Setup tray icon
-            setup_tray(app.handle())?;
+            if let Err(error) = setup_tray(app.handle()) {
+                warn!("tray: setup failed, continuing without tray icon: {}", error);
+            }
 
             // The mini window is non-resizable (tauri.conf.json). However,
             // moving between monitors with different DPI can still cause
@@ -7711,11 +7893,11 @@ mod backup_file_tests {
         let archive = dir.join("backup.zip");
         write_backup_zip(&archive, &json, &sounds, &names).unwrap();
 
-        let (read_json, read_sounds) = read_backup_file(&archive).unwrap();
-        assert_eq!(read_json, json);
-        assert_eq!(read_sounds.len(), 1);
-        assert_eq!(read_sounds[0].0, "beep.mp3");
-        assert_eq!(read_sounds[0].1, b"fake-mp3-bytes");
+        let backup = read_backup_file(&archive).unwrap();
+        assert_eq!(backup.json, json);
+        assert_eq!(backup.sounds.len(), 1);
+        assert_eq!(backup.sounds[0].0, "beep.mp3");
+        assert_eq!(fs::read(&backup.sounds[0].1).unwrap(), b"fake-mp3-bytes");
 
         let _ = fs::remove_dir_all(&dir);
     }
@@ -7729,9 +7911,9 @@ mod backup_file_tests {
         let json = serde_json::to_string_pretty(&settings).unwrap();
         fs::write(&file, &json).unwrap();
 
-        let (read_json, read_sounds) = read_backup_file(&file).unwrap();
-        assert_eq!(read_json, json);
-        assert!(read_sounds.is_empty());
+        let backup = read_backup_file(&file).unwrap();
+        assert_eq!(backup.json, json);
+        assert!(backup.sounds.is_empty());
 
         let _ = fs::remove_dir_all(&dir);
     }
@@ -7754,7 +7936,9 @@ mod backup_file_tests {
     fn restoring_sounds_writes_them_and_relinks_the_alarm() {
         let dir = temp_dir("relink");
         let sounds = dir.join("alarm-sounds");
-        let payload = vec![("beep.mp3".to_string(), b"bytes".to_vec())];
+        let source = dir.join("beep-source.mp3");
+        fs::write(&source, b"bytes").unwrap();
+        let payload = vec![("beep.mp3".to_string(), source)];
 
         let written = restore_backup_sounds(&sounds, &payload).unwrap();
         assert_eq!(written, 1);
@@ -7808,7 +7992,9 @@ mod backup_file_tests {
         // file name instead of being joined as-is.
         let dir = temp_dir("traversal");
         let sounds = dir.join("alarm-sounds");
-        let payload = vec![("../escaped.mp3".to_string(), b"x".to_vec())];
+        let source = dir.join("payload.mp3");
+        fs::write(&source, b"x").unwrap();
+        let payload = vec![("../escaped.mp3".to_string(), source)];
         restore_backup_sounds(&sounds, &payload).unwrap();
 
         assert!(sounds.join("escaped.mp3").is_file());

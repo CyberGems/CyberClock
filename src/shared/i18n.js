@@ -75,17 +75,13 @@
         // Counted key: prefer the family form for this language.
         let value;
         if (typeof vars.count === "number") {
-            const hasFamily = catalog[`${key}_other`] !== undefined || catalog[`${key}_one`] !== undefined;
-            if (hasFamily) {
-                value = selectPlural(
-                    {
-                        one: catalog[`${key}_one`],
-                        many: catalog[`${key}_many`],
-                        other: catalog[`${key}_other`]
-                    },
-                    vars.count,
-                    lang
-                );
+            const family = {};
+            for (const category of ["zero", "one", "two", "few", "many", "other"]) {
+                const form = catalog[`${key}_${category}`];
+                if (form !== undefined) family[category] = form;
+            }
+            if (Object.keys(family).length > 0) {
+                value = selectPlural(family, vars.count, lang);
             }
         }
 
@@ -98,10 +94,14 @@
             return value;
         }
 
-        // String interpolation of {variable}
+        // String interpolation of {variable}. A function replacer keeps `$&`,
+        // `$'` and similar sequences in the value literal.
         if (typeof value === "string") {
             Object.keys(vars).forEach(vKey => {
-                value = value.replace(new RegExp(`{${vKey}}`, 'g'), vars[vKey]);
+                value = value.replace(
+                    new RegExp(`{${vKey}}`, "g"),
+                    () => String(vars[vKey] ?? "")
+                );
             });
         }
         return value;
