@@ -3171,35 +3171,39 @@
         display: none;
     }
     #shell:not(.float-shell)[data-layout] > .controls {
-        flex-direction: row;
-        gap: 0;
+        display: contents;
+    }
+    /* Keep hit targets stationary while the icons slide outward. */
+    #shell #btn-more {
+        order: -1;
+        --slide-from: 10px;
+    }
+    #shell #btn-full {
+        --slide-from: -10px;
+    }
+    #shell[data-layout] .ctl-btn {
+        opacity: 0;
+        transition: opacity 160ms ease, background-color 200ms ease, color 200ms ease;
     }
     #shell:not(.float-shell)[data-layout] > .controls > .ctl-btn .ctl-ico {
         filter: none;
         transform: none;
-    }
-    #shell:not(.float-shell)[data-layout] #btn-full .ctl-ico,
-    #shell:not(.float-shell)[data-layout] #btn-more .ctl-ico {
         width: 14px;
         height: 14px;
+        translate: var(--slide-from) 0;
+        transition: translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
     }
-
-    /* ── Mini controls: More is the persistent anchor; Full mode reveals ──
-       On hover with a soft fade and a short slide, so the bar stays calm
-       until the user reaches for it. The Full slot is reserved (the button
-       keeps its box) so revealing it never shifts the bar width. */
-    #shell:not(.float-shell) #btn-full {
-        opacity: 0;
-        transform: translateX(5px);
-        transition: opacity 0.22s ease,
-                    transform 0.22s cubic-bezier(0.34, 1.45, 0.64, 1),
-                    background-color 0.2s ease,
-                    color 0.2s ease;
-    }
-    #shell:not(.float-shell):hover #btn-full,
-    #shell:not(.float-shell) #btn-full:focus-visible {
+    #shell:is(:hover, :has(.ctl-btn:focus-visible)) .ctl-btn {
         opacity: 1;
-        transform: translateX(0);
+    }
+    #shell[data-layout]:is(:hover, :has(.ctl-btn:focus-visible)) .controls .ctl-btn .ctl-ico {
+        translate: 0 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        #shell[data-layout] .ctl-btn,
+        #shell:not(.float-shell)[data-layout] > .controls > .ctl-btn .ctl-ico {
+            transition: none;
+        }
     }
     .mini-shell[data-layout="inline"][data-design],
     .mini-shell[data-layout="stacked"][data-design] {
