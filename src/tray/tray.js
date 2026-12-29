@@ -73,6 +73,8 @@
         if (verEl && state.version) {
             verEl.textContent = "v" + state.version;
         }
+        const devEl = document.getElementById("app-dev");
+        if (devEl) devEl.hidden = !state.dev;
 
         // Status is information. The two mode rows stay visible, and
         // the marked one is the mode the clock is actually in.
@@ -246,6 +248,8 @@
             const verEl = document.getElementById("app-ver");
             if (verEl) verEl.textContent = "v" + appVersion;
         }
+        const devEl = document.getElementById("app-dev");
+        if (devEl) devEl.hidden = !state.dev;
 
         const updateBtn = document.getElementById("tray-update-btn");
         if (updateBtn) {
