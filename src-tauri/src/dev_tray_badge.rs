@@ -41,8 +41,8 @@ pub fn apply(image: tauri::image::Image<'_>) -> tauri::image::Image<'static> {
             } else {
                 let inv = 255 - a;
                 for c in 0..3 {
-                    rgba[i + c] =
-                        ((color[c] as u16 * a as u16 + rgba[i + c] as u16 * inv as u16) / 255) as u8;
+                    rgba[i + c] = ((color[c] as u16 * a as u16 + rgba[i + c] as u16 * inv as u16)
+                        / 255) as u8;
                 }
                 rgba[i + 3] = rgba[i + 3].max(a);
             }
