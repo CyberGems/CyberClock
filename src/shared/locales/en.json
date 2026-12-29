@@ -110,6 +110,8 @@
     "mini.action.aot": "Always on Top",
     "mini.action.aotActive": "Always on Top: ON",
     "mini.action.full": "Full mode",
+    "mini.tooltip.more": "More",
+    "mini.action.menu": "Menu",
     "mini.tip.todaysNote": "Today's note",
     "mini.tip.upcoming": "upcoming",
     "mini.tip.noNotes": "No notes for today",

@@ -3178,9 +3178,28 @@
         filter: none;
         transform: none;
     }
-    #shell:not(.float-shell)[data-layout] #btn-full .ctl-ico {
+    #shell:not(.float-shell)[data-layout] #btn-full .ctl-ico,
+    #shell:not(.float-shell)[data-layout] #btn-more .ctl-ico {
         width: 14px;
         height: 14px;
+    }
+
+    /* ── Mini controls: More is the persistent anchor; Full mode reveals ──
+       On hover with a soft fade and a short slide, so the bar stays calm
+       until the user reaches for it. The Full slot is reserved (the button
+       keeps its box) so revealing it never shifts the bar width. */
+    #shell:not(.float-shell) #btn-full {
+        opacity: 0;
+        transform: translateX(5px);
+        transition: opacity 0.22s ease,
+                    transform 0.22s cubic-bezier(0.34, 1.45, 0.64, 1),
+                    background-color 0.2s ease,
+                    color 0.2s ease;
+    }
+    #shell:not(.float-shell):hover #btn-full,
+    #shell:not(.float-shell) #btn-full:focus-visible {
+        opacity: 1;
+        transform: translateX(0);
     }
     .mini-shell[data-layout="inline"][data-design],
     .mini-shell[data-layout="stacked"][data-design] {
