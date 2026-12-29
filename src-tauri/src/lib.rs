@@ -1,3 +1,4 @@
+mod dev_tray_badge;
 mod github_star;
 mod github_star_cli;
 use chrono::{Datelike, TimeZone};
@@ -6572,6 +6573,7 @@ pub struct CtpWindowState {
 #[derive(Clone, serde::Serialize)]
 pub struct TrayMenuState {
     pub version: String,
+    pub dev: bool,
     pub is_visible: bool,
     pub window_state: String,
     pub window_mode: String,
@@ -6900,6 +6902,7 @@ pub fn collect_tray_menu_state(app: &AppHandle) -> TrayMenuState {
 
     TrayMenuState {
         version: app.package_info().version.to_string(),
+        dev: cfg!(debug_assertions),
         is_visible,
         window_state,
         window_mode: settings.window_mode.clone(),
@@ -7318,6 +7321,8 @@ fn setup_tray(app: &AppHandle) -> Result<(), tauri::Error> {
             std::io::ErrorKind::NotFound,
             "default window icon missing",
         )))?;
+    #[cfg(debug_assertions)]
+    let default_icon = dev_tray_badge::apply(default_icon);
     let settings = load_settings(app);
     let tooltip = format_tray_tooltip(
         (!settings.hotkey_toggle.is_empty()).then_some(settings.hotkey_toggle.as_str()),

@@ -226,6 +226,23 @@
         transition: color 0.15s;
     }
 
+    .tray-header .app-dev {
+        margin-left: 6px;
+        padding: 1px 5px;
+        border: 1px solid rgba(255, 183, 77, 0.4);
+        border-radius: 4px;
+        color: #ffb74d;
+        font-size: calc(11px * var(--ui-scale, 1));
+        font-weight: 600;
+        line-height: 1.2;
+        pointer-events: none;
+    }
+
+    :root[data-theme="light"] .tray-header .app-dev {
+        color: #b45309;
+        border-color: rgba(180, 83, 9, 0.35);
+    }
+
     /* The update notice button. It sits in the header, so it keeps the header's row
        metrics (30px tall, 10px radius from .tray-item) and never grows a label: the
        version lives in the tooltip. Its glyph inherits the tray row hover zoom, which
