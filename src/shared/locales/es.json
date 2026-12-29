@@ -110,6 +110,8 @@
     "mini.action.aot": "Siempre visible",
     "mini.action.aotActive": "Siempre visible: SÍ",
     "mini.action.full": "Modo completo",
+    "mini.tooltip.more": "Más",
+    "mini.action.menu": "Menú",
     "mini.tip.todaysNote": "Nota de hoy",
     "mini.tip.upcoming": "próximos",
     "mini.tip.noNotes": "Sin notas para hoy",

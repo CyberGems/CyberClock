@@ -110,6 +110,8 @@
     "mini.action.aot": "Toujours au premier plan",
     "mini.action.aotActive": "Toujours au premier plan : OUI",
     "mini.action.full": "Mode complet",
+    "mini.tooltip.more": "Plus",
+    "mini.action.menu": "Menu",
     "mini.tip.todaysNote": "Note du jour",
     "mini.tip.upcoming": "à venir",
     "mini.tip.noNotes": "Aucune note pour aujourd'hui",
