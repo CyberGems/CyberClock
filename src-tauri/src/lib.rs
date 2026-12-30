@@ -2081,37 +2081,61 @@ fn move_window(window: WebviewWindow, x: i32, y: i32) {
     clamp_window_to_monitors(&window);
 }
 
-// Keep the WebView stationary during Mini hover. The region removes the
-// hidden button slots from both painting and native pointer hit testing.
+// Do not shape Mini with SetWindowRgn. WebView2 and the compositor must
+// keep the same transparent surface when a menu or a skin changes focus.
 #[cfg(windows)]
-static MINI_INSET: AtomicU32 = AtomicU32::new(0);
+static MINI_MARGIN_PASS: AtomicBool = AtomicBool::new(false);
 
 #[cfg(windows)]
-fn apply_mini_inset(window: &WebviewWindow) {
-    use windows_sys::Win32::Graphics::Gdi::{CreateRectRgn, DeleteObject, SetWindowRgn};
-
-    let (Ok(hwnd), Ok(size), Ok(scale)) =
-        (window.hwnd(), window.inner_size(), window.scale_factor())
-    else {
-        return;
+fn cursor_in_mini_margin(window: &WebviewWindow, inset: f64) -> bool {
+    let (Ok(pointer), Ok(origin), Ok(size), Ok(scale)) = (
+        window.cursor_position(),
+        window.inner_position(),
+        window.inner_size(),
+        window.scale_factor(),
+    ) else {
+        return false;
     };
-    // Keep the region edge in transparent pixels. At fractional DPI the
-    // compositor can otherwise paint a bright seam when focus changes.
-    let inset = ((MINI_INSET.load(Ordering::Relaxed) as f64 * scale).floor() as i32 - 2).max(0);
-    // Only transparent slots change. A synchronous GDI repaint can leave
-    // stale pixels at the edges while WebView2 is switching skins.
-    let width = size.width as i32;
-    unsafe {
-        if inset == 0 || width <= inset * 2 {
-            SetWindowRgn(hwnd.0, std::ptr::null_mut(), 0);
-            return;
-        }
-        let region = CreateRectRgn(inset, 0, width - inset, size.height as i32);
-        // Windows owns the region only after a successful call.
-        if !region.is_null() && SetWindowRgn(hwnd.0, region, 0) == 0 {
-            DeleteObject(region);
-        }
+    let x = pointer.x - f64::from(origin.x);
+    let y = pointer.y - f64::from(origin.y);
+    let width = f64::from(size.width);
+    let slot = (inset * scale).floor();
+    (0.0..width).contains(&x)
+        && (0.0..f64::from(size.height)).contains(&y)
+        && (x < slot || x >= width - slot)
+}
+
+#[tauri::command]
+async fn pass_mini_margin(window: WebviewWindow, inset: f64) -> Result<(), String> {
+    if window.label() != "mini" || !(0.0..=112.0).contains(&inset) {
+        return Ok(());
     }
+    #[cfg(windows)]
+    {
+        // Only poll while the pointer is over a hidden control. WebView2
+        // stops sending pointer events as soon as click-through is enabled.
+        if !cursor_in_mini_margin(&window, inset) || MINI_MARGIN_PASS.swap(true, Ordering::AcqRel) {
+            return Ok(());
+        }
+        tauri::async_runtime::spawn_blocking(move || {
+            let result = window.set_ignore_cursor_events(true);
+            if result.is_ok() {
+                while window.is_visible().unwrap_or(false) && cursor_in_mini_margin(&window, inset)
+                {
+                    std::thread::sleep(std::time::Duration::from_millis(16));
+                }
+            }
+            MINI_MARGIN_PASS.store(false, Ordering::Release);
+            if lock_or_recover(&MINI_PREVIEW).is_none() {
+                reapply_click_through(window.app_handle(), &window);
+            }
+            result.map_err(|err| err.to_string())
+        })
+        .await
+        .map_err(|err| err.to_string())?
+    }
+    #[cfg(not(windows))]
+    Ok(())
 }
 
 // WebView2 can lose mouse capture on activation. Track the physical button
@@ -2169,18 +2193,6 @@ async fn drag_mini(window: WebviewWindow) -> Result<(), String> {
     })
     .await
     .map_err(|err| err.to_string())?
-}
-
-#[tauri::command]
-fn set_mini_inset(window: WebviewWindow, inset: f64) {
-    if window.label() != "mini" || !(0.0..=112.0).contains(&inset) {
-        return;
-    }
-    #[cfg(windows)]
-    {
-        MINI_INSET.store(inset.round() as u32, Ordering::Relaxed);
-        apply_mini_inset(&window);
-    }
 }
 
 #[tauri::command]
@@ -7692,8 +7704,6 @@ pub fn run() {
                     }
                     WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } => {
                         restore_target_size(&mini_for_resize);
-                        #[cfg(windows)]
-                        apply_mini_inset(&mini_for_resize);
                         // While the settings peek is docked, follow
                         // resizes (zoom changes) so the mini never
                         // spills past the work area edge.
@@ -7804,7 +7814,7 @@ pub fn run() {
             get_window_position,
             move_window,
             set_window_size,
-            set_mini_inset,
+            pass_mini_margin,
             drag_mini,
             toggle_always_on_top,
             open_window,
