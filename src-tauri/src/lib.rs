@@ -2081,6 +2081,47 @@ fn move_window(window: WebviewWindow, x: i32, y: i32) {
     clamp_window_to_monitors(&window);
 }
 
+// Keep the WebView stationary during Mini hover. The region removes the
+// hidden button slots from both painting and native pointer hit testing.
+#[cfg(windows)]
+static MINI_INSET: AtomicU32 = AtomicU32::new(0);
+
+#[cfg(windows)]
+fn apply_mini_inset(window: &WebviewWindow) {
+    use windows_sys::Win32::Graphics::Gdi::{CreateRectRgn, DeleteObject, SetWindowRgn};
+
+    let (Ok(hwnd), Ok(size), Ok(scale)) =
+        (window.hwnd(), window.inner_size(), window.scale_factor())
+    else {
+        return;
+    };
+    let inset = (MINI_INSET.load(Ordering::Relaxed) as f64 * scale).round() as i32;
+    let width = size.width as i32;
+    unsafe {
+        if inset == 0 || width <= inset * 2 {
+            SetWindowRgn(hwnd.0, std::ptr::null_mut(), 1);
+            return;
+        }
+        let region = CreateRectRgn(inset, 0, width - inset, size.height as i32);
+        // Windows owns the region only after a successful call.
+        if !region.is_null() && SetWindowRgn(hwnd.0, region, 1) == 0 {
+            DeleteObject(region);
+        }
+    }
+}
+
+#[tauri::command]
+fn set_mini_inset(window: WebviewWindow, inset: f64) {
+    if window.label() != "mini" || !(0.0..=112.0).contains(&inset) {
+        return;
+    }
+    #[cfg(windows)]
+    {
+        MINI_INSET.store(inset.round() as u32, Ordering::Relaxed);
+        apply_mini_inset(&window);
+    }
+}
+
 #[tauri::command]
 fn set_window_size(
     window: WebviewWindow,
@@ -7562,6 +7603,8 @@ pub fn run() {
                     }
                     WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } => {
                         restore_target_size(&mini_for_resize);
+                        #[cfg(windows)]
+                        apply_mini_inset(&mini_for_resize);
                         // While the settings peek is docked, follow
                         // resizes (zoom changes) so the mini never
                         // spills past the work area edge.
@@ -7672,6 +7715,7 @@ pub fn run() {
             get_window_position,
             move_window,
             set_window_size,
+            set_mini_inset,
             toggle_always_on_top,
             open_window,
             take_about_update_check,
