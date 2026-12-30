@@ -215,11 +215,6 @@
 
     function syncWindowSize(force = false, recenter = false) {
         const target = getCurrentTargetSize();
-        // Preserve the clock center throughout the two control transitions.
-        if (lastAppliedWidth && target.width !== lastAppliedWidth &&
-            target.height === lastAppliedHeight) {
-            recenter = true;
-        }
         const widthDelta = Math.abs(target.width - lastAppliedWidth);
         const heightDelta = Math.abs(target.height - lastAppliedHeight);
         if (force || recenter || widthDelta > 1 || heightDelta > 1) {
@@ -644,7 +639,43 @@
         }
     });
 
+    // Resize the native window only at the outer endpoints. The centered
+    // shell reveals its edges locally, without rounding every frame to pixels.
+    let reveal;
+    let opening = false;
+    function revealControls(open) {
+        if (reveal && reveal.playState === "running") {
+            if (opening !== open) reveal.reverse();
+            opening = open;
+            return;
+        }
+        if (shellEl.classList.contains("controls-open") === open) return;
+        if (open) {
+            shellEl.classList.add("controls-open");
+            syncWindowSize(true, true);
+        }
+        opening = open;
+        const radius = getComputedStyle(shellEl).borderRadius;
+        const instant = document.body.classList.contains("no-animations") ||
+            matchMedia("(prefers-reduced-motion: reduce)").matches;
+        reveal = shellEl.animate([
+            { clipPath: `inset(0 28px round ${radius})` },
+            { clipPath: `inset(0 0 round ${radius})` }
+        ], { duration: instant ? 1 : 200, easing: "ease-in-out", direction: open ? "normal" : "reverse" });
+        reveal.onfinish = () => {
+            if (!opening) {
+                shellEl.classList.remove("controls-open");
+                syncWindowSize(true, true);
+            }
+        };
+    }
+
+    shellEl.addEventListener("focusin", () => revealControls(true));
+    shellEl.addEventListener("focusout", () => requestAnimationFrame(() => {
+        if (!shellEl.matches(":hover, :has(.ctl-btn:focus-visible)")) revealControls(false);
+    }));
     shellEl.addEventListener("mouseenter", () => {
+        revealControls(true);
         miniHovered = true;
         syncMiniMotion();
     });
@@ -652,6 +683,7 @@
     shellEl.addEventListener("mouseleave", (e) => {
         miniHovered = false;
         syncMiniMotion();
+        if (!shellEl.matches(":has(.ctl-btn:focus-visible)")) revealControls(false);
         onClockAreaLeave(e);
     });
 
@@ -830,31 +862,20 @@
     // ═══════════════════════════════════════════════════════
     // ACTION TICKER (Inline Button Tooltips)
     // ═══════════════════════════════════════════════════════
-    const tickerIco = document.getElementById("ticker-ico");
     const tickerText = document.getElementById("ticker-text");
-    let tickerTimer = null;
-    const fullIcoSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>`;
 
-    function showActionTicker(actionKey, iconHtml) {
+    function showActionTicker(actionKey) {
         if (cfg.showWidgetHints === false) return;
         if (!shellEl || !tickerText) return;
         tickerText.textContent = window.ccI18n ? window.ccI18n.t(actionKey) : actionKey;
-        if (tickerIco) tickerIco.innerHTML = iconHtml || "";
         shellEl.classList.add("has-action-ticker");
-
-        clearTimeout(tickerTimer);
-        tickerTimer = setTimeout(() => {
-            hideActionTicker();
-        }, 1100);
     }
 
     function hideActionTicker() {
-        clearTimeout(tickerTimer);
         if (!shellEl) return;
         shellEl.classList.remove("has-action-ticker");
     }
 
-    const dayIcoSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`;
 
     function showDayProgressTicker() {
         if (cfg.showWidgetHints === false || cfg.miniDayProgress !== true) return;
@@ -863,10 +884,7 @@
         tickerText.textContent = window.ccI18n
             ? window.ccI18n.t("mini.dayProgress.tip", { pct })
             : pct + "%";
-        if (tickerIco) tickerIco.innerHTML = dayIcoSvg;
         shellEl.classList.add("has-action-ticker");
-        clearTimeout(tickerTimer);
-        tickerTimer = null;
     }
 
 
@@ -879,7 +897,7 @@
     if (btnFull) {
         btnFull.addEventListener("click", () => window.cc.goFull());
         btnFull.addEventListener("mouseenter", () => {
-            showActionTicker("mini.action.full", fullIcoSvg);
+            showActionTicker("mini.action.full");
         });
         btnFull.addEventListener("mouseleave", hideActionTicker);
     }
@@ -888,7 +906,6 @@
     // the shared mini context menu (the one right click already uses), anchored
     // under the button, and toggles closed on a second click.
     const btnMore = document.getElementById("btn-more");
-    const moreIcoSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>`;
 
     if (btnMore) {
         btnMore.addEventListener("pointerdown", () => armMenuToggle());
@@ -902,7 +919,7 @@
             );
         });
         btnMore.addEventListener("mouseenter", () => {
-            showActionTicker("mini.action.menu", moreIcoSvg);
+            showActionTicker("mini.action.menu");
         });
         btnMore.addEventListener("mouseleave", hideActionTicker);
     }
