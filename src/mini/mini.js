@@ -641,7 +641,7 @@
     // Keep the native surface intact. At rest, only the visible skin can
     // open the controls. The empty strips pass clicks to the desktop.
     function revealControls(open) {
-        shellEl.classList.toggle("controls-open", open);
+        shellEl.classList.toggle("controls-open", open || popupMenuOpen);
     }
 
     shellEl.addEventListener("focusin", () => revealControls(true));
@@ -909,6 +909,16 @@
     // ═══════════════════════════════════════════════════════
     const shell = document.getElementById("shell");
     let popupMenuOpen = false;
+
+    function setPopupMenuOpen(open) {
+        popupMenuOpen = open;
+        if (btnMore) {
+            btnMore.classList.toggle("menu-open", open);
+            btnMore.setAttribute("aria-expanded", String(open));
+        }
+        revealControls(open || miniHovered || shellEl.matches(":has(.ctl-btn:focus-visible)"));
+    }
+
     let blockMenuOpen = false;
     let ignoreNextMenuClosed = false;
     let menuPointerAt = 0;
@@ -916,7 +926,7 @@
 
     if (window.cc && window.cc.onMenuClosed) {
         window.cc.onMenuClosed(() => {
-            popupMenuOpen = false;
+            setPopupMenuOpen(false);
             menuClosedAt = Date.now();
             if (ignoreNextMenuClosed) {
                 ignoreNextMenuClosed = false;
@@ -943,46 +953,23 @@
         }
         if (blockMenuOpen) {
             blockMenuOpen = false;
-            popupMenuOpen = false;
+            setPopupMenuOpen(false);
             ignoreNextMenuClosed = true;
             setTimeout(() => { ignoreNextMenuClosed = false; }, 450);
             if (window.cc.closeMenuPopup) window.cc.closeMenuPopup().catch(() => {});
             return;
         }
         if (!window.cc.openMiniContextMenu) return;
+        // Pin the controls before the popup takes focus, including a cold open.
+        setPopupMenuOpen(true);
         const opened = await window.cc.openMiniContextMenu(point);
-        popupMenuOpen = opened !== false;
+        if (opened === false) setPopupMenuOpen(false);
         blockMenuOpen = false;
-        if (popupMenuOpen && window.cc.hideMiniTip) {
-            window.cc.hideMiniTip().catch(() => {});
-        }
         if (!popupMenuOpen) menuClosedAt = Date.now();
     }
 
     function openContextMenuAt(clientX, clientY, screenX, screenY) {
-        clearTimeout(tipTimer);
-        tipTimer = null;
-        clearTimeout(tipHideTimer);
-        tipHideTimer = null;
-        isTipVisible = false;
-        if (window.cc && window.cc.hideMiniTip) {
-            window.cc.hideMiniTip().catch(() => {});
-        }
-        const fallbackX = typeof screenX === "number" ? screenX : (window.screenX || 0) + clientX;
-        const fallbackY = typeof screenY === "number" ? screenY : (window.screenY || 0) + clientY;
-        const point = (winPos) => ({
-            x: clientX,
-            y: clientY,
-            screenX: (winPos ? winPos[0] : 0) + clientX,
-            screenY: (winPos ? winPos[1] : 0) + clientY,
-        });
-        if (window.cc && window.cc.getWindowPosition) {
-            window.cc.getWindowPosition().then((winPos) => openOrToggleMenu(point(winPos))).catch(() => {
-                openOrToggleMenu({ x: clientX, y: clientY, screenX: fallbackX, screenY: fallbackY });
-            });
-        } else {
-            openOrToggleMenu({ x: clientX, y: clientY, screenX: fallbackX, screenY: fallbackY });
-        }
+        openOrToggleMenu({ x: clientX, y: clientY, screenX, screenY });
     }
 
     shell.addEventListener("contextmenu", (e) => {

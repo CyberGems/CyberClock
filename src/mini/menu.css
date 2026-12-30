@@ -32,7 +32,7 @@
             0 2px 6px rgba(0, 0, 0, 0.35),
             0 0 1px rgba(255, 255, 255, 0.12),
             inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        animation: ctx-fade-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        animation: ctx-fade-in 80ms ease-out;
     }
     .ctx-menu::-webkit-scrollbar {
         width: 3px;
@@ -44,7 +44,7 @@
     @keyframes ctx-fade-in {
         from {
             opacity: 0;
-            transform: scale(0.95);
+            transform: scale(0.985);
         }
         to {
             opacity: 1;
@@ -260,7 +260,7 @@
         display: flex;
         flex-direction: column;
         padding-bottom: 0px;
-        animation: ctx-fade-in 0.14s ease-out;
+        animation: ctx-fade-in 80ms ease-out;
     }
     .ctx-item {
         padding: 6px 10px;
