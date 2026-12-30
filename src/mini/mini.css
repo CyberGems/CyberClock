@@ -3162,17 +3162,26 @@
     #shell:not(.float-shell)[data-layout] > .controls {
         display: contents;
     }
+    /* Draw the actual skin at each width, including its border and corners.
+       One shared length keeps the face anchored during rapid reversals. */
+    @property --hidden-slot {
+        syntax: "<length>";
+        inherits: true;
+        initial-value: 0px;
+    }
     #shell[data-layout] {
         --control-slot: 28px;
-        clip-path: inset(0 var(--control-slot) round var(--face-radius, 0px));
-        transition: clip-path 200ms ease-in-out, opacity 200ms ease;
+        --hidden-slot: var(--control-slot);
+        overflow: hidden;
+        transform: scale(var(--mini-zoom, 1)) translateX(var(--hidden-slot));
         transform-origin: top left;
+        transition: --hidden-slot 200ms ease-in-out, opacity 200ms ease;
     }
     #shell[data-layout].controls-open {
-        clip-path: inset(0 0 round var(--face-radius, 0px));
+        --hidden-slot: 0px;
     }
     #shell[data-layout] .controls .ctl-btn {
-        width: var(--control-slot);
+        width: calc(var(--control-slot) - var(--hidden-slot));
     }
     /* Grow both sides equally around the clock. */
     #shell #btn-more {

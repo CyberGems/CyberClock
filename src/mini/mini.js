@@ -198,7 +198,9 @@
         // including a date the window is still too narrow to show.
         const borderX = shell.offsetWidth - shell.clientWidth;
         const borderY = shell.offsetHeight - shell.clientHeight;
-        const w = Math.ceil(Math.max(shell.scrollWidth + borderX, rect.width / zoom));
+        // Native bounds include both slots even while the skin is compact.
+        const hidden = parseFloat(getComputedStyle(shell).getPropertyValue("--hidden-slot")) || 0;
+        const w = Math.ceil(Math.max(shell.scrollWidth + borderX, rect.width / zoom) + 2 * hidden);
         const h = Math.ceil(Math.max(shell.scrollHeight + borderY, rect.height / zoom));
         if (w < 40 || h < 20) return { w: 280, h: 36 };
         return { w, h };
@@ -645,7 +647,6 @@
     let regionTimer;
     function updateControlRegion() {
         const style = getComputedStyle(shellEl);
-        shellEl.style.setProperty("--face-radius", style.borderRadius);
         const inset = shellEl.classList.contains("controls-open")
             ? 0 : parseFloat(style.getPropertyValue("--control-slot")) * zoomFactor();
         window.cc?.setMiniInset?.(inset);
