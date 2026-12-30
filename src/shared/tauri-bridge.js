@@ -133,7 +133,7 @@
             await invoke("set_analog_menu_capture", { capture: !!open });
         },
         dragMini: () => invoke("drag_mini"),
-        setMiniInset: (inset) => invoke("set_mini_inset", { inset }),
+        passMiniMargin: (inset) => invoke("pass_mini_margin", { inset }),
         setWindowSize: async (size) => {
             const args = {
                 width: Math.round(size.width),

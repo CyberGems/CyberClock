@@ -312,7 +312,6 @@
             // Zoom changes re-anchor the window to its visual center (see
             // set_window_size); design/collapse swaps keep the top-left anchor.
             syncWindowSize(true, zoomChanged);
-            updateControlRegion();
         }
         setupMiniAutoCycle();
         syncMiniClock();
@@ -639,26 +638,10 @@
         }
     });
 
-    // Keep one canvas throughout the reveal. Windows excludes the transparent
-    // margins from hit testing at rest so clicks reach the desktop underneath.
-    let regionTimer;
-    function updateControlRegion() {
-        const style = getComputedStyle(shellEl);
-        const inset = shellEl.classList.contains("controls-open")
-            ? 0 : parseFloat(style.getPropertyValue("--control-slot")) * zoomFactor();
-        window.cc?.setMiniInset?.(inset);
-    }
-
+    // Keep the native surface intact. At rest, only the visible skin can
+    // open the controls. The empty strips pass clicks to the desktop.
     function revealControls(open) {
-        if (shellEl.classList.contains("controls-open") === open) return;
-        clearTimeout(regionTimer);
         shellEl.classList.toggle("controls-open", open);
-        if (open) {
-            updateControlRegion();
-        } else {
-            // Keep the edges reachable while closing, even on rapid reversals.
-            regionTimer = setTimeout(updateControlRegion, 220);
-        }
     }
 
     shellEl.addEventListener("focusin", () => revealControls(true));
@@ -666,6 +649,12 @@
         if (!miniHovered && !shellEl.matches(":has(.ctl-btn:focus-visible)")) revealControls(false);
     }));
     document.body.addEventListener("mouseenter", () => {
+        if (!shellEl.classList.contains("controls-open") && !shellEl.matches(":hover")) {
+            const slot = parseFloat(getComputedStyle(shellEl).getPropertyValue("--control-slot"));
+            window.cc?.passMiniMargin?.(slot * zoomFactor());
+        }
+    });
+    shellEl.addEventListener("mouseenter", () => {
         revealControls(true);
         miniHovered = true;
         syncMiniMotion();
