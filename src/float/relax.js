@@ -463,19 +463,23 @@
     }
 
     let popupMenuOpen = false;
+
+    function setPopupMenuOpen(open) {
+        popupMenuOpen = open;
+        if (btnMenu) {
+            btnMenu.classList.toggle("is-open", open);
+            btnMenu.setAttribute("aria-expanded", String(open));
+        }
+    }
+
     let blockMenuOpen = false;
     let ignoreNextMenuClosed = false;
     let menuPointerAt = 0;
     let menuClosedAt = 0;
 
-    function setMenuButtonOpen(open) {
-        if (btnMenu) btnMenu.classList.toggle("is-open", open);
-    }
-
     if (window.cc && window.cc.onMenuClosed) {
         window.cc.onMenuClosed(() => {
-            popupMenuOpen = false;
-            setMenuButtonOpen(false);
+            setPopupMenuOpen(false);
             menuClosedAt = Date.now();
             if (ignoreNextMenuClosed) {
                 ignoreNextMenuClosed = false;
@@ -490,48 +494,32 @@
         if (popupMenuOpen || Date.now() - menuClosedAt < 80) blockMenuOpen = true;
     }
 
-    function menuPointFromClient(clientX, clientY, winPos) {
-        const origin = winPos || [0, 0];
-        return {
-            x: clientX,
-            y: clientY,
-            screenX: origin[0] + clientX,
-            screenY: origin[1] + clientY,
-        };
-    }
-
     async function openOrToggleMenu(point) {
         if (!window.cc) return;
         if (blockMenuOpen) {
             blockMenuOpen = false;
-            popupMenuOpen = false;
-            setMenuButtonOpen(false);
+            setPopupMenuOpen(false);
             ignoreNextMenuClosed = true;
             setTimeout(() => { ignoreNextMenuClosed = false; }, 450);
             if (window.cc.closeMenuPopup) window.cc.closeMenuPopup().catch(() => {});
             return;
         }
         if (!window.cc.openMiniContextMenu) return;
+        // Pin the controls before the popup takes focus, including a cold open.
+        setPopupMenuOpen(true);
         const opened = await window.cc.openMiniContextMenu(point);
-        popupMenuOpen = opened !== false;
-        setMenuButtonOpen(popupMenuOpen);
+        if (opened === false) setPopupMenuOpen(false);
         blockMenuOpen = false;
         if (!popupMenuOpen) menuClosedAt = Date.now();
     }
 
     function openMenuAt(clientX, clientY) {
-        const go = (winPos) => openOrToggleMenu(menuPointFromClient(clientX, clientY, winPos));
-        if (window.cc && window.cc.getWindowPosition) {
-            window.cc.getWindowPosition().then(go).catch(() => go());
-        } else {
-            go();
-        }
+        openOrToggleMenu({ x: clientX, y: clientY });
     }
 
     if (btnMenu) {
         btnMenu.addEventListener("pointerdown", () => {
             armMenuToggle();
-            setMenuButtonOpen(true);
         });
         btnMenu.addEventListener("click", (e) => {
             e.stopPropagation();
