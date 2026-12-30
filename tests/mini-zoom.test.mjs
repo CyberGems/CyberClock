@@ -69,3 +69,28 @@ for (const [surface, htmlPath, scriptPath, rootId] of [
         assert.equal(ui.saves.length, 0);
     });
 }
+
+test('Mini bounds ignore skin decoration overflow throughout a reveal', () => {
+    const source = fs.readFileSync(new URL('../src/mini/mini.js', import.meta.url), 'utf8');
+    const measure = source.slice(source.indexOf('    function measureBaseSize()'),
+        source.indexOf('    function getCurrentTargetSize()'));
+    for (const zoom of [0.75, 1, 1.25, 1.5, 2]) {
+        for (const hidden of [28, 17.5, 0]) {
+            // Skin 8 has a rotating layer twice as large as its border box.
+            const width = 284.5 - 2 * hidden;
+            const shell = {
+                scrollWidth: Math.round(width * 1.5),
+                scrollHeight: 52,
+                getBoundingClientRect: () => ({ width: width * zoom, height: 36 * zoom }),
+            };
+            const context = {
+                document: { getElementById: () => shell },
+                zoomFactor: () => zoom,
+                getComputedStyle: () => ({ getPropertyValue: () => hidden + 'px' }),
+            };
+            const size = vm.runInNewContext(measure + '\nmeasureBaseSize()', context);
+            assert.equal(size.w, 285);
+            assert.equal(size.h, 36);
+        }
+    }
+});
