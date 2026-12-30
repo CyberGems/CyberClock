@@ -84,9 +84,9 @@ Time on a desktop usually arrives in pieces: the clock in the taskbar, a separat
 
 *Full mode view with the Segments dial design, three-month calendar, upcoming agenda notes, and date summary.*
 
-![CyberClock Mini Mode floating bars showcasing Deep Space stacked, Quantum inline, and Emerald Terminal inline skins with day progress bar](docs/screenshots/mini-en.png)
+![CyberClock Mini Mode showcase displaying all 20 skins: #1 to #10 in single-row inline layout on the left and #11 to #20 in two-row stacked layout on the right](docs/screenshots/mini-en.png)
 
-*Mini Mode compact always-on-top desktop bars in stacked and inline layouts across three of the 20 selectable skins.*
+*All 20 selectable Mini Mode skins: designs #1 to #10 in single-row inline layout (left) and #11 to #20 in two-row stacked layout (right).*
 
 See the full screenshot gallery on [cybergems.org](https://cybergems.org/apps/cyberclock#screenshots).
 
