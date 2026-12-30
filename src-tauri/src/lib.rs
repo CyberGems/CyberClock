@@ -2112,6 +2112,63 @@ fn apply_mini_inset(window: &WebviewWindow) {
     }
 }
 
+// WebView2 can lose mouse capture on activation. Track the physical button
+// independently of focus so a drag continues outside the transparent bar.
+#[tauri::command]
+async fn drag_mini(window: WebviewWindow) -> Result<(), String> {
+    if window.label() != "mini" {
+        return Err("Expected the Mini window".into());
+    }
+    #[cfg(not(windows))]
+    return window.start_dragging().map_err(|err| err.to_string());
+
+    #[cfg(windows)]
+    tauri::async_runtime::spawn_blocking(move || {
+        use windows_sys::Win32::Foundation::POINT;
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
+        use windows_sys::Win32::UI::WindowsAndMessaging::GetCursorPos;
+
+        let origin = window.outer_position().map_err(|err| err.to_string())?;
+        let size = window.outer_size().map_err(|err| err.to_string())?;
+        let mut start = POINT::default();
+        if unsafe { GetCursorPos(&mut start) } == 0 {
+            return Err(std::io::Error::last_os_error().to_string());
+        }
+        let areas = get_all_work_areas();
+        let mut last = (origin.x, origin.y);
+        while unsafe { GetAsyncKeyState(i32::from(VK_LBUTTON)) } < 0 {
+            let mut cursor = POINT::default();
+            if unsafe { GetCursorPos(&mut cursor) } == 0 {
+                break;
+            }
+            let x = origin.x + cursor.x - start.x;
+            let y = origin.y + cursor.y - start.y;
+            let mut rect = WinRect {
+                left: x,
+                top: y,
+                right: x + size.width as i32,
+                bottom: y + size.height as i32,
+            };
+            if EDGE_LIMITS_ENABLED.load(Ordering::Acquire) && !areas.is_empty() {
+                clamp_rect_coords(&mut rect, &areas, true);
+            }
+            if (rect.left, rect.top) != last {
+                window
+                    .set_position(tauri::PhysicalPosition::new(rect.left, rect.top))
+                    .map_err(|err| err.to_string())?;
+                last = (rect.left, rect.top);
+            }
+            std::thread::sleep(std::time::Duration::from_millis(8));
+        }
+        if last != (origin.x, origin.y) {
+            remember_mini_position(&window);
+        }
+        Ok::<(), String>(())
+    })
+    .await
+    .map_err(|err| err.to_string())?
+}
+
 #[tauri::command]
 fn set_mini_inset(window: WebviewWindow, inset: f64) {
     if window.label() != "mini" || !(0.0..=112.0).contains(&inset) {
@@ -3872,9 +3929,12 @@ unsafe extern "system" fn window_drag_subclass_proc(
         WM_NCDESTROY, WM_NCHITTEST, WM_NCPAINT, WM_PARENTNOTIFY, WM_SETCURSOR,
     };
 
-    // For analog windows, prevent Windows from painting a classic frame or
-    // inactive titlebar on activation state changes or non-client paint events.
-    if analog_hit_root(hwnd).is_some() {
+    // Both shaped windows draw their entire frame in WebView2. Windows
+    // otherwise paints the inactive caption along Mini's region edges.
+    let mini_root = MINI_DRAG_WINDOW
+        .get()
+        .is_some_and(|(id, _)| *id == hwnd as isize);
+    if mini_root || analog_hit_root(hwnd).is_some() {
         if msg == WM_NCPAINT {
             return 0;
         }
@@ -3990,6 +4050,27 @@ fn attach_window_drag_subclass(window: &WebviewWindow) {
     if let Ok(hwnd) = window.hwnd() {
         use windows_sys::Win32::UI::Shell::SetWindowSubclass;
         if window.label() == "mini" {
+            use windows_sys::Win32::UI::WindowsAndMessaging::{
+                GetWindowLongW, SetWindowLongW, SetWindowPos, GWL_STYLE, SWP_FRAMECHANGED,
+                SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, WS_CAPTION,
+            };
+            // A decoration-free Tao HWND can still carry WS_CAPTION. Windows
+            // paints the system icon at the left of a clipped caption on blur.
+            unsafe {
+                let style = GetWindowLongW(hwnd.0, GWL_STYLE) as u32;
+                if style & WS_CAPTION != 0 {
+                    SetWindowLongW(hwnd.0, GWL_STYLE, (style & !WS_CAPTION) as i32);
+                    SetWindowPos(
+                        hwnd.0,
+                        std::ptr::null_mut(),
+                        0,
+                        0,
+                        0,
+                        0,
+                        SWP_FRAMECHANGED | SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER,
+                    );
+                }
+            }
             let _ = MINI_DRAG_WINDOW.set((hwnd.0 as isize, window.app_handle().clone()));
         }
         note_analog_hit_window(window);
@@ -7718,6 +7799,7 @@ pub fn run() {
             move_window,
             set_window_size,
             set_mini_inset,
+            drag_mini,
             toggle_always_on_top,
             open_window,
             take_about_update_check,
