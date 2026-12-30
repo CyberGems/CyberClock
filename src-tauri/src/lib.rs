@@ -2095,7 +2095,9 @@ fn apply_mini_inset(window: &WebviewWindow) {
     else {
         return;
     };
-    let inset = (MINI_INSET.load(Ordering::Relaxed) as f64 * scale).round() as i32;
+    // Keep the region edge in transparent pixels. At fractional DPI the
+    // compositor can otherwise paint a bright seam when focus changes.
+    let inset = ((MINI_INSET.load(Ordering::Relaxed) as f64 * scale).floor() as i32 - 2).max(0);
     let width = size.width as i32;
     unsafe {
         if inset == 0 || width <= inset * 2 {
