@@ -215,6 +215,11 @@
 
     function syncWindowSize(force = false, recenter = false) {
         const target = getCurrentTargetSize();
+        // Preserve the clock center throughout the two control transitions.
+        if (lastAppliedWidth && target.width !== lastAppliedWidth &&
+            target.height === lastAppliedHeight) {
+            recenter = true;
+        }
         const widthDelta = Math.abs(target.width - lastAppliedWidth);
         const heightDelta = Math.abs(target.height - lastAppliedHeight);
         if (force || recenter || widthDelta > 1 || heightDelta > 1) {
