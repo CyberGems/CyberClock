@@ -3154,9 +3154,12 @@
         --time-size: 16px;
     }
     /* Mini-only hit targets: keep transport controls in timer floats unchanged.
-       Real button boxes reserve their own space instead of covering drag areas. */
+       Collapse both slots completely between interactions. */
     .mini-shell:not(.float-shell)[data-layout] > .controls > .ctl-btn {
-        width: 28px;
+        width: 0;
+        min-width: 0;
+        padding: 0;
+        overflow: hidden;
         height: 28px;
         -webkit-app-region: no-drag;
         transform: none;
@@ -3164,8 +3167,8 @@
     .mini-shell:not(.float-shell)[data-layout] {
         padding-top: 0;
         padding-bottom: 0;
-        padding-right: 6px;
-        column-gap: 6px;
+        padding-inline: 8px;
+        column-gap: 4px;
     }
     .mini-shell:not(.float-shell)[data-layout] > .sep {
         display: none;
@@ -3173,7 +3176,7 @@
     #shell:not(.float-shell)[data-layout] > .controls {
         display: contents;
     }
-    /* Keep hit targets stationary while the icons slide outward. */
+    /* Grow both sides equally around the clock. */
     #shell #btn-more {
         order: -1;
         --slide-from: 10px;
@@ -3183,17 +3186,20 @@
     }
     #shell[data-layout] .ctl-btn {
         opacity: 0;
-        transition: opacity 160ms ease, background-color 200ms ease, color 200ms ease;
+        transition: width 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                    opacity 160ms ease, background-color 200ms ease, color 200ms ease;
     }
     #shell:not(.float-shell)[data-layout] > .controls > .ctl-btn .ctl-ico {
         filter: none;
         transform: none;
         width: 14px;
         height: 14px;
+        flex-shrink: 0;
         translate: var(--slide-from) 0;
         transition: translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
     }
-    #shell:is(:hover, :has(.ctl-btn:focus-visible)) .ctl-btn {
+    #shell[data-layout]:is(:hover, :has(.ctl-btn:focus-visible)) .controls .ctl-btn {
+        width: 28px;
         opacity: 1;
     }
     #shell[data-layout]:is(:hover, :has(.ctl-btn:focus-visible)) .controls .ctl-btn .ctl-ico {
