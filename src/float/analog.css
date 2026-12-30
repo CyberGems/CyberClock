@@ -82,6 +82,7 @@ body.is-dragging * {
 }
 
 .float-analog-shell:hover .analog-overlay,
+.analog-overlay:has(.btn-menu.menu-open),
 .analog-overlay:focus-within {
     opacity: 1;
 }

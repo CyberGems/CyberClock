@@ -5425,7 +5425,11 @@ fn position_mini_context_menu(menu: &WebviewWindow, logical_w: f64, logical_h: f
         if let Some(found_monitor) = found_monitor {
             let scale = found_monitor.scale_factor();
             let menu_width = (logical_w * scale).round() as i32;
-            let gap = (8.0 * scale).round() as i32;
+            // The centered 256 px panel has 18 px of transparent shadow on
+            // each side. Measure the gap to the painted panel, not its HWND.
+            let shadow = ((logical_w - 256.0) / 2.0).clamp(0.0, 18.0);
+            let gap = ((6.0 - shadow) * scale).round() as i32;
+            let margin_x = (8.0 * scale).round() as i32;
             let margin_y = (8.0 * scale).round() as i32;
 
             let work_area = found_monitor.work_area();
@@ -5449,8 +5453,8 @@ fn position_mini_context_menu(menu: &WebviewWindow, logical_w: f64, logical_h: f
             let final_menu_h = desired_h.clamp(150, max_avail_h);
 
             // Preferred horizontal placement: to the right of the widget if space permits, otherwise to the left
-            let room_right = clock_x + clock_w + gap + menu_width <= mon_right - gap;
-            let room_left = clock_x - gap - menu_width >= mon_left + gap;
+            let room_right = clock_x + clock_w + gap + menu_width <= mon_right - margin_x;
+            let room_left = clock_x - gap - menu_width >= mon_left + margin_x;
 
             let anchor_pos_x = if room_right {
                 clock_x + clock_w + gap
@@ -5481,11 +5485,11 @@ fn position_mini_context_menu(menu: &WebviewWindow, logical_w: f64, logical_h: f
                 (anchor_pos_x, anchor_pos_y)
             };
 
-            if pos_x + menu_width > mon_right - gap {
+            if pos_x + menu_width > mon_right - margin_x {
                 pos_x = mon_right - menu_width - gap;
             }
-            if pos_x < mon_left + gap {
-                pos_x = mon_left + gap;
+            if pos_x < mon_left + margin_x {
+                pos_x = mon_left + margin_x;
             }
 
             if pos_y + final_menu_h > mon_bottom - margin_y {
@@ -5506,47 +5510,76 @@ fn position_mini_context_menu(menu: &WebviewWindow, logical_w: f64, logical_h: f
     }
 }
 
+// Share the hidden renderer across widgets and keep the normal idle release
+// policy even when a pointer passes over a widget without opening its menu.
+#[tauri::command]
+async fn prepare_widget_menu(app: AppHandle, window: WebviewWindow) {
+    if !is_click_through_window(window.label())
+        || !window.is_visible().unwrap_or(false)
+        || app.get_webview_window("menu").is_some()
+    {
+        return;
+    }
+    if load_auxiliary_window(&app, "menu").await.is_some() {
+        let generation = touch_auxiliary_window("menu");
+        release_auxiliary_window_later(&app, "menu", generation);
+    }
+}
+
 #[tauri::command]
 async fn open_mini_context_menu(
     app: AppHandle,
     window: WebviewWindow,
-    _x: i32,
-    _y: i32,
+    inset: Option<f64>,
+    x: i32,
+    y: i32,
     screen_x: i32,
     screen_y: i32,
 ) -> bool {
     let Some(menu) = load_auxiliary_window(&app, "menu").await else {
         return false;
     };
-    let (clock_x, clock_y, clock_w, clock_h) = match (window.outer_position(), window.outer_size())
-    {
-        (Ok(p), Ok(s)) => (p.x, p.y, s.width as i32, s.height as i32),
-        _ => (screen_x, screen_y, 0, 0),
-    };
+    // Resolve the monitor from the caller in physical coordinates, in the
+    // same request as opening. Browser screen coordinates can mix DPI units.
+    let (clock_x, clock_y, clock_w, clock_h, screen_x, screen_y) =
+        match (window.outer_position(), window.outer_size()) {
+            (Ok(p), Ok(s)) => {
+                let scale = window.scale_factor().unwrap_or(1.0);
+                let padding = (inset.unwrap_or_default() * scale)
+                    .round()
+                    .clamp(0.0, f64::from(s.width.min(s.height)) / 2.0)
+                    as i32;
+                (
+                    p.x + padding,
+                    p.y + padding,
+                    s.width as i32 - 2 * padding,
+                    s.height as i32 - 2 * padding,
+                    p.x + (f64::from(x) * scale).round() as i32,
+                    p.y + (f64::from(y) * scale).round() as i32,
+                )
+            }
+            _ => (screen_x, screen_y, 0, 0, screen_x, screen_y),
+        };
 
     if let Ok(mut g) = MINI_MENU_ANCHOR.lock() {
         *g = Some((clock_x, clock_y, clock_w, clock_h, screen_x, screen_y));
     }
 
     let caller_label = window.label().to_string();
-    let same_caller = CURRENT_MENU_CALLER
-        .lock()
-        .ok()
-        .and_then(|c| c.clone())
-        .as_deref()
-        == Some(caller_label.as_str());
-    if MINI_MENU_OPEN.swap(true, Ordering::AcqRel) && same_caller {
-        close_mini_context_menu(app, None);
-        return false;
+    let previous = lock_or_recover(&CURRENT_MENU_CALLER).clone();
+    if MINI_MENU_OPEN.swap(true, Ordering::AcqRel) {
+        if previous.as_deref() == Some(caller_label.as_str()) {
+            close_mini_context_menu(app, None);
+            return false;
+        }
+        if let Some(label) = previous {
+            let _ = app.emit_to(label, "menu:closed", ());
+        }
     }
+    *lock_or_recover(&CURRENT_MENU_CALLER) = Some(caller_label.clone());
 
-    if let Ok(mut c) = CURRENT_MENU_CALLER.lock() {
-        *c = Some(caller_label.clone());
-    }
-
-    let last_h = MINI_MENU_LAST_HEIGHT.load(std::sync::atomic::Ordering::Relaxed) as f64;
-    position_mini_context_menu(&menu, 292.0, last_h);
-
+    // mini_menu_ready positions and sizes the window once the caller's
+    // content has been measured, including the last selected tab.
     hide_mini_tip(app.clone());
     let _ = menu.emit("menu:caller", menu_caller_info(caller_label));
     true
@@ -5554,6 +5587,9 @@ async fn open_mini_context_menu(
 
 #[tauri::command]
 fn get_menu_caller() -> Option<serde_json::Value> {
+    if !MINI_MENU_OPEN.load(Ordering::Acquire) {
+        return None;
+    }
     let caller = lock_or_recover(&CURRENT_MENU_CALLER).clone()?;
     Some(menu_caller_info(caller))
 }
@@ -7829,6 +7865,7 @@ pub fn run() {
             switch_to_full_mode,
             switch_to_mini_mode,
             set_mini_preview,
+            prepare_widget_menu,
             open_mini_context_menu,
             close_mini_context_menu,
             mini_menu_ready,

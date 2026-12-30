@@ -149,12 +149,18 @@
         openMiniContextMenu: async (point) => {
             // Use client coordinates which are more reliable across DPI scaling.
             // Returns false when the same caller toggled an open menu closed.
-            return await invoke("open_mini_context_menu", {
-                x: Math.round(point.x || 0),
-                y: Math.round(point.y || 0),
-                screenX: Math.round(point.screenX),
-                screenY: Math.round(point.screenY)
-            });
+            try {
+                return await invoke("open_mini_context_menu", {
+                    inset: Math.max(0, point.inset || 0),
+                    x: Math.round(point.x || 0),
+                    y: Math.round(point.y || 0),
+                    screenX: Math.round(point.screenX ?? (window.screenX + point.x)),
+                    screenY: Math.round(point.screenY ?? (window.screenY + point.y))
+                });
+            } catch (error) {
+                console.error("Widget menu failed to open", error);
+                return false;
+            }
         },
         onMenuClosed: (cb) => {
             return subscribe("menu:closed", cb);
@@ -599,5 +605,20 @@
         window.addEventListener("contextmenu", (e) => {
             e.preventDefault();
         });
+    }
+
+    // One hidden menu serves Mini and all floating widgets. Prepare it
+    // after first paint and again on approach after the idle timeout.
+    if (HAS_TAURI && /^(?:mini$|float-)/.test(window.cc.windowLabel())) {
+        let lastPreparation = -Infinity;
+        function prepareMenu() {
+            const now = performance.now();
+            if (now - lastPreparation < 10000) return;
+            lastPreparation = now;
+            invoke("prepare_widget_menu").catch(error => console.warn("Menu preparation failed", error));
+        }
+        document.addEventListener("mouseenter", prepareMenu);
+        document.addEventListener("focusin", prepareMenu);
+        window.addEventListener("load", () => setTimeout(prepareMenu, 300), { once: true });
     }
 })();
