@@ -19,34 +19,6 @@
         <link rel="stylesheet" href="../shared/text-context-menu.css" />
     </head>
     <body>
-        <!-- Theme-aware gradients for the eye-candy menu icons -->
-        <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-            <defs>
-                <linearGradient
-                    id="cc-grad-menu"
-                    gradientUnits="userSpaceOnUse"
-                    x1="2"
-                    y1="2"
-                    x2="22"
-                    y2="22"
-                >
-                    <stop class="g0" offset="0" />
-                    <stop class="g1" offset="1" />
-                </linearGradient>
-                <linearGradient
-                    id="cc-grad-danger"
-                    gradientUnits="userSpaceOnUse"
-                    x1="2"
-                    y1="2"
-                    x2="22"
-                    y2="22"
-                >
-                    <stop class="dg0" offset="0" />
-                    <stop class="dg1" offset="1" />
-                </linearGradient>
-            </defs>
-        </svg>
-
         <div class="ctx-menu" id="ctx-menu">
             <div class="ctx-brand" id="ctx-brand">
                 <span class="ctx-brand-widget" id="ctx-brand-widget">Mini Mode</span>
@@ -153,7 +125,7 @@
                 </div>
                 <div class="ctx-sep"></div>
                 <div class="ctx-item danger" id="ctx-action-close-current" data-action="close_current_timer">
-                    <span class="ico" data-ico="x" style="color: #ff5470;"></span>
+                    <span class="ico" data-ico="x"></span>
                     <span class="label" id="ctx-action-close-current-lbl" data-i18n="float.closeThisTimer">Close this timer</span>
                 </div>
                 </div>
