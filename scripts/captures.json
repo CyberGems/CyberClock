@@ -1,0 +1,671 @@
+{
+  "schemaVersion": 1,
+  "app": "CyberClock",
+  "slug": "cyberclock",
+  "harness": {
+    "stack": "Tauri · Rust",
+    "publishMode": "publish-helper",
+    "defaultCommand": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+    "profileIsolation": "Portable-mode throwaway data/ directory beside src-tauri/target/debug/cyberclock.exe (portable.flag created before launch and removed in finally); driven over WebView2 CDP port 9222.",
+    "backdrop": {
+      "default": "#070b13"
+    },
+    "technicalNotes": [
+      "All 8 website views publish at 1600x900 desktop-framed scenes with Windows 11 glass taskbar; raw unframed main-{lang}.png feeds both the README and scripts/captures.mjs featured.",
+      "Keep PUBLISH in scripts/capture-shots.mjs synced with _Website/docs/screenshots-log.md and merge _Website PR before CyberClock PR so shots-dims.yml passes.",
+      "Keep the tray flyout alignment assertion (Math.abs(actual - expected) <= 2) intact in scripts/capture-shots.mjs; check-captures-standard.cjs validates it."
+    ]
+  },
+  "learned": [
+    {
+      "id": "CYBERCLOCK_NO_ORION_ANYWHERE",
+      "date": "2026-12-30",
+      "scope": "all",
+      "rule": "Never seed or publish Project Orion text (Proyecto Orión, Planificación Q2 · Orión, ENFOQUE ORIÓN) in calendar notes, alarms, floating timers, or featured images; assert zero orion/orión text across every captured surface.",
+      "reason": "Previous featured/cyberclock-es.webp and widgets captures leaked retired Project Orion labels.",
+      "enforcedBy": "scripts/capture-shots.mjs assertNoOrion()"
+    },
+    {
+      "id": "CYBERCLOCK_NO_BAKED_POSTERS",
+      "date": "2026-12-30",
+      "scope": "all",
+      "rule": "Never bake SVG titles, subtitles, or synthetic grid glows around widgets, tray-menu, or mini; capture real transparent Tauri windows (omitBackground: true), trim outer padding, and stage onto approved CyberGems desktop wallpapers with the Windows 11 taskbar.",
+      "reason": "Previous widgets and tray-menu captures used synthetic dark grid posters with baked headlines and dead margins.",
+      "enforcedBy": "scripts/capture-shots.mjs transparent composites + captures.mjs stage"
+    },
+    {
+      "id": "CYBERCLOCK_NO_BRAND_HOVER",
+      "date": "2026-12-30",
+      "scope": "all",
+      "rule": "Never hover #tbar-brand or leave focus rings on titlebar buttons; dispatch CDP mouseMoved to (-10, -10), blur active titlebar controls, and assert #tbar-brand:hover is false.",
+      "reason": "Prevents artificial highlight pills over the top-left app logo/wordmark.",
+      "enforcedBy": "scripts/capture-shots.mjs clearHoverAndFocus()"
+    },
+    {
+      "id": "CYBERCLOCK_PUBLISH_DIMS_SYNC",
+      "date": "2026-12-30",
+      "scope": "all",
+      "rule": "Keep PUBLISH in scripts/capture-shots.mjs (1600x900 for all website views) synchronized with _Website/docs/screenshots-log.md, and merge _Website PR before CyberClock PR so shots-dims.yml passes.",
+      "reason": "check-publish-dims.mjs fetches _Website/docs/screenshots-log.md from main and compares every (WxH) dimension against PUBLISH.",
+      "enforcedBy": "scripts/check-publish-dims.mjs + .github/workflows/shots-dims.yml"
+    },
+    {
+      "id": "CYBERCLOCK_TRAY_FLYOUT_ALIGNMENT",
+      "date": "2026-12-30",
+      "scope": "tray-menu",
+      "rule": "Keep the tray flyout alignment assertion (Math.abs(actual - expected) <= 2) intact in scripts/capture-shots.mjs and always place the main tray card on the left with the New flyout on the right.",
+      "reason": "Suite standard requires consistent left-card / right-flyout orientation aligned with the trigger row.",
+      "enforcedBy": "scripts/capture-shots.mjs captureTray()"
+    },
+    {
+      "id": "CYBERCLOCK_NO_DEV_BADGE",
+      "date": "2026-12-30",
+      "scope": "tray-menu",
+      "rule": "Hide #app-dev and assert it stays hidden during tray-menu capture under tauri dev so the screenshot matches the installed release menu.",
+      "reason": "capture-shots.mjs requires tauri dev for WebView2 CDP IPC, which sets state.dev=true and shows the amber Dev badge.",
+      "enforcedBy": "scripts/capture-shots.mjs captureTray()"
+    },
+    {
+      "id": "CYBERCLOCK_MINI_20_SKINS_SPLIT",
+      "date": "2026-12-30",
+      "scope": "mini",
+      "rule": "Showcase all 20 Mini Mode skins together with #1-10 in single-row inline layout on the left (2x5 grid) and #11-20 in two-row stacked layout on the right (2x5 grid), aligned top-to-bottom over landscape-dusk.",
+      "reason": "Carlos requested all 20 Mini Mode skins displayed together with the #1-10 inline vs #11-20 stacked split.",
+      "enforcedBy": "scripts/capture-shots.mjs captureMiniBars()"
+    }
+  ],
+  "views": {
+    "main": {
+      "label": {
+        "en": "Full Mode Clock",
+        "es": "Modo completo (Reloj)"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-bloom",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "featured": {
+        "preset": "single",
+        "split": false,
+        "mainSrc": "CyberClock/docs/screenshots/main-{lang}.png"
+      },
+      "seed": "Full Mode with Segments analog dial (clockDesign: 1), digital header clock, 3-month calendar ribbon, 4 localized CyberGems agenda notes, and Today summary",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "main-{lang}.png",
+      "recipe": [
+        "Launch CyberClock in portable mode seeded with 4 CyberGems calendar notes, 4 realistic alarms, and saved Relax mixes.",
+        "Resize main window to 1320x760, verify Segments canvas dial, digital readout, 3-month ribbon, 4 agenda notes, zero Orion, and no #tbar-brand hover.",
+        "Save raw unframed main-{lang}.png for README/featured and stage onto wave-bloom (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Full Mode dark workspace displaying the Segments analog dial, digital header clock, three-month calendar ribbon, four CyberGems agenda notes, and Today summary over wave-bloom."
+      ],
+      "mustSee": [
+        "Segments analog dial with CYBERGEMS mark and readable digital clock.",
+        "Four localized upcoming calendar notes.",
+        "Windows 11 dark taskbar along the bottom edge."
+      ],
+      "mustNotSee": [
+        "Project Orion notes or artificial titlebar brand hover."
+      ],
+      "assertions": [
+        "analog canvas present and digital clock formatted",
+        "at least 4 agenda items visible",
+        "zero orion text and no #tbar-brand:hover"
+      ]
+    },
+    "alarms": {
+      "label": {
+        "en": "Alarms",
+        "es": "Alarmas"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-coast",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Full Mode Alarms tab populated with 4 varied localized alarms (3 active, 1 paused) across weekdays, daily, weekends, and once schedules",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "alarms-{lang}.png",
+      "recipe": [
+        "Click the Alarms navigation button in Full Mode.",
+        "Verify 4 alarm cards are visible with zero Orion text and no #tbar-brand hover.",
+        "Stage onto landscape-coast (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Alarms tab showing overview metrics, four varied alarm cards with distinct icons and repeat schedules, and quick creation controls over landscape-coast."
+      ],
+      "mustSee": [
+        "Four realistic alarm cards with varied icons and repeat schedules.",
+        "Active alarm count and next alarm overview."
+      ],
+      "mustNotSee": [
+        "Empty alarm state, Project Orion labels, or hovered titlebar brand."
+      ],
+      "assertions": [
+        "4 .alarm-card elements rendered",
+        "zero orion text and no #tbar-brand:hover"
+      ]
+    },
+    "relax": {
+      "label": {
+        "en": "Relax Soundscapes",
+        "es": "Paisajes sonoros Relax"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-aurora",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Full Mode Relax tab with a seeded multi-layer mix (rain, night, fireplace), 2 saved mixes, expanded layer controls, and 30m Auto Stop",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "relax-{lang}.png",
+      "recipe": [
+        "Click the Relax navigation button in Full Mode and start muted playback (--mute-audio) so the live spectrum animates.",
+        "Verify saved mix name, track cards, live playing state, zero Orion text, and no #tbar-brand hover.",
+        "Stage onto landscape-aurora (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Relax ambient soundscapes tab showcasing six recorded soundscape tiles, active layered mix controls, saved mixes button, and Auto Stop options over landscape-aurora."
+      ],
+      "mustSee": [
+        "All six soundscape tiles and active mix title visible.",
+        "Localized controls with clean spacing."
+      ],
+      "mustNotSee": [
+        "Empty 'No track selected' state or hovered titlebar brand."
+      ],
+      "assertions": [
+        "relax view active with soundscape cards visible",
+        "zero orion text and no #tbar-brand:hover"
+      ]
+    },
+    "timer": {
+      "label": {
+        "en": "Focus Timer",
+        "es": "Temporizador"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-cobalt",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Full Mode Timer tab configured with a 25-minute focus countdown showing 25:00 ready with presets and floating timer launch control",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "timer-{lang}.png",
+      "recipe": [
+        "Click the Timer navigation button in Full Mode and apply the 25-minute preset (so display shows 00:25:00 cleanly with Reset/Start controls).",
+        "Verify zero Orion text and no #tbar-brand hover.",
+        "Stage onto wave-cobalt (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Timer view displaying crisp segmented digits set to 25:00, quick presets, manual time inputs, Start/Reset controls, and the Floating timer button over wave-cobalt."
+      ],
+      "mustSee": [
+        "Clear non-zero countdown readout (00:25:00) and preset buttons.",
+        "Localized Timer controls with balanced framing."
+      ],
+      "mustNotSee": [
+        "All-zero idle readout or hovered titlebar brand."
+      ],
+      "assertions": [
+        "timer minutes readout equals 25",
+        "zero orion text and no #tbar-brand:hover"
+      ]
+    },
+    "stopwatch": {
+      "label": {
+        "en": "Stopwatch",
+        "es": "Cronómetro"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-ribbon",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Full Mode Stopwatch tab paused after recording 4 varied laps with best/worst lap highlighting, deltas vs average and enabled Reset/Copy/Clear controls",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "stopwatch-{lang}.png",
+      "recipe": [
+        "Click the Stopwatch navigation button, start it, capture 4 laps with varied intervals, and pause.",
+        "Assert 4 lap rows, best/worst highlights, enabled Reset button, zero Orion text and no #tbar-brand hover.",
+        "Stage onto wave-ribbon (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Stopwatch tab showing segmented elapsed digits, Pause/Start, Reset, Lap and floating stopwatch controls alongside four recorded laps with best/worst highlights over wave-ribbon."
+      ],
+      "mustSee": [
+        "Non-zero stopwatch readout and four lap rows with best/worst lap styling.",
+        "Enabled Reset, Copy and Clear controls."
+      ],
+      "mustNotSee": [
+        "Empty lap list, all-zero readout or hovered titlebar brand."
+      ],
+      "assertions": [
+        "4 .lap-row elements rendered with .best and .worst",
+        "#sw-reset is enabled",
+        "zero orion text and no #tbar-brand:hover"
+      ]
+    },
+    "expanded-digital": {
+      "label": {
+        "en": "Fullscreen Digital Clock",
+        "es": "Reloj digital (Pantalla completa)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-maximized",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Expanded fullscreen digital clock stage opened from #tbar-mid at 1600x852 showing seconds progress bar, greeting, next alarm and brand wordmark",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "expanded-digital-{lang}.png",
+      "recipe": [
+        "Resize Full Mode to 1600x852 and open #expanded-clock via #tbar-mid.",
+        "Assert formatted HH:MM:SS readout, visible next alarm line, zero Orion text and no focus ring.",
+        "Stage edge-to-edge above the dark Windows 11 taskbar (desktop-maximized, 1600x900)."
+      ],
+      "scene": [
+        "Fullscreen digital clock stage displaying oversized time with seconds progress bar, greeting, next alarm line and CyberGems mark above the taskbar."
+      ],
+      "mustSee": [
+        "Large digital clock with seconds, date, progress bar and next alarm line."
+      ],
+      "mustNotSee": [
+        "Project Orion text or stuck focus outline on the Back button."
+      ],
+      "assertions": [
+        "expanded-clock open with HH:MM:SS time and visible next alarm",
+        "zero orion text"
+      ]
+    },
+    "expanded-analog": {
+      "label": {
+        "en": "Fullscreen Analog Clock",
+        "es": "Reloj analógico (Pantalla completa)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-maximized",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Home view at 1600x852 with fullHideCalendar: true so the Segments analog dial fills the screen",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "expanded-analog-{lang}.png",
+      "recipe": [
+        "Set fullHideCalendar: true at 1600x852 and dispatch resize so #clock-canvas scales to fill the window.",
+        "Assert canvas height >= 500px, zero Orion text and no #tbar-brand hover.",
+        "Stage edge-to-edge above the dark Windows 11 taskbar (desktop-maximized, 1600x900)."
+      ],
+      "scene": [
+        "Solo analog clock fullscreen view with the centered Segments dial filling the display above the taskbar."
+      ],
+      "mustSee": [
+        "Large centered Segments analog dial with CYBERGEMS wordmark."
+      ],
+      "mustNotSee": [
+        "Calendar panel visible or hovered titlebar brand."
+      ],
+      "assertions": [
+        "view-home.no-calendar active and #clock-canvas height >= 500",
+        "zero orion text and no #tbar-brand:hover"
+      ]
+    },
+    "expanded-calendar": {
+      "label": {
+        "en": "Fullscreen Calendar",
+        "es": "Calendario (Pantalla completa)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-maximized",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Home view at 1600x852 with fullHideClock: true so the 3-month calendar, upcoming notes and Today card fill the full width",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "expanded-calendar-{lang}.png",
+      "recipe": [
+        "Set fullHideClock: true at 1600x852 and dispatch resize so .cal-panel spans the full width.",
+        "Assert 3 months visible, panel width >= 1300px, zero Orion text and no #tbar-brand hover.",
+        "Stage edge-to-edge above the dark Windows 11 taskbar (desktop-maximized, 1600x900)."
+      ],
+      "scene": [
+        "Solo calendar fullscreen view displaying three months side by side, four localized upcoming notes and the Today summary card above the taskbar."
+      ],
+      "mustSee": [
+        "Three-month calendar grid spanning full width with agenda notes and Today card."
+      ],
+      "mustNotSee": [
+        "Analog clock panel visible, Project Orion notes or hovered titlebar brand."
+      ],
+      "assertions": [
+        "view-home.no-clock active, 3 months visible, .cal-panel width >= 1300",
+        "zero orion text and no #tbar-brand:hover"
+      ]
+    },
+    "mini": {
+      "label": {
+        "en": "Mini Mode Skins (All 20)",
+        "es": "Modo Mini (20 skins)"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "landscape-dusk",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "All 20 real transparent Mini Mode skins at 100% zoom with day progress enabled: #1-10 in single-row inline layout (left 2x5 grid) and #11-20 in two-row stacked layout (right 2x5 grid)",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "mini-{lang}.png",
+      "recipe": [
+        "Cycle miniDesign 1..20 in a single Mini Mode session (#1-10 inline, #11-20 stacked) with omitBackground: true and trim each skin.",
+        "Composite #1-10 on the left (2x5 grid) and #11-20 on the right (2x5 grid), matching total height flush top-to-bottom.",
+        "Stage onto landscape-dusk (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "All 20 real Mini Mode always-on-top skins floating transparently over landscape-dusk, grouped as inline single-row (#1-10) on the left and stacked two-row (#11-20) on the right."
+      ],
+      "mustSee": [
+        "All 20 distinct Mini Mode skins readable with day progress bars.",
+        "Left group single-row inline (#1-10) and right group two-row stacked (#11-20)."
+      ],
+      "mustNotSee": [
+        "Solid black backdrop, clipped skin edges or baked text labels."
+      ],
+      "assertions": [
+        "all 20 mini skins rendered valid time and visible day progress"
+      ]
+    },
+    "mini-menu": {
+      "label": {
+        "en": "Mini Mode Context Menu",
+        "es": "Menú contextual del Modo Mini"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "landscape-coast",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Mini Mode bar (skin #1 stacked) on the left with its real two-tab context menu (Actions tab open) positioned cleanly beside it on the right",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "mini-menu-{lang}.png",
+      "recipe": [
+        "Open Mini Mode skin #1 stacked, click #btn-more to open mini/menu.html on the Actions tab.",
+        "Capture both windows with omitBackground: true, trim padding, and place the Mini bar on the left with its context menu beside it on the right.",
+        "Stage onto landscape-coast (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Mini Mode clock bar floating beside its custom two-tab context menu showing Actions toggles and quick widget launchers over landscape-coast."
+      ],
+      "mustSee": [
+        "Mini Mode bar on the left and full unclipped context menu on the right.",
+        "Clean transparent edges over landscape-coast."
+      ],
+      "mustNotSee": [
+        "Clipped menu items, focus outline rings or Project Orion text."
+      ],
+      "assertions": [
+        "ctx-menu rendered > 200px tall with Actions tab active",
+        "zero orion text"
+      ]
+    },
+    "widgets": {
+      "label": {
+        "en": "Floating Widgets",
+        "es": "Widgets flotantes"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "wave-ribbon",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Five real transparent floating desktop widgets: Segments analog clock, calendar with day notes, Relax player, floating timer (CyberGems Focus), and Deep Space stopwatch (Sprint Lap)",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "widgets-{lang}.png",
+      "recipe": [
+        "Host Full Mode with muted live Relax playback so relax:playback streams the unclipped active mix name and live spectrum.",
+        "Spawn analog, cal, relax, timer, and sw floating windows via spawn_float in a single seeded session.",
+        "Rename timer/sw to localized CyberGems labels (zero Orion), capture all 5 with omitBackground: true, trim padding, and composite into a balanced 2-row transparent layout with zero baked titles.",
+        "Stage onto wave-ribbon (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Five real transparent CyberClock floating widgets arranged in two balanced rows directly over wave-ribbon with the Windows 11 taskbar."
+      ],
+      "mustSee": [
+        "Segments analog dial, calendar with note dots, Relax widget, timer with quick-add presets, and stopwatch.",
+        "Clean transparent edges and zero baked text labels."
+      ],
+      "mustNotSee": [
+        "Project Orion labels (ENFOQUE ORIÓN), baked poster titles, or synthetic dark grid."
+      ],
+      "assertions": [
+        "all 5 floating widgets rendered cleanly",
+        "zero orion text"
+      ]
+    },
+    "tray-menu": {
+      "label": {
+        "en": "System Tray Menu",
+        "es": "Menú en la bandeja"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "landscape-aurora",
+        "taskbar": true,
+        "taskbarTheme": "dark",
+        "showTrayIcon": true,
+        "alignBottom": true
+      },
+      "seed": "Real CyberClock tray menu anchored left of center with the New widgets flyout open to the right (trigger-row aligned <= 2px)",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "tray-menu-{lang}.png",
+      "recipe": [
+        "Open the tray menu via debug_show_tray_menu anchored left of center and open the New widgets flyout.",
+        "Assert right-side flyout placement and trigger-row alignment within 2px.",
+        "Capture with omitBackground: true, trim padding with ZERO baked title/grid, and stage bottom-aligned over landscape-aurora with tray icon."
+      ],
+      "scene": [
+        "Custom themed CyberClock tray menu card on the left with the New widgets flyout aligned to the right above the Windows 11 taskbar."
+      ],
+      "mustSee": [
+        "Left main menu card and right aligned New widgets flyout.",
+        "Clean transparent framing above the taskbar with tray icon visible."
+      ],
+      "mustNotSee": [
+        "Baked poster titles, subtitles, or synthetic grid glow."
+      ],
+      "assertions": [
+        "flyoutSide === 'right'",
+        "flyout trigger-row alignment delta <= 2px"
+      ]
+    },
+    "settings": {
+      "label": {
+        "en": "Settings (General)",
+        "es": "Configuración (General)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-cobalt",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Settings drawer open on the General tab showing 7-tab sidebar, search field, language selector, and 10 accent tint swatches",
+      "command": "node scripts/capture-shots.mjs --langs {lang} --out \"{outDir}\"",
+      "outPattern": "settings-{lang}.png",
+      "recipe": [
+        "Open Settings drawer from Full Mode (#tbar-btn-settings) on the General tab.",
+        "Verify localized headings, 7 tabs, 10 tint swatches, zero Orion, and no #tbar-brand hover.",
+        "Stage onto wave-cobalt (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Settings drawer on the General tab showing the seven-tab sidebar, search field, language selector, ten accent swatches, and personal preferences over wave-cobalt."
+      ],
+      "mustSee": [
+        "All 7 tabs, search input, language selector, and 10 accent tint swatches.",
+        "Localized labels matching target language catalog."
+      ],
+      "mustNotSee": [
+        "Clipped drawer edges or hovered titlebar brand."
+      ],
+      "assertions": [
+        "settings scene localized checks pass",
+        "zero orion text and no #tbar-brand:hover"
+      ]
+    }
+  }
+}

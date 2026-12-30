@@ -641,6 +641,10 @@ class AudioEngine {
     this._startLayerVoice(layer);
     layer.gain.gain.setTargetAtTime(this.getLayerVolume(id), this._ctx.currentTime, 0.4);
     this.currentTrack ??= id;
+    // Mark playback active synchronously so callers that refresh UI right
+    // after addLayer() (e.g. startRelaxMix) show Pause and enable Stop
+    // before playTrack()'s async file check completes.
+    this.isPlaying = true;
   }
 
   removeLayer(id, fade = 1.2) {

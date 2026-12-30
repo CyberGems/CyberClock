@@ -84,9 +84,9 @@ El tiempo en un escritorio suele llegar por partes: el reloj de la barra de tare
 
 *Vista en modo completo con esfera Segmentos, calendario trimestral, notas próximas y resumen de la fecha actual.*
 
-![Barras flotantes del Modo Mini de CyberClock mostrando las skins Espacio Profundo apilada, Quantum en línea y Terminal Esmeralda en línea con barra de progreso diario](docs/screenshots/mini-es.png)
+![Catálogo de las 20 skins del Modo Mini de CyberClock: #1 a #10 en diseño en línea de una fila a la izquierda y #11 a #20 en diseño apilado de dos filas a la derecha](docs/screenshots/mini-es.png)
 
-*Modo Mini en formato barra compacta siempre visible, con diseño apilado o en línea sobre tres de las 20 skins disponibles.*
+*Las 20 skins disponibles del Modo Mini: diseños #1 a #10 en formato en línea de una fila (izquierda) y #11 a #20 apilados de dos filas (derecha).*
 
 Consulta la galería completa de capturas en [cybergems.org](https://cybergems.org/es/apps/cyberclock#capturas).
 
