@@ -132,6 +132,7 @@
         setAnalogMenuCapture: async (open) => {
             await invoke("set_analog_menu_capture", { capture: !!open });
         },
+        setMiniInset: (inset) => invoke("set_mini_inset", { inset }),
         setWindowSize: async (size) => {
             const args = {
                 width: Math.round(size.width),

@@ -3163,11 +3163,16 @@
         display: contents;
     }
     #shell[data-layout] {
-        transition-property: opacity, background-color;
+        --control-slot: 28px;
+        clip-path: inset(0 var(--control-slot) round var(--face-radius, 0px));
+        transition: clip-path 200ms ease-in-out, opacity 200ms ease;
         transform-origin: top left;
     }
-    #shell[data-layout].controls-open .controls .ctl-btn {
-        width: 28px;
+    #shell[data-layout].controls-open {
+        clip-path: inset(0 0 round var(--face-radius, 0px));
+    }
+    #shell[data-layout] .controls .ctl-btn {
+        width: var(--control-slot);
     }
     /* Grow both sides equally around the clock. */
     #shell #btn-more {
@@ -3190,13 +3195,14 @@
         translate: var(--slide-from) 0;
         transition: translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
     }
-    #shell[data-layout]:is(:hover, :has(.ctl-btn:focus-visible)) .controls .ctl-btn {
+    #shell[data-layout].controls-open .controls .ctl-btn {
         opacity: 1;
     }
-    #shell[data-layout]:is(:hover, :has(.ctl-btn:focus-visible)) .controls .ctl-btn .ctl-ico {
+    #shell[data-layout].controls-open .controls .ctl-btn .ctl-ico {
         translate: 0 0;
     }
     @media (prefers-reduced-motion: reduce) {
+        #shell[data-layout],
         #shell[data-layout] .ctl-btn,
         #shell:not(.float-shell)[data-layout] > .controls > .ctl-btn .ctl-ico {
             transition: none;

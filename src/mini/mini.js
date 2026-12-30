@@ -313,6 +313,7 @@
             // Zoom changes re-anchor the window to its visual center (see
             // set_window_size); design/collapse swaps keep the top-left anchor.
             syncWindowSize(true, zoomChanged);
+            updateControlRegion();
         }
         setupMiniAutoCycle();
         syncMiniClock();
@@ -639,48 +640,40 @@
         }
     });
 
-    // Resize the native window only at the outer endpoints. The
-    // left control offsets the native move by exactly its own width.
-    let reveal;
-    let opening = false;
+    // Keep one canvas throughout the reveal. Windows excludes the transparent
+    // margins from hit testing at rest so clicks reach the desktop underneath.
+    let regionTimer;
+    function updateControlRegion() {
+        const style = getComputedStyle(shellEl);
+        shellEl.style.setProperty("--face-radius", style.borderRadius);
+        const inset = shellEl.classList.contains("controls-open")
+            ? 0 : parseFloat(style.getPropertyValue("--control-slot")) * zoomFactor();
+        window.cc?.setMiniInset?.(inset);
+    }
+
     function revealControls(open) {
-        if (reveal && reveal.playState === "running") {
-            if (opening !== open) reveal.reverse();
-            opening = open;
-            return;
-        }
         if (shellEl.classList.contains("controls-open") === open) return;
+        clearTimeout(regionTimer);
+        shellEl.classList.toggle("controls-open", open);
         if (open) {
-            shellEl.classList.add("controls-open");
-            syncWindowSize(true, true);
+            updateControlRegion();
+        } else {
+            // Keep the edges reachable while closing, even on rapid reversals.
+            regionTimer = setTimeout(updateControlRegion, 220);
         }
-        opening = open;
-        const radius = getComputedStyle(shellEl).borderRadius;
-        const instant = document.body.classList.contains("no-animations") ||
-            matchMedia("(prefers-reduced-motion: reduce)").matches;
-        reveal = shellEl.animate([
-            { clipPath: `inset(0 28px round ${radius})` },
-            { clipPath: `inset(0 0 round ${radius})` }
-        ], { duration: instant ? 1 : 200, easing: "ease-in-out", direction: open ? "normal" : "reverse" });
-        reveal.onfinish = () => {
-            if (!opening) {
-                shellEl.classList.remove("controls-open");
-                syncWindowSize(true, true);
-            }
-        };
     }
 
     shellEl.addEventListener("focusin", () => revealControls(true));
     shellEl.addEventListener("focusout", () => requestAnimationFrame(() => {
-        if (!shellEl.matches(":hover, :has(.ctl-btn:focus-visible)")) revealControls(false);
+        if (!miniHovered && !shellEl.matches(":has(.ctl-btn:focus-visible)")) revealControls(false);
     }));
-    shellEl.addEventListener("mouseenter", () => {
+    document.body.addEventListener("mouseenter", () => {
         revealControls(true);
         miniHovered = true;
         syncMiniMotion();
     });
 
-    shellEl.addEventListener("mouseleave", (e) => {
+    document.body.addEventListener("mouseleave", (e) => {
         miniHovered = false;
         syncMiniMotion();
         if (!shellEl.matches(":has(.ctl-btn:focus-visible)")) revealControls(false);
