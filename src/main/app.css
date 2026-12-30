@@ -7962,21 +7962,23 @@
         font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
         font-size: calc(12px * var(--ui-scale));
         font-weight: 400;
-        color: rgba(255, 255, 255, 0.85);
+        color: var(--text-hi);
         cursor: pointer;
-        transition: background 0.12s, color 0.12s;
+        transition: background 0.12s ease, color 0.12s ease, transform 0.12s ease;
         display: flex;
         align-items: center;
         gap: 8px;
-        border-radius: 6px;
+        border-radius: 8px;
         min-height: 28px;
     }
     .ctx-item:hover {
         background: rgba(var(--rgb-accent), 0.12);
         color: #ffffff;
+        transform: translateX(2px);
     }
     .ctx-item:active {
-        background: rgba(var(--rgb-accent), 0.2);
+        background: rgba(var(--rgb-accent), 0.22);
+        transform: scale(0.98);
     }
     .ctx-sep {
         height: 1px;
@@ -7990,32 +7992,43 @@
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
+        color: var(--text-md);
+        transition: color 0.12s ease;
     }
+    /* Context menu icons follow the tray's accent-on-hover language: neutral
+       at rest, accent on hover/focus. */
+    .ctx-item .ico .cc-ico,
     .ctx-item .ico .cc-ico-fx {
         width: 14px;
         height: 14px;
         fill: none;
-        stroke: url(#cc-grad-main);
-        stroke-width: 1.9;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        filter: drop-shadow(0 0 3px rgba(var(--rgb-accent), 0.5));
-        transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s;
+        filter: none;
+        transition:
+            color 0.12s ease,
+            transform 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+            filter 0.15s ease;
     }
-    .ctx-item:hover .ico .cc-ico-fx {
-        transform: scale(1.18);
+    /* Override the window-wide gradient stroke so the icon follows the
+       row's currentColor, like the tray rows. */
+    .ctx-item .ico .cc-ico [stroke],
+    .ctx-item .ico .cc-ico-fx [stroke] {
+        stroke: currentColor !important;
     }
-    .ctx-item .ico .cc-ico {
-        width: 14px;
-        height: 14px;
-        fill: none;
-        stroke: url(#cc-grad-main);
+    .ctx-item .ico .cc-ico [fill]:not([fill="none"]),
+    .ctx-item .ico .cc-ico-fx [fill]:not([fill="none"]) {
+        fill: currentColor !important;
+    }
+    .ctx-item:hover .ico,
+    .ctx-item:focus-visible .ico {
         color: var(--accent-a);
-        filter: drop-shadow(0 0 3px rgba(var(--rgb-accent), 0.5));
-        transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s;
     }
-    .ctx-item:hover .ico .cc-ico {
-        transform: scale(1.18);
+    .ctx-item:hover .ico .cc-ico,
+    .ctx-item:hover .ico .cc-ico-fx,
+    .ctx-item:focus-visible .ico .cc-ico,
+    .ctx-item:focus-visible .ico .cc-ico-fx {
+        transform: scale(1.08);
+        filter: drop-shadow(0 0 4px rgba(var(--rgb-accent), 0.65))
+            drop-shadow(0 0 8px rgba(var(--rgb-accent), 0.3));
     }
     .ctx-item .label {
         flex: 1;
@@ -8027,19 +8040,31 @@
         padding-left: 20px;
     }
     .ctx-item.danger {
-        color: rgba(255, 100, 100, 0.9);
+        color: var(--text-hi);
     }
     .ctx-item.danger:hover {
         background: rgba(var(--rgb-danger), 0.12);
+        color: #ffffff;
     }
-    .ctx-item.danger .ico .cc-ico-fx {
-        stroke: url(#cc-grad-danger);
-        filter: drop-shadow(0 0 3px rgba(var(--rgb-danger), 0.55));
+    .ctx-item.danger:active {
+        background: rgba(var(--rgb-danger), 0.22);
     }
-    .ctx-item.danger .ico .cc-ico {
-        stroke: url(#cc-grad-danger);
+    .ctx-item.danger .ico {
         color: var(--danger-a);
-        filter: drop-shadow(0 0 3px rgba(var(--rgb-danger), 0.55));
+    }
+    .ctx-item.danger .ico .cc-ico,
+    .ctx-item.danger .ico .cc-ico-fx {
+        filter: drop-shadow(0 0 5px rgba(var(--rgb-danger), 0.5));
+    }
+    .ctx-item.danger:hover .ico,
+    .ctx-item.danger:focus-visible .ico {
+        color: var(--danger-text);
+    }
+    .ctx-item.danger:hover .ico .cc-ico,
+    .ctx-item.danger:hover .ico .cc-ico-fx,
+    .ctx-item.danger:focus-visible .ico .cc-ico,
+    .ctx-item.danger:focus-visible .ico .cc-ico-fx {
+        filter: drop-shadow(0 0 8px rgba(var(--rgb-danger), 0.8));
     }
     .ctx-item.disabled {
         opacity: 0.36;
