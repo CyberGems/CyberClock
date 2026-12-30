@@ -4,12 +4,13 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 const source = fs.readFileSync(new URL('../src/float/float.js', import.meta.url), 'utf8');
-const handlers = source.slice(source.indexOf('    const tickerIco ='), source.indexOf('    function cleanupSelfStorage()'));
+const handlers = source.slice(source.indexOf('    const tickerText ='), source.indexOf('    function cleanupSelfStorage()'));
 
 function setup(kind) {
-    const elements = new Map(['btn-start', 'btn-reset', 'btn-min', 'btn-close', 'btn-dismiss', 'btn-presets', 'ticker-ico', 'ticker-text']
+    const elements = new Map(['btn-start', 'btn-reset', 'btn-min', 'btn-close', 'btn-dismiss', 'btn-presets', 'ticker-text']
         .map(id => [id, new EventTarget()]));
     const controls = new EventTarget();
+    controls.querySelectorAll = () => elements.values();
     const classes = new Set();
     const shell = { classList: { add: value => classes.add(value), remove: value => classes.delete(value) } };
     let nextTimer = 0;
@@ -58,6 +59,15 @@ for (const kind of ['timer', 'sw']) {
         ui.leave('btn-reset');
         ui.leaveControls();
         assert.equal(ui.visible(), false);
+    });
+
+    test(`${kind}: a hovered hint stays visible without an icon`, () => {
+        const ui = setup(kind);
+        ui.enter('btn-reset');
+        ui.expire();
+        assert.equal(ui.visible(), true);
+        assert.equal(ui.text(), 'float.reset');
+        assert.equal(source.includes('ticker-ico'), false);
     });
 
     test(`${kind}: hints still expire after crossing a separator`, () => {

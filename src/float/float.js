@@ -174,13 +174,6 @@
     }
     const ICO_PLAY = '<svg class="ctl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l13-7.5Z"/></svg>';
     const ICO_PAUSE = '<svg class="ctl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14"/></svg>';
-    const ICO_TIMER = '<svg class="ctl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>';
-    const ICO_BACK = '<svg class="ctl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
-    const ICO_RESET = '<svg class="ctl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>';
-    const ICO_MIN = '<svg class="ctl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>';
-    const ICO_CLOSE = '<svg class="ctl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></svg>';
-    const ICO_DISMISS = '<svg class="ctl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
-    const ICO_SETTINGS = '<svg class="ctl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>';
 
     function setStartIcon(running) {
         const b = document.getElementById("btn-start");
@@ -468,13 +461,7 @@
         syncIdleState();
     }
 
-    function isRunning() {
-        return KIND === "sw" ? swRunning : tRunning;
-    }
-
-    const tickerIco = document.getElementById("ticker-ico");
     const tickerText = document.getElementById("ticker-text");
-    let tickerTimer = null;
 
     function isReset() {
         if (KIND === "sw") return !swRunning && swElapsed <= 0;
@@ -483,23 +470,16 @@
         return timerIdle();
     }
 
-    function showActionTicker(actionKey, iconHtml) {
+    function showActionTicker(actionKey) {
         if (cfg.showWidgetHints === false) return;
-        if (isRunning()) return;
         const sh = shellEl();
         if (!sh || !tickerText) return;
         tickerText.textContent = window.ccI18n ? window.ccI18n.t(actionKey) : actionKey;
-        if (tickerIco) tickerIco.innerHTML = iconHtml || "";
         sh.classList.add("has-action-ticker");
 
-        clearTimeout(tickerTimer);
-        tickerTimer = setTimeout(() => {
-            hideActionTicker();
-        }, 1100);
     }
 
     function hideActionTicker() {
-        clearTimeout(tickerTimer);
         const sh = shellEl();
         if (!sh) return;
         sh.classList.remove("has-action-ticker");
@@ -512,30 +492,30 @@
     const btnClose = document.getElementById("btn-close");
     const btnDismiss = document.getElementById("btn-dismiss");
 
-    // Keep the hint visible while crossing buttons or the window separator.
-    // Only leaving the whole control group returns to the clock display.
+    // A short grace period bridges separators without timing out a hovered control.
+    let leaveTimer;
+    for (const button of document.querySelector(".controls")?.querySelectorAll("button") || []) {
+        button.addEventListener("mouseenter", () => clearTimeout(leaveTimer));
+        button.addEventListener("mouseleave", () => {
+            leaveTimer = setTimeout(hideActionTicker, 100);
+        });
+    }
     document.querySelector(".controls")?.addEventListener("mouseleave", hideActionTicker);
 
     function getStartTickerState() {
         const running = KIND === "sw" ? swRunning : tRunning;
         return {
-            key: running ? "float.pause" : "float.start",
-            ico: running ? ICO_PAUSE : ICO_PLAY
+            key: running ? "float.pause" : "float.start"
         };
     }
 
     if (btnStart) {
         btnStart.addEventListener("click", () => {
             if (KIND === "sw") swToggle(); else tToggle();
-            hideActionTicker();
+            showActionTicker(getStartTickerState().key);
         });
         btnStart.addEventListener("mouseenter", () => {
-            if (!isReset()) {
-                hideActionTicker();
-                return;
-            }
-            const st = getStartTickerState();
-            showActionTicker(st.key, st.ico);
+            showActionTicker(getStartTickerState().key);
         });
     }
 
@@ -544,7 +524,7 @@
             if (KIND === "sw") swReset(); else tReset();
             hideActionTicker();
         });
-        btnReset.addEventListener("mouseenter", () => showActionTicker("float.reset", ICO_RESET));
+        btnReset.addEventListener("mouseenter", () => showActionTicker("float.reset"));
     }
 
     if (btnMin) {
@@ -552,7 +532,7 @@
             hideActionTicker();
             if (window.cc && window.cc.minimizeWindow) window.cc.minimizeWindow();
         });
-        btnMin.addEventListener("mouseenter", () => showActionTicker("float.minTooltip", ICO_MIN));
+        btnMin.addEventListener("mouseenter", () => showActionTicker("float.minTooltip"));
     }
 
     function cleanupSelfStorage() {
@@ -636,7 +616,7 @@
             const clientY = Math.round(rect.bottom + 4);
             openMenuAt(clientX, clientY);
         });
-        btnMenu.addEventListener("mouseenter", () => showActionTicker("float.menu", ICO_SETTINGS));
+        btnMenu.addEventListener("mouseenter", () => showActionTicker("float.menu"));
     }
 
     if (btnClose) {
@@ -645,7 +625,7 @@
             cleanupSelfStorage();
             if (window.cc && window.cc.closeWindow) window.cc.closeWindow();
         });
-        btnClose.addEventListener("mouseenter", () => showActionTicker("float.close", ICO_CLOSE));
+        btnClose.addEventListener("mouseenter", () => showActionTicker("float.close"));
     }
 
     if (btnDismiss) {
@@ -653,7 +633,7 @@
             hideActionTicker();
             tReset();
         });
-        btnDismiss.addEventListener("mouseenter", () => showActionTicker("float.dismiss", ICO_DISMISS));
+        btnDismiss.addEventListener("mouseenter", () => showActionTicker("float.dismiss"));
         btnDismiss.addEventListener("mouseleave", hideActionTicker);
     }
 

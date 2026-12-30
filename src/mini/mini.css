@@ -1867,22 +1867,6 @@
         text-overflow: ellipsis;
     }
 
-    .ticker-ico {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 13px;
-        height: 13px;
-        flex-shrink: 0;
-    }
-
-    .ticker-ico svg {
-        width: 100%;
-        height: 100%;
-        stroke: currentColor;
-        filter: none;
-    }
-
     .ticker-text {
         overflow: hidden;
         text-overflow: ellipsis;
@@ -3156,6 +3140,8 @@
     /* Mini-only hit targets: keep transport controls in timer floats unchanged.
        Collapse both slots completely between interactions. */
     .mini-shell:not(.float-shell)[data-layout] > .controls > .ctl-btn {
+        position: relative;
+        z-index: 2;
         width: 0;
         min-width: 0;
         padding: 0;
@@ -3176,6 +3162,13 @@
     #shell:not(.float-shell)[data-layout] > .controls {
         display: contents;
     }
+    #shell[data-layout] {
+        transition-property: opacity, background-color;
+        transform-origin: top left;
+    }
+    #shell[data-layout].controls-open .controls .ctl-btn {
+        width: 28px;
+    }
     /* Grow both sides equally around the clock. */
     #shell #btn-more {
         order: -1;
@@ -3186,8 +3179,7 @@
     }
     #shell[data-layout] .ctl-btn {
         opacity: 0;
-        transition: width 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
-                    opacity 160ms ease, background-color 200ms ease, color 200ms ease;
+        transition: opacity 160ms ease, background-color 200ms ease, color 200ms ease;
     }
     #shell:not(.float-shell)[data-layout] > .controls > .ctl-btn .ctl-ico {
         filter: none;
@@ -3199,7 +3191,6 @@
         transition: translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
     }
     #shell[data-layout]:is(:hover, :has(.ctl-btn:focus-visible)) .controls .ctl-btn {
-        width: 28px;
         opacity: 1;
     }
     #shell[data-layout]:is(:hover, :has(.ctl-btn:focus-visible)) .controls .ctl-btn .ctl-ico {
