@@ -7927,16 +7927,18 @@
 ════════════════════════════════════════════════════ */
     .ctx-menu {
         position: fixed;
-        background: color-mix(in srgb, var(--bg-03) 96%, transparent);
-        backdrop-filter: blur(40px) saturate(1.8);
-        -webkit-backdrop-filter: blur(40px) saturate(1.8);
+        background: color-mix(in srgb, var(--bg-01) 96%, transparent);
+        backdrop-filter: blur(28px) saturate(1.8);
+        -webkit-backdrop-filter: blur(28px) saturate(1.8);
+        border: 1px solid var(--border);
         padding: 6px;
         width: 230px;
         box-shadow:
-            0 16px 48px rgba(0, 0, 0, 0.6),
-            0 0 15px rgba(var(--rgb-accent), 0.15),
-            inset 0 1px 0 rgba(255, 255, 255, 0.05);
-        border-radius: 8px;
+            0 4px 16px rgba(0, 0, 0, 0.38),
+            0 2px 6px rgba(0, 0, 0, 0.22),
+            0 0 12px rgba(var(--rgb-accent), 0.10),
+            inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
         z-index: 1000;
         display: none;
         animation: ctx-fade-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
@@ -7982,7 +7984,7 @@
     }
     .ctx-sep {
         height: 1px;
-        background: rgba(255, 255, 255, 0.08);
+        background: linear-gradient(90deg, transparent, var(--border), transparent);
         margin: 6px 4px;
     }
     .ctx-item .ico {
