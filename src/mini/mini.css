@@ -1820,8 +1820,8 @@
     }
 
     .mini-shell.has-action-ticker .status-dot {
-        opacity: 0.35;
-        transition: opacity 0.18s ease;
+        /* Keep its layout slot and suppress the blinking animation as well. */
+        visibility: hidden;
     }
 
     /* ── Inline Action Ticker (Replaces clock content on button hover) ── */
