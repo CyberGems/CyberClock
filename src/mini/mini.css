@@ -3164,9 +3164,7 @@
     }
     #shell[data-layout] {
         transition-property: opacity, background-color;
-        left: 50%;
-        translate: -50% 0;
-        transform-origin: top center;
+        transform-origin: top left;
     }
     #shell[data-layout].controls-open .controls .ctl-btn {
         width: 28px;

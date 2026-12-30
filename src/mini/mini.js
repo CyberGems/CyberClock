@@ -639,8 +639,8 @@
         }
     });
 
-    // Resize the native window only at the outer endpoints. The centered
-    // shell reveals its edges locally, without rounding every frame to pixels.
+    // Resize the native window only at the outer endpoints. The
+    // left control offsets the native move by exactly its own width.
     let reveal;
     let opening = false;
     function revealControls(open) {
