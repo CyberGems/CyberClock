@@ -1025,13 +1025,25 @@
             armMenuToggle();
             return;
         }
-        window.cc.closeMenuPopup().catch(() => {});
-        if (e.target.closest(".controls")) return;
-        if (e.button !== 0) return;
+        if (e.target.closest(".controls") || e.button !== 0 || isDragging) return;
 
-        // Immediately cancel and dismiss the hover popup if visible/pending.
+        // Enter the system move loop before popup IPC or a date resize can
+        // consume the first movement of a short drag.
+        const locked = cfg.miniPositionLocked === true;
         isPointerDown = true;
-        isDragging = true;
+        isDragging = !locked;
+        if (!locked) {
+            e.preventDefault();
+            document.body.classList.add("is-dragging");
+            window.cc.dragMini().catch(error => console.error("Mini drag failed", error)).finally(() => {
+                isDragging = false;
+                isPointerDown = false;
+                lastDragEndTime = Date.now();
+                document.body.classList.remove("is-dragging");
+            });
+        }
+        window.cc.closeMenuPopup().catch(() => {});
+        // Immediately cancel and dismiss the hover popup if visible/pending.
         clearTimeout(tipTimer);
         tipTimer = null;
         clearTimeout(tipHideTimer);
@@ -1044,26 +1056,6 @@
         hideActionTicker();
         collapseDate();
         syncWindowSize();
-
-        if (cfg.miniPositionLocked === true) {
-            isDragging = false;
-            return;
-        }
-        e.preventDefault();
-        document.body.classList.add("is-dragging");
-        window.cc.startDragging()
-            .then(() => {
-                isDragging = false;
-                isPointerDown = false;
-                lastDragEndTime = Date.now();
-                document.body.classList.remove("is-dragging");
-            })
-            .catch(() => {
-                isDragging = false;
-                isPointerDown = false;
-                lastDragEndTime = Date.now();
-                document.body.classList.remove("is-dragging");
-            });
     });
 
     // ═══════════════════════════════════════════════════════
