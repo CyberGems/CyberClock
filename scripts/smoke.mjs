@@ -915,6 +915,14 @@ function smokeSecondaryFocusAndNames() {
   if (!pinTipCss.includes('body.pin-ready .card')) problems.push('src/tray/pin-tip.css: card is not gated behind body.pin-ready');
   if (/applyState\(\{\}\)/.test(pinTipJs)) problems.push('src/tray/pin-tip.js: still paints the fallback state before the backend state lands');
   if (!pinTipJs.includes('classList.add("pin-ready")')) problems.push('src/tray/pin-tip.js: never marks the card ready');
+  if (!/\.shell\s*\{[^}]*padding:\s*44px/.test(pinTipCss)) problems.push('src/tray/pin-tip.css: shell lacks the 44px shadow bleed');
+  if (!pinTipCss.includes('.tray-pin-anim-stage:not(.is-ready)')) problems.push('src/tray/pin-tip.css: animation stage is not gated until the icon is decoded');
+  if (!/\.tray-pin-anim-tile\.is-source\s*\{[^}]*background:\s*transparent/.test(pinTipCss)) problems.push('src/tray/pin-tip.css: source tile still highlights the icon before pickup');
+  if (!pinTipJs.includes('classList.add("is-ready")')) problems.push('src/tray/pin-tip.js: never marks the animation stage ready');
+  const pinTipHtml = read('src/tray/pin-tip.html');
+  const sourceIndex = pinTipHtml.indexOf('is-source');
+  const tilesBeforeSource = sourceIndex === -1 ? -1 : (pinTipHtml.slice(0, sourceIndex).match(/class="tray-pin-anim-tile"/g) ?? []).length;
+  if (tilesBeforeSource !== 1) problems.push('src/tray/pin-tip.html: source tile is not the second flyout tile (top row)');
   if (!read('src/float/analog.html').includes('role="img"')) problems.push('src/float/analog.html: canvas has no role="img"');
   for (const [rel, snippet] of [
     ['src/float/cal.html', 'aria-label:float.prevMonth'],

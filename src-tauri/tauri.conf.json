@@ -111,7 +111,7 @@
         "label": "tray_pin_tip",
         "create": false,
         "title": "CyberClock",
-        "width": 380,
+        "width": 456,
         "height": 360,
         "resizable": false,
         "fullscreen": false,
