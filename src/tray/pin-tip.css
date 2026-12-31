@@ -362,7 +362,12 @@ body.pin-ready .card {
 }
 
 .tray-pin-anim-slot-target {
-  width: 22px;
+  /* Open the slot with the drop, like CyberNotes: the growth pushes the
+     chevron to the left instead of leaving the button still. */
+  width: 0;
+  margin-left: 0;
+  flex: 0 0 auto;
+  overflow: hidden;
   height: 22px;
   border-radius: 5px;
   display: grid;
@@ -466,10 +471,10 @@ body.pin-ready .card {
 }
 
 @keyframes trayPinSlotGlow {
-  0%, 35%   { border-color: rgba(var(--rgb-accent), 0.34); background: rgba(var(--rgb-accent), 0.04); box-shadow: none; }
-  48%, 62%  { border-color: rgba(var(--rgb-accent), 0.9); background: rgba(var(--rgb-accent), 0.2); box-shadow: 0 0 10px rgba(var(--rgb-accent), 0.36); }
-  68%, 90%  { border-color: rgba(var(--rgb-accent), 0.5); background: rgba(var(--rgb-accent), 0.12); box-shadow: 0 0 5px rgba(var(--rgb-accent), 0.18); }
-  97%, 100% { border-color: rgba(var(--rgb-accent), 0.34); background: rgba(var(--rgb-accent), 0.04); box-shadow: none; }
+  0%, 35%   { width: 0; margin-left: 0; border-color: rgba(var(--rgb-accent), 0.34); background: rgba(var(--rgb-accent), 0.04); box-shadow: none; }
+  48%, 62%  { width: 24px; margin-left: 2px; border-color: rgba(var(--rgb-accent), 0.9); background: rgba(var(--rgb-accent), 0.2); box-shadow: 0 0 10px rgba(var(--rgb-accent), 0.36); }
+  68%, 90%  { width: 24px; margin-left: 2px; border-color: rgba(var(--rgb-accent), 0.5); background: rgba(var(--rgb-accent), 0.12); box-shadow: 0 0 5px rgba(var(--rgb-accent), 0.18); }
+  97%, 100% { width: 0; margin-left: 0; border-color: rgba(var(--rgb-accent), 0.34); background: rgba(var(--rgb-accent), 0.04); box-shadow: none; }
 }
 
 @keyframes trayPinChevron {
@@ -505,6 +510,8 @@ body.pin-ready .card {
   .tray-pin-anim-drag,
   .tray-pin-anim-cursor { opacity: 0; }
   .tray-pin-anim-slot-target {
+    width: 24px;
+    margin-left: 2px;
     border-color: rgba(var(--rgb-accent), 0.55);
     background: rgba(var(--rgb-accent), 0.14);
   }
