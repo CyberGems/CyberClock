@@ -1928,6 +1928,10 @@
         });
     }
 
+    const clockAppearancePeek = window.CCAppearancePeek
+        ? window.CCAppearancePeek.create({ overlaySelector: '#s-overlay' })
+        : null;
+
     // Build the tint swatch grid once at boot; applySettings keeps
     // the selection in sync and ccI18n translates the tooltips.
     (function buildTintSwatches() {
@@ -1949,6 +1953,7 @@
                 sw.setAttribute("data-tooltip", p.id);
                 sw.addEventListener("click", () => {
                     if (!sw.closest("#onb-tint-row")) {
+                        if (clockAppearancePeek) clockAppearancePeek.start(sw);
                         window.cc.saveSettings({ theme: p.id });
                         applyTint(p.id);
                         return;
@@ -6607,6 +6612,7 @@
         // blur fires the control's change handler while it is still live.
         const active = document.activeElement;
         if (active && overlay.contains(active)) active.blur();
+        if (clockAppearancePeek) clockAppearancePeek.stop();
         overlay.classList.remove("open");
         overlay.inert = true;
         settingsSearch.reset();
