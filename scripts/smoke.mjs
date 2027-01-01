@@ -923,6 +923,14 @@ function smokeSecondaryFocusAndNames() {
   const sourceIndex = pinTipHtml.indexOf('is-source');
   const tilesBeforeSource = sourceIndex === -1 ? -1 : (pinTipHtml.slice(0, sourceIndex).match(/class="tray-pin-anim-tile"/g) ?? []).length;
   if (tilesBeforeSource !== 1) problems.push('src/tray/pin-tip.html: source tile is not the second flyout tile (top row)');
+  if (!/\.actions\s*\{[^}]*flex-wrap:\s*nowrap/.test(pinTipCss)) problems.push('src/tray/pin-tip.css: action buttons can wrap onto two rows');
+  if (!/\.btn\s*\{[^}]*white-space:\s*nowrap;[^}]*flex-shrink:\s*0/.test(pinTipCss)) problems.push('src/tray/pin-tip.css: action buttons can shrink or break their labels');
+  if (!/\.btn-icon\s*\{[^}]*width:\s*12px[^}]*height:\s*12px/.test(pinTipCss)) problems.push('src/tray/pin-tip.css: action buttons lack the 12 px suite icon');
+  if (pinTipHtml.indexOf('id="tip-settings"') === -1 || pinTipHtml.indexOf('id="tip-settings"') > pinTipHtml.indexOf('id="tip-got-it"')) problems.push('src/tray/pin-tip.html: settings must be the left secondary button and Got it the right primary');
+  if (!pinTipHtml.includes('M7 10v12')) problems.push('src/tray/pin-tip.html: dismiss button lacks the thumbs-up icon');
+  if (pinTipHtml.includes('M18 13v6')) problems.push('src/tray/pin-tip.html: external-link glyph is still on the settings button');
+  const slotKeyframes = pinTipCss.slice(pinTipCss.indexOf('@keyframes trayPinSlotGlow'));
+  if (!/93%\s*\{\s*width:\s*24px;[^}]*opacity:\s*0/.test(slotKeyframes)) problems.push('src/tray/pin-tip.css: slot highlight still collapses while visible');
   if (!read('src/float/analog.html').includes('role="img"')) problems.push('src/float/analog.html: canvas has no role="img"');
   for (const [rel, snippet] of [
     ['src/float/cal.html', 'aria-label:float.prevMonth'],
