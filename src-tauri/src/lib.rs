@@ -2416,7 +2416,7 @@ fn position_tray_pin_tip(tip: &WebviewWindow, logical_h: f64) {
     };
     let scale = mon.scale_factor();
     let area = mon.work_area();
-    let logical_w = 456.0;
+    let logical_w = 468.0;
     let clamped_h = logical_h.clamp(240.0, 528.0);
     let phys_w = (logical_w * scale).round() as i32;
     let phys_h = (clamped_h * scale).round() as i32;

@@ -26,7 +26,7 @@ body {
 }
 
 .card {
-  width: 100%;
+  width: 380px;
   border-radius: 14px;
   background: var(--bg-02);
   border: 1px solid rgba(var(--rgb-accent), 0.28);
@@ -219,6 +219,7 @@ body.pin-ready .card {
 .actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: nowrap;
   gap: 8px;
   padding: 4px 14px 14px;
 }
@@ -232,6 +233,22 @@ body.pin-ready .card {
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-icon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
 }
 
 .btn-secondary {
@@ -372,8 +389,9 @@ body.pin-ready .card {
   border-radius: 5px;
   display: grid;
   place-items: center;
-  border: 1px dashed rgba(var(--rgb-accent), 0.36);
-  background: rgba(var(--rgb-accent), 0.04);
+  border: 1px dashed transparent;
+  background: transparent;
+  opacity: 0;
   animation: trayPinSlotGlow 5.2s ease-in-out infinite;
 }
 
@@ -471,10 +489,12 @@ body.pin-ready .card {
 }
 
 @keyframes trayPinSlotGlow {
-  0%, 35%   { width: 0; margin-left: 0; border-color: rgba(var(--rgb-accent), 0.34); background: rgba(var(--rgb-accent), 0.04); box-shadow: none; }
-  48%, 62%  { width: 24px; margin-left: 2px; border-color: rgba(var(--rgb-accent), 0.9); background: rgba(var(--rgb-accent), 0.2); box-shadow: 0 0 10px rgba(var(--rgb-accent), 0.36); }
-  68%, 90%  { width: 24px; margin-left: 2px; border-color: rgba(var(--rgb-accent), 0.5); background: rgba(var(--rgb-accent), 0.12); box-shadow: 0 0 5px rgba(var(--rgb-accent), 0.18); }
-  97%, 100% { width: 0; margin-left: 0; border-color: rgba(var(--rgb-accent), 0.34); background: rgba(var(--rgb-accent), 0.04); box-shadow: none; }
+  0%, 35%   { width: 0; margin-left: 0; border-color: transparent; background: transparent; box-shadow: none; opacity: 0; }
+  44%       { width: 24px; margin-left: 2px; border-color: rgba(var(--rgb-accent), 0.6); background: rgba(var(--rgb-accent), 0.1); box-shadow: 0 0 6px rgba(var(--rgb-accent), 0.2); opacity: 1; }
+  48%, 62%  { width: 24px; margin-left: 2px; border-color: rgba(var(--rgb-accent), 0.9); background: rgba(var(--rgb-accent), 0.2); box-shadow: 0 0 10px rgba(var(--rgb-accent), 0.36); opacity: 1; }
+  68%, 90%  { width: 24px; margin-left: 2px; border-color: rgba(var(--rgb-accent), 0.5); background: rgba(var(--rgb-accent), 0.12); box-shadow: 0 0 5px rgba(var(--rgb-accent), 0.18); opacity: 1; }
+  93%       { width: 24px; margin-left: 2px; border-color: transparent; background: transparent; box-shadow: none; opacity: 0; }
+  97%, 100% { width: 0; margin-left: 0; border-color: transparent; background: transparent; box-shadow: none; opacity: 0; }
 }
 
 @keyframes trayPinChevron {
@@ -514,6 +534,7 @@ body.pin-ready .card {
     margin-left: 2px;
     border-color: rgba(var(--rgb-accent), 0.55);
     background: rgba(var(--rgb-accent), 0.14);
+    opacity: 1;
   }
   .tray-pin-anim-slot-target img { opacity: 1; transform: scale(1); }
 }

@@ -12,6 +12,8 @@
   const dontShowLabelEl = document.getElementById("tip-dont-show-label");
   const gotItBtn = document.getElementById("tip-got-it");
   const settingsBtn = document.getElementById("tip-settings");
+  const gotItLabelEl = document.getElementById("tip-got-it-label");
+  const settingsLabelEl = document.getElementById("tip-settings-label");
   const cardEl = document.querySelector(".card");
   const stageEl = document.querySelector(".tray-pin-anim-stage");
 
@@ -155,11 +157,11 @@
     if (dontShowLabelEl) {
       dontShowLabelEl.textContent = tr("tray.pinTip.dontShow", "Don't show again");
     }
-    if (gotItBtn) {
-      gotItBtn.textContent = tr("tray.pinTip.gotIt", "Got it");
+    if (gotItLabelEl) {
+      gotItLabelEl.textContent = tr("tray.pinTip.gotIt", "Got it");
     }
-    if (settingsBtn) {
-      settingsBtn.textContent = tr("tray.pinTip.openSettings", "Open Windows Settings");
+    if (settingsLabelEl) {
+      settingsLabelEl.textContent = tr("tray.pinTip.openSettings", "Open Windows Settings");
     }
     if (closeBtn) {
       closeBtn.setAttribute("aria-label", tr("tray.pinTip.close", "Close"));
