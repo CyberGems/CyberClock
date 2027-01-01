@@ -6411,6 +6411,15 @@
         pointer-events: all;
     }
 
+    .s-overlay.is-peeking {
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+    .s-overlay.is-peeking .s-modal {
+        box-shadow: -24px 0 60px rgba(0, 0, 0, 0.78);
+    }
+
     .s-modal {
         width: min(920px, 100vw);
         height: 100%;
