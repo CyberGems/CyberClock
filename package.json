@@ -24,7 +24,7 @@
     "test:keyboard": "node scripts/e2e-keyboard.mjs"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.13.0",
+    "@tauri-apps/cli": "^2.13.1",
     "sharp": "^0.35.6"
   }
 }
