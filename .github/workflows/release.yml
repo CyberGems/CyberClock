@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Refresh About icons from official app repositories
-        uses: CyberGems/CyberSnap/.github/actions/sync-suite-icons@80266c5b4ad7fa4c5768e2543a4c7c7a461fc8f7
+        uses: CyberGems/CyberSnap/.github/actions/sync-suite-icons@f2d1d8996030ae8a4edc269c20634fd5a005ac2e
         with:
           config: .github/about-icons.json
 
