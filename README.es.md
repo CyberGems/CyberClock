@@ -25,7 +25,7 @@
 
 <div align="center">
 
-### Reloj, calendario, temporizadores, paisajes sonoros y reloj parlante opcional en una app ligera.
+### Reloj, calendario, temporizadores, paisajes sonoros y reloj parlante opcional en una aplicación ligera.
 
 </div>
 
